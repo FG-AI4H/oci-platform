@@ -131,6 +131,17 @@
       "fillIn": "In the label column, type 1 where the finding is positive ({positive}) and 0 where it is not.",
       "scoreHint": "The score column is optional: the model’s confidence that the finding is present, a number from 0 to 1 such as 0.83. Give it for every item and the result includes an AUC; leave it empty and the item is scored on its label alone.",
       "templateDescription": "A spreadsheet file with one line for each of the {items} in this task, an empty column for your labels and an optional column for scores."
+    },
+    "twoClass": {
+      "title": "Sensitivity and specificity",
+      "description": "This task has two classes, so its result also reads as a diagnostic test: class 1 is positive, class 0 negative. Sensitivity is the recall of class 1, specificity the recall of class 0, the positive predictive value the precision of class 1 and the negative predictive value the precision of class 0. The counts are recovered exactly from the per-class result; each rate has its 95% confidence interval (Wilson score).",
+      "sensitivity": "The recall of class 1: of the items that are positive (class 1), the share this file labelled 1.",
+      "specificity": "The recall of class 0: of the items that are negative (class 0), the share this file labelled 0.",
+      "positivePredictiveValue": "The precision of class 1: of the items this file labelled 1, the share that are positive. Depends on how common the finding is in this set.",
+      "negativePredictiveValue": "The precision of class 0: of the items this file labelled 0, the share that are negative. Depends on how common the finding is in this set.",
+      "positive": "Positive: class 1",
+      "negative": "Negative: class 0",
+      "countsLabel": "Counts of scored items by reference class and submitted class"
     }
   },
   "formatReport": {

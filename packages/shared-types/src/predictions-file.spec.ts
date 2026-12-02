@@ -320,6 +320,7 @@ describe('EvaluationSubmissionDetailSchema (#645)', () => {
     subgroups: null,
     // Not linked to a model card (#587).
     modelCard: null,
+    derivedDiagnostic: null,
     viewerIsSubmitter: false,
     createdAt: '2026-11-20T00:00:00.000Z',
   };

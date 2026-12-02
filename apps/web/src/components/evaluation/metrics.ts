@@ -65,7 +65,8 @@ export function positiveClassOf(
   return task.positiveClassName ?? t('binary.positiveClassFallback');
 }
 
-function proportionCell(
+/** A rate with its 95% interval and the counts it rests on; also the two-class summary's (#650). */
+export function proportionCell(
   { t, f }: EvaluationI18n,
   key: string,
   label: string,

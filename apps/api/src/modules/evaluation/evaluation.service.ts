@@ -78,6 +78,7 @@ import { ScoringError } from './scoring.js';
 import { primaryMetricOf, scoreByKind } from './scoring-registry.js';
 import { parseSubgroupResults } from './subgroup-config.js';
 import { scoreSubgroups } from './subgroup-scoring.js';
+import { deriveTwoClassDiagnostic } from './two-class-diagnostic.js';
 
 /**
  * Refusal text for an anonymous SCORED submission (WP6).
@@ -289,13 +290,14 @@ export class EvaluationService {
     const failed = row.status === 'FAILED';
     if (failed && !viewerIsSubmitter && !isAdministrator(user)) throw notFound();
 
+    const scores = parseScores(row.scores);
     return {
       id: row.id,
       task: row.task,
       methodName: row.methodName,
       mode: row.mode,
       status: row.status,
-      scores: parseScores(row.scores),
+      scores,
       // #410 — stored already suppressed: the same object for every reader,
       // submitter and administrator included (ADR-0030).
       subgroups: parseSubgroupResults(row.subgroupScores),
@@ -307,6 +309,10 @@ export class EvaluationService {
           }
         : null,
       modelCard: linkedCardFor(row.modelCard, user),
+      // #650 — the evidence summary's derivation, so both pages show the same
+      // counts, rates and intervals for a two-class (0 and 1) result.
+      derivedDiagnostic:
+        scores?.kind === 'CLASSIFICATION' ? deriveTwoClassDiagnostic(scores.metrics) : null,
       viewerIsSubmitter,
       createdAt: row.createdAt.toISOString(),
     };
