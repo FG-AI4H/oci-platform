@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Distribution } from '@oci/shared-types';
-import { isPlatformHosted, isPreviewableImage, summariseBulkDownload } from './dataset-files';
+import {
+  filesWithoutChecksum,
+  isPlatformHosted,
+  isPreviewableImage,
+  summariseBulkDownload,
+} from './dataset-files';
 
 function dist(over: Partial<Distribution> = {}): Distribution {
   return {
@@ -108,5 +113,35 @@ describe('summariseBulkDownload', () => {
 
   it('handles a dataset with no distributions', () => {
     expect(summariseBulkDownload([])).toMatchObject({ includedCount: 0, totalCount: 0 });
+  });
+});
+
+describe('filesWithoutChecksum (#826)', () => {
+  const manifest = {
+    distribution: [
+      { '@type': 'sc:FileObject', '@id': 'zip', name: 'data.zip', contentUrl: 'https://x/z' },
+      { '@type': 'cr:FileObject', '@id': 'ok', name: 'ok.csv', sha256: 'a'.repeat(64) },
+      { '@type': 'cr:FileObject', '@id': 'md5', name: 'm.csv', md5: 'b'.repeat(32) },
+      { '@type': 'cr:FileObject', '@id': 'hosted', name: 'h.png' },
+      { '@type': 'cr:FileObject', '@id': 'inner', name: 'in.csv', containedIn: { '@id': 'zip' } },
+      { '@type': 'cr:FileSet', '@id': 'set', includes: '*.png' },
+    ],
+  };
+
+  it('names the files a loader refuses, leaving out those the API fills in', () => {
+    const rows = [dist({ croissantId: 'hosted', contentHash: 'c'.repeat(64) })];
+    expect(filesWithoutChecksum(manifest, rows)).toEqual(['data.zip']);
+  });
+
+  it('counts a hosted file with no checksum on record', () => {
+    expect(filesWithoutChecksum(manifest, [dist({ croissantId: 'hosted' })])).toEqual([
+      'data.zip',
+      'h.png',
+    ]);
+  });
+
+  it('is empty for a manifest without files', () => {
+    expect(filesWithoutChecksum({}, [])).toEqual([]);
+    expect(filesWithoutChecksum(null, [])).toEqual([]);
   });
 });

@@ -42,6 +42,7 @@ import {
   isPlatformHosted,
   isPreviewableImage,
   summariseBulkDownload,
+  filesWithoutChecksum,
 } from '../../../lib/dataset-files';
 import { datasetJsonLd } from '../../../lib/dataset-jsonld';
 import { heldImageCount, seriesRows, type SeriesWords } from '../../../lib/dicom-series';
@@ -531,6 +532,7 @@ export default async function DatasetDetailPage({
               manifestUrl={manifestUrl}
               isPublic={detail.visibility === 'PUBLIC'}
               recordSetId={recordSetId}
+              missingChecksums={filesWithoutChecksum(detail.croissant, detail.distributions)}
             />
           ) : null}
 

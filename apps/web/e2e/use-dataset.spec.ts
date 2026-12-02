@@ -57,3 +57,53 @@ test('the copy button copies the code and says so', async ({ page, context, brow
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain('import mlcroissant as mlc');
 });
+
+test('files without a checksum are named instead of lines that would fail', async ({
+  page,
+  request,
+}) => {
+  const api = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3000';
+  const slug = `e2e-nochecksum-${Date.now()}`;
+  const auth = { Authorization: 'Bearer dev:e2e-checksum-host:host' };
+  const created = await request.post(`${api}/v2/catalog/datasets`, {
+    headers: auth,
+    data: { slug, name: 'No checksum', visibility: 'PUBLIC' },
+  });
+  test.skip(!created.ok(), `catalog API not reachable (${created.status()})`);
+  const published = await request.post(`${api}/v2/catalog/datasets/${slug}/versions`, {
+    headers: auth,
+    data: {
+      version: '1.0.0',
+      croissant: {
+        '@context': { '@vocab': 'https://schema.org/', cr: 'http://mlcommons.org/croissant/' },
+        '@type': 'sc:Dataset',
+        'dct:conformsTo': 'http://mlcommons.org/croissant/1.1',
+        name: 'No checksum',
+        description: 'A referenced file without a checksum.',
+        license: 'https://creativecommons.org/licenses/by/4.0/',
+        url: 'https://example.org/',
+        creator: [{ '@type': 'sc:Organization', name: 'E2E' }],
+        datePublished: '2026-12-02',
+        version: '1.0.0',
+        distribution: [
+          {
+            '@type': 'cr:FileObject',
+            '@id': 'archive',
+            name: 'data.zip',
+            encodingFormat: 'application/zip',
+            contentUrl: 'https://example.org/data.zip',
+          },
+        ],
+      },
+    },
+  });
+  expect(published.ok(), await published.text()).toBe(true);
+
+  await page.goto(`/catalog/${slug}`);
+  const note = page.getByTestId('use-dataset-missing-checksums');
+  await expect(note).toContainText('need a checksum');
+  await expect(note.getByRole('listitem')).toHaveText(['data.zip']);
+  await expect(page.getByTestId('use-dataset-code')).toHaveCount(0);
+  await expect(page).toHaveTitle(/OCI/);
+  expect((await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations).toEqual([]);
+});
