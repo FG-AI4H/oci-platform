@@ -60,5 +60,12 @@
     "datasets": "Jeux de données",
     "models": "Modèles",
     "noLinks": "Aucun jeu de données ni modèle de cette plateforme n’est cité."
+  },
+  "onPage": {
+    "datasetTitle": "Outils pour ce jeu de données",
+    "datasetIntro": "Carnets, simulateurs et codes qui fonctionnent avec ce jeu de données. Chacun reste là où son mainteneur le conserve.",
+    "modelTitle": "Outils pour ce modèle",
+    "modelIntro": "Carnets, simulateurs et codes qui fonctionnent avec ce modèle. Chacun reste là où son mainteneur le conserve.",
+    "by": "Par {maintainer}"
   }
 }

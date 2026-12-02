@@ -521,6 +521,7 @@ Response: `UseCaseSuggestionsResponse`.
 - `datasets`: at most 20 published datasets from the catalogue search on `q` and `modality`. Each has `match`, what the access matcher says for this kind of use and ethics approval against the dataset's terms: `MATCHED`, `UNCLEAR` (a holder would have to review) or `CONFLICT`. It is the matcher an access request goes through, minus the check of who is asking. `MATCHED` is not an approval. Compatible datasets come first. `requiresRequest` is true when the files are behind an access request.
 - `tasks`: evaluation tasks on a suggested dataset (`onSuggestedDataset`), then those whose name carries the words of `q`; filtered by `taskKind` when given.
 - `models`: at most 10 published model cards matching `q` or `country`; empty when neither is given.
+- `toolsets`: at most 10 published toolsets that name a suggested dataset or a suggested model (#840).
 
 Rules on metadata only: no model and no agent takes part.
 

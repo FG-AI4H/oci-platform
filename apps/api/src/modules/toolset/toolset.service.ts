@@ -23,6 +23,7 @@ import {
   type ToolsetKind,
   type ToolsetResponse,
   type ToolsetStatus,
+  type ToolsetSummary,
   type UpdateToolsetRequest,
 } from '@oci/shared-types';
 import type { CognitoAccessTokenPayload } from 'aws-jwt-verify/jwt-model';
@@ -191,6 +192,21 @@ export class ToolsetService {
       pageSize: query.limit,
       totalPages: Math.max(1, Math.ceil(total / query.limit)),
     };
+  }
+
+  /**
+   * PUBLISHED toolsets that work with any of these datasets or models (#840),
+   * for the use-case suggestions. The identifiers come from what the caller
+   * was already shown, and a published toolset is public: no visibility check
+   * is needed here.
+   */
+  async listPublishedLinkedTo(
+    datasetSlugs: ReadonlyArray<string>,
+    modelCardSlugs: ReadonlyArray<string>,
+    limit: number,
+  ): Promise<ToolsetSummary[]> {
+    const rows = await this.repo.findPublishedLinkedTo(datasetSlugs, modelCardSlugs, limit);
+    return rows.map(toToolsetSummary);
   }
 
   async listMine(user: CognitoAccessTokenPayload): Promise<ListMyToolsetsResponse> {

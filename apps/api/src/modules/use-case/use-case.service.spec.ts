@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CatalogService } from '../catalog/catalog.service.js';
 import type { EvaluationService } from '../evaluation/evaluation.service.js';
 import type { PredictionService } from '../prediction/prediction.service.js';
+import type { ToolsetService } from '../toolset/toolset.service.js';
 import { UseCaseService } from './use-case.service.js';
 
 /** GRU: general research use. NCU: non-commercial use only. IRB: ethics approval required. */
@@ -46,6 +47,7 @@ const useCase = (input: UseCaseQueryInput = {}) => UseCaseQuerySchema.parse(inpu
 let catalog: { list: ReturnType<typeof vi.fn>; findOwnerBySlug: ReturnType<typeof vi.fn> };
 let evaluation: { listTasks: ReturnType<typeof vi.fn> };
 let prediction: { listPublished: ReturnType<typeof vi.fn> };
+let toolsets: { listPublishedLinkedTo: ReturnType<typeof vi.fn> };
 let service: UseCaseService;
 
 /** The catalogue as the caller sees it, each dataset with its terms of use. */
@@ -61,10 +63,12 @@ beforeEach(() => {
   catalog = { list: vi.fn().mockResolvedValue({ items: [] }), findOwnerBySlug: vi.fn() };
   evaluation = { listTasks: vi.fn().mockResolvedValue([]) };
   prediction = { listPublished: vi.fn().mockResolvedValue({ items: [] }) };
+  toolsets = { listPublishedLinkedTo: vi.fn().mockResolvedValue([]) };
   service = new UseCaseService(
     catalog as unknown as CatalogService,
     evaluation as unknown as EvaluationService,
     prediction as unknown as PredictionService,
+    toolsets as unknown as ToolsetService,
   );
 });
 
@@ -215,6 +219,27 @@ describe('UseCaseService.suggest: models (#829)', () => {
 
     expect(models).toEqual([]);
     expect(prediction.listPublished).not.toHaveBeenCalled();
+  });
+});
+
+describe('UseCaseService.suggest: toolsets (#840)', () => {
+  it('asks for the published toolsets of the suggested datasets and models', async () => {
+    catalogueHolds([dataset('idrid'), [GRU]], [dataset('rsna'), [GRU]]);
+    prediction.listPublished.mockResolvedValue({ items: [{ slug: 'grader' }] });
+    const listed = [{ slug: 'baseline-notebook', name: 'Baseline', kind: 'NOTEBOOK' }];
+    toolsets.listPublishedLinkedTo.mockResolvedValue(listed);
+
+    const out = await service.suggest(useCase({ q: 'retina' }));
+
+    expect(toolsets.listPublishedLinkedTo).toHaveBeenCalledWith(['idrid', 'rsna'], ['grader'], 10);
+    expect(out.toolsets).toEqual(listed);
+  });
+
+  it('with nothing suggested, asks with two empty lists', async () => {
+    const out = await service.suggest(useCase({ modality: 'CT' }));
+
+    expect(toolsets.listPublishedLinkedTo).toHaveBeenCalledWith([], [], 10);
+    expect(out.toolsets).toEqual([]);
   });
 });
 

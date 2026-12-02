@@ -7,6 +7,7 @@ import {
   SubmissionModelCardSchema,
 } from './model-card.js';
 import type { ModelCardSummary as UseCaseModelSummary } from './model-card.js';
+import type { ToolsetSummary as UseCaseToolsetSummary } from './toolset.js';
 import { RegulatoryPathwaySchema } from './regulatory-pathway.js';
 import { DatasetSlugSchema } from './slug.js';
 import type { DatasetSlug } from './slug.js';
@@ -4541,6 +4542,11 @@ export interface UseCaseSuggestionsResponse {
   tasks: UseCaseTaskSuggestion[];
   /** Published model cards matching the words or the country; none when neither is given. */
   models: UseCaseModelSummary[];
+  /**
+   * Published toolsets that work with a suggested dataset or model (#840), at
+   * most 10, most recently changed first. Listed by reference (ADR-0031).
+   */
+  toolsets: UseCaseToolsetSummary[];
 }
 
 /** One submission's public result. NEVER carries predictions or GT. */

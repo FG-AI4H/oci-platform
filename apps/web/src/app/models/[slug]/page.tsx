@@ -22,7 +22,9 @@ import {
   modelCardMovesFor,
   type ModelCardResponse,
   type ModelFactsLabel,
+  type ListToolsetsResponse,
   type PublicModelCard,
+  type ToolsetSummary,
 } from '@oci/shared-types';
 import { auth } from '../../../auth';
 import { apiFetch } from '../../../lib/api';
@@ -36,6 +38,7 @@ import { modelCardViewer } from '../../../lib/model-card-viewer';
 import { modelCardJsonLd } from '../../../lib/model-jsonld';
 import { siteUrl } from '../../../lib/site-url';
 import { ModelCardLifecyclePanel } from './lifecycle-panel';
+import { ToolsetsCard } from '../../toolsets/toolsets-card';
 import { ModelDataCard } from './model-data-card';
 import { ModelFactsLabelCard } from './model-facts-label';
 
@@ -84,6 +87,7 @@ export default async function ModelCardPage({ params }: { params: Promise<{ slug
 
   let card: PublicModelCard | null = null;
   let label: ModelFactsLabel | null = null;
+  let toolsets: ToolsetSummary[] = [];
   let error: string | null = null;
   try {
     card = signedIn
@@ -119,6 +123,14 @@ export default async function ModelCardPage({ params }: { params: Promise<{ slug
   }
 
   if (!card) notFound();
+
+  // Published toolsets that name this model (#840). Best-effort: the page is
+  // about the model, and stands without this list.
+  toolsets = await apiFetch<ListToolsetsResponse>(
+    `/v2/toolsets?modelCardSlug=${encodeURIComponent(card.slug)}&limit=20`,
+  )
+    .then((res) => res?.items ?? [])
+    .catch(() => []);
 
   const ius = card.intendedUse;
   const approval = card.regulatoryApproval;
@@ -252,6 +264,7 @@ export default async function ModelCardPage({ params }: { params: Promise<{ slug
               </CardContent>
             </Card>
             <ModelDataCard declared={card.datasetRefs} measured={card.evaluatedOn} />
+            {toolsets.length > 0 ? <ToolsetsCard toolsets={toolsets} of="model" /> : null}
           </div>
 
           {label ? (

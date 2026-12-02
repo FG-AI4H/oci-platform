@@ -105,10 +105,11 @@ export default async function UseCasePage({
 }) {
   const answers = answersFrom(await searchParams);
   const asked = Object.keys(answers).length > 0;
-  const [t, tAccess, tEval, session, locale] = await Promise.all([
+  const [t, tAccess, tEval, tToolsets, session, locale] = await Promise.all([
     getTranslations('UseCase'),
     getTranslations('AccessRequest'),
     getTranslations('Evaluation'),
+    getTranslations('Toolsets'),
     auth(),
     getLocale(),
   ]);
@@ -128,6 +129,10 @@ export default async function UseCasePage({
       error = err instanceof Error ? err.message : t('unavailable.fallback');
     }
   }
+
+  // An API older than the toolsets (#840), as during a deploy that rolls the
+  // web app out first, answers without the list: read it as empty.
+  const suggestedToolsets = suggestions?.toolsets ?? [];
 
   const taskKindLabel = (kind: string) =>
     tEval(`taskKind.${kind as (typeof EvaluationTaskKindDbSchema.options)[number]}`);
@@ -424,6 +429,42 @@ export default async function UseCasePage({
                       </div>
                       <Badge tone="info" className="shrink-0 self-start">
                         {t('models.riskTier', { tier: model.riskTier })}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section aria-labelledby="uc-toolsets">
+              <h2 id="uc-toolsets" className="text-xl font-semibold tracking-tight">
+                {t('toolsets.heading')}
+              </h2>
+              {suggestedToolsets.length === 0 ? (
+                <p className="mt-3 text-[var(--color-muted-foreground)]">{t('toolsets.empty')}</p>
+              ) : (
+                <ul className="mt-4 divide-y divide-[var(--color-border)] rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]">
+                  {suggestedToolsets.map((toolset) => (
+                    <li
+                      key={toolset.slug}
+                      className="flex flex-col gap-2 p-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <Link
+                          href={`/toolsets/${encodeURIComponent(toolset.slug)}`}
+                          className={`${LINK_CLASS} break-words`}
+                        >
+                          {toolset.name}
+                        </Link>
+                        <p className="line-clamp-2 text-sm text-[var(--color-muted-foreground)]">
+                          {toolset.summary}
+                        </p>
+                        <p className="text-sm text-[var(--color-muted-foreground)]">
+                          {t('toolsets.by', { maintainer: toolset.maintainer })}
+                        </p>
+                      </div>
+                      <Badge tone="neutral" className="shrink-0 self-start">
+                        {tToolsets(`kind.${toolset.kind}`)}
                       </Badge>
                     </li>
                   ))}

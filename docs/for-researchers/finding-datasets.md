@@ -94,6 +94,8 @@ Notebooks, simulators, libraries and pipelines that work with the datasets and m
 
 A toolset's page says what it is, who maintains it, under which licence, and which datasets and models of this platform it works with. **Open the toolset** leads to where its maintainer keeps it: the platform lists toolsets, it does not host or run them. The licence shown is the one the maintainer declared.
 
+A dataset page and a model page also list the published toolsets that name them, and the use-case page suggests the toolsets of the datasets and models it finds.
+
 To list one of your own, sign in and use **Declare a toolset**. It is saved as a draft that only you and the operators see; an operator publishes it. You can name only datasets and models you can see yourself.
 
 ## Troubleshooting
