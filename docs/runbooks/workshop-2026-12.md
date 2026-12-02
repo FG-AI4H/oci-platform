@@ -20,7 +20,7 @@ Times are local to the venue. The audit trail's filters take UTC.
 | Thu 17 | 09:00–09:15 | Opening of the practical day (host's head of radiology and the facilitator)                                    | none                                     |
 | Thu 17 | 09:15–10:15 | 1. Use case: emergency brain CT; clinical question, exam database, intended use, risk                          | [Session 1](#session-1-use-case)         |
 | Thu 17 | 10:30–11:45 | 2. Describe and publish a dataset: provenance, access conditions                                               | [Session 2](#session-2-dataset)          |
-| Thu 17 | 11:45–13:00 | 3. Reading campaign: managers start and follow it; four radiologists read                                      | [Session 3](#session-3-reading-campaign) |
+| Thu 17 | 11:45–13:00 | 3. Reading campaign: managers start and follow it; three radiologists read                                     | [Session 3](#session-3-reading-campaign) |
 | Thu 17 | 14:00–14:45 | 3, continued: agreement between readers, arbitration, export                                                   | [Session 3b](#session-3-continued)       |
 | Thu 17 | 14:45–16:15 | 4. Evaluate a model: model card and intended use, predictions, results                                         | [Session 4](#session-4-evaluate)         |
 | Thu 17 | 16:30–17:45 | 4, continued: read the evidence (evidence summary, method review, audit trail)                                 | [Session 4b](#session-4-continued)       |
@@ -41,19 +41,19 @@ Roles are platform groups, granted by the roster ([admin-user-management.md](../
 
 | Role in the room                | Groups                                    | Held by                                                      | What it opens                                                                                                                                                                              |
 | ------------------------------- | ----------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Reader                          | `annotator`, `participant`                | Four radiologists of the team                                | The reading queue of a running campaign.                                                                                                                                                   |
+| Reader                          | `annotator`, `participant`                | The three radiologists of the team                           | The reading queue of a running campaign.                                                                                                                                                   |
 | Arbiter                         | `arbitration-annotator`, `participant`    | One senior radiologist who does **not** read                 | Tasks the readers disagreed on. **No other reading group**: a user who is also `annotator` is only ever given reading tasks.                                                               |
 | Reading manager                 | `campaign-manager`, `host`, `participant` | The engineers of the team                                    | « Lancer la campagne », « Terminer », progress, « Accord entre lecteurs », « Exporter les annotations ». `host` is for session 2 only: without it « Nouveau jeu de données » is not shown. |
 | Evaluation-method reviewer      | `evaluation-reviewer`, `participant`      | One designated person, never the facilitator's admin account | « Revues » in the header: method versions to review, model cards to publish, every evidence summary. Cannot review a version it declared, nor publish a card it filed.                     |
 | Read-only, results and evidence | `regulator`                               | Decision-level attendees, if they come on Thursday           | « Piste d'audit » (actors as pseudonyms), every evidence summary, the activity report, PRIVATE dataset records (not their files).                                                          |
 | Basic account                   | `participant`                             | Anyone else attending                                        | Catalogue, models, evaluation; may declare a model and submit predictions; reads only its own evidence summaries.                                                                          |
-| Administrator (the facilitator) | `admin`                                   | The facilitator                                              | **Administration**: users, held DICOM images, audit trail, banner. Declares the method version after the rehearsal. Has no reading role and never reads.                                   |
+| Administrator                   | `admin`                                   | The facilitator and the host's two administrators            | **Administration**: users, held DICOM images, audit trail, banner. Declares the method version after the rehearsal. Has no reading role and never reads.                                   |
 | Presenter (projector)           | `regulator`, `task-supervisor`            | One account for the projector                                | Everything shown on Friday (agreement, results, evidence, audit trail) without the power to change anything that matters. Files the room's draft model card in session 1.                  |
 | Smoke check                     | `participant`                             | Kept for the smoke check                                     | Spends scored submissions for `--scored`. Never a participant's account.                                                                                                                   |
 
 In the interface a reading manager is a « responsable de campagne », a reader a « lecteur », the evaluation-method reviewer a « relecteur des méthodes d'évaluation », and the read-only role an « autorité de régulation ».
 
-The reading arithmetic: 60 images × 3 readers = 180 readings, about 45 for each of four readers. The platform never gives a reader the same image twice, and the fairness cap (1.5 × an even share) does not bind with four readers on 60 tasks.
+The reading arithmetic: 60 images × 3 readers = 180 readings, so each of the three readers reads every image, 60 each. The platform never gives a reader the same image twice, and the fairness cap (1.5 × an even share) does not bind. If the rehearsal shows 60 readings do not fit in the slot, cut the campaign to about 40 images.
 
 ## Data: two branches
 
@@ -170,9 +170,9 @@ Decide the branch on Friday 4 December and write it in the [Rehearsal record](#r
 
 ### Session 3: reading campaign
 
-**11:45–13:00. The reading managers start the campaign and follow it; four radiologists read.**
+**11:45–13:00. The reading managers start the campaign and follow it; three radiologists read.**
 
-**Goal.** Every image (branch B: every exam) gets its three independent readings, about forty per reader.
+**Goal.** Every image (branch B: every exam) gets its three independent readings: every reader reads every image.
 
 **Who.** Reading managers start and watch. Readers read. The arbiter watches for now. Guide for branch B: [Lire une série de scanner](../for-annotators/reading-a-ct-series.fr.md). There is no French guide for reading a single image yet; the steps are the same as « Répondre » in that guide.
 
@@ -184,7 +184,7 @@ Decide the branch on Friday 4 December and write it in the [Rehearsal record](#r
 | 3.4 | Reading managers | Campaign page: « Avancement » and the « Tâches » table (« Étape », « Réponses »). Reload from time to time.                                                                                                                                                                                                                                                     | Tasks move from « Lecture indépendante » to « Terminées » (three readers agreed) or « Arbitrage » (they did not). |
 | 3.5 | Readers          | At 12:55: finish or « Passer » the open task before lunch.                                                                                                                                                                                                                                                                                                      | An image left open goes back to the queue after one hour.                                                         |
 
-**Check before lunch.** Readings are coming in from all four readers; tasks are reaching « Terminées » and « Arbitrage ».
+**Check before lunch.** Readings are coming in from all three readers; tasks are reaching « Terminées » and « Arbitrage ».
 
 **If it fails.**
 
