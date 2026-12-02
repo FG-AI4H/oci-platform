@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 import {
   Alert,
   AlertDescription,
@@ -15,13 +16,9 @@ import {
   FlowIcon,
   Section,
 } from '@oci/ui';
-import type {
-  CampaignStatus,
-  CampaignSummary,
-  CampaignTaskKind,
-  ListCampaignsResponse,
-} from '@oci/shared-types';
+import type { CampaignStatus, CampaignSummary, ListCampaignsResponse } from '@oci/shared-types';
 import { auth } from '../../../auth';
+import { getFormatters } from '../../../i18n/server';
 import { apiFetch } from '../../../lib/api';
 import { isAnnotationWorker, isCampaignManager } from '../../../lib/groups';
 
@@ -31,11 +28,10 @@ import { isAnnotationWorker, isCampaignManager } from '../../../lib/groups';
  * once the task / supervisor surfaces land.
  */
 
-export const metadata = {
-  title: 'Annotation campaigns — OCI Platform',
-  description:
-    'Annotation campaigns coordinate multi-rater labelling on OCI datasets using the integration-hub orchestrator (ADR-0006).',
-};
+export async function generateMetadata() {
+  const t = await getTranslations('Campaign.list');
+  return { title: t('metaTitle'), description: t('metaDescription') };
+}
 
 const STATUS_TONE: Record<CampaignStatus, 'info' | 'primary' | 'success' | 'warning' | 'neutral'> =
   {
@@ -45,14 +41,6 @@ const STATUS_TONE: Record<CampaignStatus, 'info' | 'primary' | 'success' | 'warn
     COMPLETED: 'neutral',
     ARCHIVED: 'neutral',
   };
-
-const TASK_KIND_LABEL: Record<CampaignTaskKind, string> = {
-  CLASSIFICATION: 'Classification',
-  DETECTION: 'Detection',
-  SEGMENTATION: 'Segmentation',
-  LOCALIZATION: 'Localisation',
-  MULTI_MODAL: 'Multi-modal',
-};
 
 export default async function AnnotationCampaignsPage() {
   const session = await auth();
@@ -64,6 +52,7 @@ export default async function AnnotationCampaignsPage() {
   }
   const canCreate = isCampaignManager(session);
   const canAnnotate = isAnnotationWorker(session);
+  const [t, fmt] = await Promise.all([getTranslations('Campaign.list'), getFormatters()]);
 
   let response: ListCampaignsResponse | null = null;
   let error: string | null = null;
@@ -73,7 +62,7 @@ export default async function AnnotationCampaignsPage() {
       revalidate: 0,
     });
   } catch (err) {
-    error = err instanceof Error ? err.message : 'Unable to reach annotation API';
+    error = err instanceof Error ? err.message : t('unreachable');
   }
 
   return (
@@ -81,41 +70,44 @@ export default async function AnnotationCampaignsPage() {
       <Section spacing="md">
         <header className="mb-6 flex flex-col gap-3">
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-muted-foreground)]">
-            Annotation
+            {t('eyebrow')}
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Campaigns</h1>
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">{t('title')}</h1>
             {response ? (
               <p className="text-sm text-[var(--color-muted-foreground)]">
-                <span className="text-[var(--color-foreground)] font-medium tabular-nums">
-                  {response.totalEstimate.toLocaleString('en-GB')}
-                </span>{' '}
-                {response.totalEstimate === 1 ? 'campaign' : 'campaigns'}
+                {t.rich('count', {
+                  total: fmt.number(response.totalEstimate),
+                  count: response.totalEstimate,
+                  num: (chunks) => (
+                    <span className="text-[var(--color-foreground)] font-medium tabular-nums">
+                      {chunks}
+                    </span>
+                  ),
+                })}
               </p>
             ) : null}
           </div>
-          <p className="max-w-2xl text-[var(--color-muted-foreground)]">
-            Campaigns coordinate multi-rater labelling on OCI datasets. OCI orchestrates the
-            workflow and provenance; specialised annotation tools — MONAI Label, OHIF, future
-            integrations — handle the actual editing.
-          </p>
+          <p className="max-w-2xl text-[var(--color-muted-foreground)]">{t('intro')}</p>
         </header>
 
         {canCreate ? (
           <div className="mb-4 flex justify-end">
             <Button asChild>
-              <Link href="/annotation/campaigns/new">New campaign</Link>
+              <Link href="/annotation/campaigns/new">{t('newCampaign')}</Link>
             </Button>
           </div>
         ) : null}
 
         {error ? (
           <Alert tone="danger">
-            <AlertTitle>The annotation service did not respond</AlertTitle>
+            <AlertTitle>{t('unavailableTitle')}</AlertTitle>
             <AlertDescription>
-              <p>Try again in a moment.</p>
+              <p>{t('unavailableBody')}</p>
               <details className="mt-2">
-                <summary className="cursor-pointer text-sm font-medium">Technical details</summary>
+                <summary className="cursor-pointer text-sm font-medium">
+                  {t('technicalDetails')}
+                </summary>
                 <pre className="mt-1 whitespace-pre-wrap break-words text-xs font-mono">
                   {error}
                 </pre>
@@ -138,7 +130,11 @@ export default async function AnnotationCampaignsPage() {
   );
 }
 
-function CampaignCard({ c, canAnnotate }: { c: CampaignSummary; canAnnotate: boolean }) {
+async function CampaignCard({ c, canAnnotate }: { c: CampaignSummary; canAnnotate: boolean }) {
+  const [t, tc] = await Promise.all([
+    getTranslations('Campaign.list'),
+    getTranslations('Campaign'),
+  ]);
   // Show the inline "Annotate" affordance only when the caller has an
   // annotation role AND the campaign is RUNNING (the only state the
   // server-side router will serve work from). Saves the annotator a
@@ -157,19 +153,19 @@ function CampaignCard({ c, canAnnotate }: { c: CampaignSummary; canAnnotate: boo
               {c.name}
             </Link>
           </CardTitle>
-          <Badge tone={STATUS_TONE[c.status]}>{c.status.toLowerCase()}</Badge>
+          <Badge tone={STATUS_TONE[c.status]}>{tc(`status.${c.status}`)}</Badge>
         </div>
         <CardDescription className="line-clamp-3 min-h-[3.5rem]">
-          {c.description ?? <em>No description provided.</em>}
+          {c.description ?? <em>{t('noDescription')}</em>}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex items-center justify-between gap-2 border-t border-[var(--color-border)] pt-4 text-xs text-[var(--color-muted-foreground)]">
         <span className="font-mono truncate">{c.slug}</span>
         <div className="flex items-center gap-2">
-          <Badge tone="neutral">{TASK_KIND_LABEL[c.taskKind]}</Badge>
+          <Badge tone="neutral">{tc(`taskKind.${c.taskKind}`)}</Badge>
           {showAnnotate ? (
             <Button asChild size="sm" variant="outline">
-              <Link href={`/annotation/campaigns/${c.slug}/annotate`}>Annotate</Link>
+              <Link href={`/annotation/campaigns/${c.slug}/annotate`}>{t('annotate')}</Link>
             </Button>
           ) : null}
         </div>
@@ -178,7 +174,8 @@ function CampaignCard({ c, canAnnotate }: { c: CampaignSummary; canAnnotate: boo
   );
 }
 
-function EmptyState({ canCreate }: { canCreate: boolean }) {
+async function EmptyState({ canCreate }: { canCreate: boolean }) {
+  const t = await getTranslations('Campaign.list');
   return (
     <div className="rounded-xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-subtle)] p-12 text-center">
       <span
@@ -187,16 +184,14 @@ function EmptyState({ canCreate }: { canCreate: boolean }) {
       >
         <FlowIcon size={20} />
       </span>
-      <h2 className="mt-4 text-lg font-semibold">No campaigns yet</h2>
+      <h2 className="mt-4 text-lg font-semibold">{t('emptyTitle')}</h2>
       <p className="mx-auto mt-2 max-w-md text-sm text-[var(--color-muted-foreground)]">
-        {canCreate
-          ? 'Start the first campaign to coordinate multi-rater annotation on one of your datasets.'
-          : 'Campaign managers will start the first annotation campaign here.'}
+        {canCreate ? t('emptyManager') : t('emptyOther')}
       </p>
       {canCreate ? (
         <div className="mt-5">
           <Button asChild size="sm">
-            <Link href="/annotation/campaigns/new">New campaign</Link>
+            <Link href="/annotation/campaigns/new">{t('newCampaign')}</Link>
           </Button>
         </div>
       ) : null}

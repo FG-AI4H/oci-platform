@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Card, CardContent, CardHeader, Container, Section } from '@oci/ui';
 
 const bar = 'rounded bg-[var(--color-muted)] motion-safe:animate-pulse';
@@ -8,11 +9,12 @@ const bar = 'rounded bg-[var(--color-muted)] motion-safe:animate-pulse';
  * shifting the layout.
  */
 export default function Loading() {
+  const t = useTranslations('Campaign.calibration');
   return (
     <Container size="md">
       <Section spacing="md">
         <div role="status" aria-live="polite">
-          <span className="sr-only">Loading calibration flags…</span>
+          <span className="sr-only">{t('loading')}</span>
           <header className="mb-6 space-y-3" aria-hidden="true">
             {/* back link, eyebrow, h1, description */}
             <div className={`h-5 w-40 ${bar}`} />

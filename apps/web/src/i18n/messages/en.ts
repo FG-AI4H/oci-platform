@@ -9,6 +9,7 @@
 import accessRequest from './en/accessRequest.json';
 import activityReport from './en/activityReport.json';
 import annotate from './en/annotate.json';
+import auditTrail from './en/auditTrail.json';
 import campaign from './en/campaign.json';
 import catalog from './en/catalog.json';
 import catalogNew from './en/catalogNew.json';
@@ -43,6 +44,7 @@ const en = {
   AccessRequest: accessRequest,
   ActivityReport: activityReport,
   Annotate: annotate,
+  AuditTrail: auditTrail,
   Campaign: campaign,
   Catalog: catalog,
   CatalogNew: catalogNew,

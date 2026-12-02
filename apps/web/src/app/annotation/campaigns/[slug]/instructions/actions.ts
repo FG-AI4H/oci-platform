@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { getTranslations } from 'next-intl/server';
 import {
   CampaignSlugSchema,
   INSTRUCTIONS_MARKDOWN_MAX_BYTES,
@@ -8,6 +9,7 @@ import {
   type InstructionsMediaRef,
   type PublishInstructionsResponse,
 } from '@oci/shared-types';
+import { getFormatters } from '../../../../../i18n/server';
 import { fetchAsUser } from '../../../../../lib/api-action';
 import { isCampaignManager } from '../../../../../lib/groups';
 import { sessionForAction } from '../../../../../lib/session-recovery';
@@ -85,17 +87,17 @@ export async function publishInstructionsAction(
 ): Promise<PublishInstructionsState> {
   const values = readValues(formData);
   const session = await sessionForAction();
+  const [t, fmt] = await Promise.all([
+    getTranslations('Campaign.instructionsActions'),
+    getFormatters(),
+  ]);
   if (!session?.user || !isCampaignManager(session)) {
-    return {
-      status: 'error',
-      message: 'Only campaign managers can publish instructions.',
-      values,
-    };
+    return { status: 'error', message: t('onlyManagers'), values };
   }
 
   const slug = CampaignSlugSchema.safeParse(formData.get('slug'));
   if (!slug.success) {
-    return { status: 'error', message: 'Unknown campaign.', values };
+    return { status: 'error', message: t('unknownCampaign'), values };
   }
   const previousVersion = String(formData.get('currentVersion') ?? '');
 
@@ -121,23 +123,23 @@ export async function publishInstructionsAction(
         key = 'markdownBody';
         message =
           values.markdownBody.length === 0
-            ? 'Write the instructions before publishing.'
-            : `Instructions must be at most ${INSTRUCTIONS_MARKDOWN_MAX_BYTES.toLocaleString('en-GB')} bytes (64 KB).`;
+            ? t('writeFirst')
+            : t('tooLong', { max: fmt.number(INSTRUCTIONS_MARKDOWN_MAX_BYTES) });
       } else if (head === 'mediaUrls' && typeof index === 'number') {
         const row = keptRows.at(index)?.i ?? index;
         key = `media.${row}.${leaf === 'caption' ? 'caption' : 'url'}`;
-        if (leaf === 'url') message = 'Enter a full URL, starting with https://.';
-        if (leaf === 'kind') message = 'Choose image or video.';
-        if (leaf === 'caption') message = 'Captions can be at most 200 characters.';
+        if (leaf === 'url') message = t('fullUrl');
+        if (leaf === 'kind') message = t('chooseKind');
+        if (leaf === 'caption') message = t('captionTooLong');
       } else {
         key = 'media';
-        message = 'At most 20 media items.';
+        message = t('tooMany');
       }
       if (!fieldErrors.has(key)) fieldErrors.set(key, message);
     }
     return {
       status: 'error',
-      message: 'Please correct the errors below.',
+      message: t('correctErrors'),
       fieldErrors: Object.fromEntries(fieldErrors),
       values,
     };
@@ -145,7 +147,7 @@ export async function publishInstructionsAction(
 
   const base = process.env.NEXT_PUBLIC_API_BASE_URL;
   if (!base) {
-    return { status: 'error', message: 'NEXT_PUBLIC_API_BASE_URL not set in web env.', values };
+    return { status: 'error', message: t('apiBaseUrlMissing'), values };
   }
   const res = await fetchAsUser(
     `${base}/v2/annotation/campaigns/${encodeURIComponent(slug.data)}/instructions`,
@@ -159,27 +161,14 @@ export async function publishInstructionsAction(
     },
   );
   if (res.status === 403) {
-    return {
-      status: 'error',
-      message: 'Only campaign managers can publish instructions.',
-      values,
-    };
+    return { status: 'error', message: t('onlyManagers'), values };
   }
   if (res.status === 409) {
-    return {
-      status: 'error',
-      message:
-        'Someone else published a new version after you opened this page. Copy your text, reload the page to see their version, then publish again.',
-      values,
-    };
+    return { status: 'error', message: t('conflict'), values };
   }
   if (!res.ok) {
     // The API logs the detail with a correlation id; don't render it.
-    return {
-      status: 'error',
-      message: 'Could not publish the instructions. Please try again in a moment.',
-      values,
-    };
+    return { status: 'error', message: t('failed'), values };
   }
 
   const body = (await res.json()) as PublishInstructionsResponse;

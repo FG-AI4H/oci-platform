@@ -106,9 +106,9 @@ changed there too (search the French files for it).
 
 The annotator's reading path (the annotate page, the image viewer, the answer form) and the
 campaign manager's pages (the campaign page, the new-campaign form) are translated (#646), and so are
-the evaluation pages, which use these terms and the evaluation rows added below. The other
-annotation pages are not translated yet; these terms are fixed now so that they are used the same
-way when they are. On the reading path the interface says « lecteur » and « lecture », as the
+the evaluation pages, which use these terms and the evaluation rows added below. The campaign list,
+the instructions page and the calibration flags followed, with the audit trail (see "Campaign list,
+instructions, calibration and the audit trail" below). On the reading path the interface says « lecteur » and « lecture », as the
 campaign instructions do, and speaks of a reading room rather than of tooling.
 
 | English                         | French (draft)                                | Source | Reviewer |
@@ -295,6 +295,41 @@ clinical usage a radiologist reads in a diagnostic-accuracy study.
 | Trace (section of the summary)             | Traçabilité                                     | new    |          |
 | Reader (of the reference labels)           | Lecteur                                         | repo   |          |
 
+## Campaign list, instructions, calibration and the audit trail
+
+Added with the campaign list, the campaign instructions, the calibration flags and the audit trail
+read by the `regulator` accounts. Every row is a draft. Event type identifiers
+(`evaluation.scored`…) and object types (`model-card`, `dataset`…) are codes and stay as they are.
+
+| English                                          | French (draft)                                    | Source | Reviewer |
+| ------------------------------------------------ | ------------------------------------------------- | ------ | -------- |
+| Current / superseded (an instructions version)   | En vigueur / remplacée                            | new    |          |
+| Version history                                  | Historique des versions                           | new    |          |
+| Publish (instructions) / publishing              | Publier / publication                             | new    |          |
+| Media / caption                                  | Médias / légende                                  | new    |          |
+| Calibration flag / active flags                  | Alerte de calibration / alertes actives           | new    |          |
+| Skill / drift (flag types)                       | Compétence / dérive                               | new    |          |
+| Gold standard                                    | Étalon-or                                         | new    |          |
+| vs gold / vs peers / vs self (metric)            | vs étalon-or / vs pairs / vs lui-même             | new    |          |
+| Own baseline                                     | Propre niveau de référence                        | new    |          |
+| Score / threshold                                | Score / seuil                                     | new    |          |
+| Raised (a flag, date)                            | Levée le                                          | new    |          |
+| Quality summary                                  | Synthèse de qualité                               | new    |          |
+| Evidence (audit page eyebrow)                    | Preuves                                           | new    |          |
+| Event / object type / object id                  | Événement / type d’objet / identifiant de l’objet | new    |          |
+| Actor (who acted)                                | Acteur                                            | new    |          |
+| Pseudonym / withheld (an actor)                  | Pseudonyme / masqué                               | new    |          |
+| Timeline (of one object)                         | Chronologie                                       | new    |          |
+| Hash / record hash / previous hash               | Empreinte / de l’enregistrement / précédente      | new    |          |
+| Payload / payload hash                           | Contenu / empreinte du contenu                    | new    |          |
+| Chain verification / verify chain                | Vérification de la chaîne / vérifier la chaîne    | new    |          |
+| Intact / broken (the chain)                      | Intacte / rompue                                  | new    |          |
+| Sequence (number) / Seq.                         | Séquence / Séq.                                   | new    |          |
+| Run (one verification pass)                      | Passage                                           | new    |          |
+| From (UTC) / until (UTC) / apply filters / clear | Du (UTC) / jusqu’au (UTC) / appliquer / effacer   | new    |          |
+| Export / download CSV                            | Export / télécharger le CSV                       | new    |          |
+| Admin (back link)                                | Administration                                    | new    |          |
+
 ## Models
 
 | English                                                                               | French (draft)                                                                                      | Source | Reviewer |
@@ -395,3 +430,8 @@ Added with the French guides for participants, reviewers, hosts, readers and adm
   « vérité terrain ». The guides gloss one with the other.
 - **AUC.** « ASC » after « aire sous la courbe ROC », the strict French abbreviation, as the
   evidence summary (#652) writes it; « AUC » is also common in French clinical papers.
+- **Gold standard.** « Étalon-or » on the calibration page; « gold standard » is also heard in
+  French clinical usage, and « référence » would clash with the reference labels.
+- **Flag types.** « Compétence » (skill) and « dérive » (drift) translate the two kinds of
+  calibration flag literally; the legend under the table explains them.
+- **Payload.** « Contenu » for an audit event's payload, rather than the technical « charge utile ».
