@@ -114,17 +114,34 @@ export class UseCaseService {
     useCase: UseCaseQuery,
     user: CognitoAccessTokenPayload | undefined,
   ): Promise<UseCaseDatasetSuggestion[]> {
-    const page = await this.catalog.list(
-      ListDatasetsQuerySchema.parse({
-        ...(useCase.q !== undefined ? { q: useCase.q } : {}),
-        ...(useCase.modality !== undefined ? { modality: useCase.modality } : {}),
-        status: 'PUBLISHED',
-        limit: MAX_DATASETS,
-      }),
-      user,
+    // "Condition or body site" is matched three ways: the catalogue's text
+    // search (name, slug, description), and the condition and body region
+    // the manifest declares (bio:diseaseCondition, bio:bodyRegion). A
+    // dataset that names "Diabetic retinopathy" only in its manifest is
+    // found by "diabetic retinopathy" too. Text matches come first.
+    const base = {
+      ...(useCase.modality !== undefined ? { modality: useCase.modality } : {}),
+      status: 'PUBLISHED' as const,
+      limit: MAX_DATASETS,
+    };
+    const searches =
+      useCase.q === undefined
+        ? [base]
+        : [
+            { ...base, q: useCase.q },
+            { ...base, condition: useCase.q },
+            { ...base, bodyRegion: useCase.q },
+          ];
+    const pages = await Promise.all(
+      searches.map((query) => this.catalog.list(ListDatasetsQuerySchema.parse(query), user)),
     );
+    const seen = new Set<string>();
+    const found = pages
+      .flatMap((page) => page.items)
+      .filter((dataset) => !seen.has(dataset.slug) && seen.add(dataset.slug))
+      .slice(0, MAX_DATASETS);
     const suggestions = await Promise.all(
-      page.items.map((dataset) => this.suggestion(dataset, useCase)),
+      found.map((dataset) => this.suggestion(dataset, useCase)),
     );
     // Stable: within one outcome the catalogue's own order is kept.
     return suggestions.sort(

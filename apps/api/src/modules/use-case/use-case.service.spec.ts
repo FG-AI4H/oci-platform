@@ -89,6 +89,33 @@ describe('UseCaseService.suggest: datasets (#829)', () => {
     );
   });
 
+  it('also finds datasets by the condition or body region their manifest declares', async () => {
+    const byText = dataset('named-in-text');
+    const byCondition = dataset('named-in-manifest');
+    catalog.list.mockImplementation(async (query: Record<string, unknown>) => ({
+      items:
+        query.q !== undefined
+          ? [byText]
+          : query.condition !== undefined
+            ? [byCondition, byText]
+            : [],
+    }));
+    catalog.findOwnerBySlug.mockResolvedValue({ duoTerms: [] });
+
+    const { datasets } = await service.suggest(useCase({ q: 'diabetic retinopathy' }));
+
+    expect(catalog.list).toHaveBeenCalledWith(
+      expect.objectContaining({ condition: 'diabetic retinopathy' }),
+      undefined,
+    );
+    expect(catalog.list).toHaveBeenCalledWith(
+      expect.objectContaining({ bodyRegion: 'diabetic retinopathy' }),
+      undefined,
+    );
+    // Text matches first, each dataset once.
+    expect(datasets.map((d) => d.slug)).toEqual(['named-in-text', 'named-in-manifest']);
+  });
+
   it('says what the access matcher would say about this use', async () => {
     catalogueHolds(
       [dataset('open-research', { commercialUseTerms: 'OK' }), [GRU]],
