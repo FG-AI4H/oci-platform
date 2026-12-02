@@ -188,5 +188,14 @@
     "roles": "Utilisé pour : {roles}",
     "riskTier": "Niveau de risque {tier}",
     "version": "v{version}"
+  },
+  "use": {
+    "title": "Utiliser ce jeu de données",
+    "intro": "Chargez-le en Python avec <code>mlcroissant</code>, la bibliothèque Croissant sur laquelle reposent les chargeurs PyTorch et TensorFlow. La plateforme vérifie que ses manifestes Croissant se chargent avec elle.",
+    "introRestricted": "Ce jeu de données n’est pas public. Téléchargez-le d’abord par la plateforme (Tout télécharger, avec le manifeste), puis chargez <code>croissant.json</code> depuis le dossier décompressé avec <code>mlcroissant</code>, la bibliothèque Croissant sur laquelle reposent les chargeurs PyTorch et TensorFlow.",
+    "codeLabel": "Code Python pour charger ce jeu de données",
+    "copy": "Copier le code",
+    "copied": "Copié",
+    "install": "Installation : <code>pip install mlcroissant</code>."
   }
 }

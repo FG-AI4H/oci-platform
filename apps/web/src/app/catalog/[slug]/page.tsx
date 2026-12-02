@@ -60,6 +60,7 @@ import { ManifestFullView } from './manifest-full-view';
 import { ManifestTabs } from './manifest-tabs';
 import { ProvenanceCard } from './provenance-card';
 import { SeriesViewButton } from './series-viewer';
+import { UseDatasetCard } from './use-dataset-card';
 
 const visibilityTone: Record<DatasetVisibility, 'success' | 'info' | 'warning'> = {
   PUBLIC: 'success',
@@ -241,6 +242,20 @@ export default async function DatasetDetailPage({
   // What a "Download all" would and wouldn't contain, from the rows the
   // page already has — so the archive's scope is stated before the click.
   const bulk = summariseBulkDownload(detail.distributions);
+
+  // "Use this dataset" (#826): the API's Croissant URL, which serves the
+  // manifest as the loaders read it, and the first record set to read.
+  const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
+  const manifestUrl = `${apiBase}/v2/catalog/datasets/${encodeURIComponent(detail.slug)}/croissant`;
+  const firstRecordSet = Array.isArray(m.recordSet)
+    ? (m.recordSet as Array<Record<string, unknown>>)[0]
+    : undefined;
+  const recordSetId =
+    typeof firstRecordSet?.['@id'] === 'string'
+      ? firstRecordSet['@id']
+      : typeof firstRecordSet?.name === 'string'
+        ? firstRecordSet.name
+        : null;
 
   return (
     <>
@@ -510,6 +525,14 @@ export default async function DatasetDetailPage({
               />
             </CardContent>
           </Card>
+
+          {detail.croissant && apiBase ? (
+            <UseDatasetCard
+              manifestUrl={manifestUrl}
+              isPublic={detail.visibility === 'PUBLIC'}
+              recordSetId={recordSetId}
+            />
+          ) : null}
 
           {dicomSeries && seriesList.length > 0 ? (
             <Card>

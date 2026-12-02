@@ -188,5 +188,14 @@
     "roles": "Used for: {roles}",
     "riskTier": "Risk tier {tier}",
     "version": "v{version}"
+  },
+  "use": {
+    "title": "Use this dataset",
+    "intro": "Load it in Python with <code>mlcroissant</code>, the Croissant library the PyTorch and TensorFlow loaders are built on. The platform checks that its Croissant manifests load with it.",
+    "introRestricted": "This dataset is not public. Download it through the platform first (Download all, with the manifest), then load <code>croissant.json</code> from the unpacked folder with <code>mlcroissant</code>, the Croissant library the PyTorch and TensorFlow loaders are built on.",
+    "codeLabel": "Python code to load this dataset",
+    "copy": "Copy code",
+    "copied": "Copied",
+    "install": "Install with <code>pip install mlcroissant</code>."
   }
 }

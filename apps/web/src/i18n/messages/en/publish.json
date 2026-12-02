@@ -139,6 +139,8 @@
     "encodingFormat": "Encoding format",
     "contentUrl": "Content URL",
     "contentUrlHint": "Upstream URL or platform-hosted /v2/catalog/datasets/.../download path.",
+    "sha256": "SHA-256 (optional)",
+    "sha256Hint": "64 hexadecimal characters. Croissant loaders such as mlcroissant need a checksum for each file. For a file uploaded here the platform adds it.",
     "remove": "Remove",
     "removeLabel": "Remove distribution {number}",
     "add": "Add distribution"

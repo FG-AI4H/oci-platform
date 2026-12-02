@@ -284,18 +284,13 @@ describe('demo-seed fixture: rsna-pneumonia-2018 (#491)', () => {
     );
   });
 
-  it('carries one record set with the challenge label columns', () => {
-    const recordSets = manifest['recordSet'] as Array<Record<string, unknown>>;
-    expect(recordSets).toHaveLength(1);
-    const fields = recordSets[0]?.['field'] as Array<Record<string, unknown>>;
-    expect(fields.map((f) => f['name'])).toEqual([
-      'patientId',
-      'x',
-      'y',
-      'width',
-      'height',
-      'target',
-    ]);
+  it('describes the label columns in prose, not as a record set (#826)', () => {
+    // A Croissant field needs a source, and the labels file is behind a
+    // Kaggle login with no published checksum, so no file can be named.
+    expect(manifest['recordSet']).toBeUndefined();
+    expect(String(manifest['description'])).toContain(
+      'stage_2_train_labels.csv, has one row per bounding box: patientId',
+    );
   });
 
   it('carries the namespaced health terms and a non-commercial DUO term', () => {
@@ -317,14 +312,13 @@ describe('demo-seed fixture: demo-clinical-notes-2024 (#491)', () => {
     expectValidCroissant11(manifest);
   });
 
-  it('is a text-only placeholder with one record set and no files', () => {
+  it('is a text-only placeholder with no files and no record set', () => {
     expect(manifest['distribution']).toBeUndefined();
     const modality = manifest['bio:dataModality'] as Array<Record<string, unknown>>;
     expect(modality[0]?.['name']).toBe('Text');
-    const recordSets = manifest['recordSet'] as Array<Record<string, unknown>>;
-    expect(recordSets).toHaveLength(1);
-    const fields = recordSets[0]?.['field'] as Array<Record<string, unknown>>;
-    expect(fields.map((f) => f['name'])).toEqual(['noteId', 'text', 'label']);
+    // No record set (#826): with no file, its fields would have no source,
+    // and the loaders refuse a field without one.
+    expect(manifest['recordSet']).toBeUndefined();
     expect(manifest['bio:anonymizationLevel']).toBe('ANONYMIZED');
     expect(extractDuoTerms(manifest)).toEqual(['DUO_0000004']);
   });

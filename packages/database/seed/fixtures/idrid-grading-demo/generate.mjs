@@ -201,8 +201,9 @@ const manifest = {
   description:
     `A ${distributions.length}-image, downsampled (${MAX_DIM}px) class-stratified slice of the ` +
     'IDRiD "Disease Grading" testing set, hosted in OCI storage to demonstrate the ' +
-    'catalogue → gated download → evaluation flow end to end. Ground-truth grades are ' +
-    'held by the evaluation service and are never published as a distribution. ' +
+    'catalogue → gated download → evaluation flow end to end. Ground-truth grades (DR ' +
+    'severity on the ICDR scale 0-4, referable at 2 or more; DME risk 0-2) are held by the ' +
+    'evaluation service and are never published as a distribution. ' +
     'Derived from IDRiD (CC BY 4.0); see citeAs.',
   url: 'https://idrid.grand-challenge.org/',
   sameAs: UPSTREAM_DOI,
@@ -226,33 +227,9 @@ const manifest = {
     '@article{porwal2018idrid, title={Indian Diabetic Retinopathy Image Dataset (IDRiD)...}, ' +
     'author={Porwal, Prasanna and others}, journal={Data}, volume={3}, number={3}, pages={25}, year={2018}, publisher={MDPI}}',
   distribution: distributions,
-  recordSet: [
-    {
-      '@type': 'cr:RecordSet',
-      '@id': 'disease-grading-labels',
-      name: 'Disease grading labels (held by the evaluation service)',
-      description:
-        'Per-image DR severity (0-4) and DME risk (0-2). VALUES ARE NOT PUBLISHED — they are ' +
-        'the hidden ground truth the evaluation service scores against.',
-      field: [
-        { '@type': 'cr:Field', '@id': 'labels/image_id', name: 'image_id', dataType: 'sc:Text' },
-        {
-          '@type': 'cr:Field',
-          '@id': 'labels/dr_grade',
-          name: 'dr_grade',
-          description:
-            'ICDR scale: 0 No DR; 1 Mild NPDR; 2 Moderate NPDR; 3 Severe NPDR; 4 Proliferative DR. Referable = grade >= 2.',
-          dataType: ['sc:Integer', 'cr:Label'],
-        },
-        {
-          '@type': 'cr:Field',
-          '@id': 'labels/dme_risk',
-          name: 'dme_risk',
-          dataType: ['sc:Integer', 'cr:Label'],
-        },
-      ],
-    },
-  ],
+  // No record set (#826): the grades are withheld, so there is no file a
+  // Croissant field could be sourced from, and a field without a source
+  // stops the loaders. The scales are in the description.
   'bio:imagingModality': { '@type': 'sc:DefinedTerm', name: 'Colour fundus photography' },
   'bio:bodyRegion': { '@type': 'sc:DefinedTerm', name: 'Retina' },
   'bio:diseaseCondition': [

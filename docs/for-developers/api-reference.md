@@ -70,7 +70,18 @@ Validates against Croissant 1.0 base + Croissant 1.1 deltas + RAI + BioCroissant
 
 ### `GET /v2/catalog/datasets/:slug/croissant`
 
-Returns the raw manifest as `application/ld+json`. Visibility-aware. Used by the web app's "download manifest" link.
+Returns the latest published manifest as `application/ld+json`, as the Croissant loaders read it (#826). Visibility-aware. Used by the web app's "download manifest" link and by the "Use this dataset" lines on the dataset page.
+
+Served, not stored: the response is the stored manifest with four changes, so that `mlcroissant` (the library the PyTorch and TensorFlow Croissant loaders are built on) loads it. The stored manifest and its `croissantHash` are unchanged.
+
+1. The Croissant terms the `@context` does not define (`recordSet`, `field`, `source`, `key`, …, from the MLCommons Croissant 1.1 examples) are added. The manifest's own definitions win.
+2. Files typed `sc:FileObject` / `sc:FileSet` are typed `cr:FileObject` / `cr:FileSet`.
+3. A root-relative `contentUrl` (a file the platform hosts) is prefixed with the origin the request reached.
+4. A hosted file the manifest gives no `sha256` or `md5` for gets the `sha256` computed at upload. The loaders refuse a file without a checksum; a file hosted elsewhere keeps what its host wrote, so the host has to give it (the wizard has a field for it).
+
+The `croissant.json` in the "Download all" archive (`GET /v2/catalog/datasets/:slug/download?manifest=true`) gets the same treatment, with each file it ships named by its path in the archive, so `mlc.Dataset(jsonld="croissant.json")` works from the unpacked folder.
+
+The check: `apps/worker-eval/tests/test_croissant_loads.py` loads, with `mlcroissant`, the three shapes the publish wizard writes (hosted files, referenced files, a DICOM series set) and every seed manifest, as served, and reads records from the one whose file is in the repo. The manifests are written by the TypeScript (`pnpm --filter @oci/croissant fixtures:loader`) and a Vitest test fails when the checked-in copies drift. `mlcroissant` is a dev dependency of `apps/worker-eval` only.
 
 ### `GET /v2/catalog/.well-known/croissant-catalog.json`
 

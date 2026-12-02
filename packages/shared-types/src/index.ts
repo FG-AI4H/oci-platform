@@ -1136,6 +1136,15 @@ export const ManifestWizardDistributionSchema = z.object({
    * platform-hosted shape.
    */
   contentUrl: z.string().min(1).max(2000),
+  /**
+   * SHA-256 of the file, hex (#826). The Croissant loaders refuse a file
+   * without a checksum. Optional: for a file the platform hosts it is filled
+   * in from the upload when the manifest is served.
+   */
+  sha256: z
+    .string()
+    .regex(/^[0-9a-fA-F]{64}$/)
+    .optional(),
 });
 export type ManifestWizardDistribution = z.infer<typeof ManifestWizardDistributionSchema>;
 
