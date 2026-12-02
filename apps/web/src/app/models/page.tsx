@@ -177,6 +177,19 @@ export default async function ModelsPage({
                   ),
                 })}
               </p>
+              <p className="text-sm">
+                {t.rich('list.index', {
+                  // A plain link: a JSON file served by the API, not a page.
+                  link: (chunks) => (
+                    <a
+                      href="/v2/prediction/.well-known/model-catalog.json"
+                      className="font-medium text-[var(--color-primary)] underline underline-offset-2"
+                    >
+                      {chunks}
+                    </a>
+                  ),
+                })}
+              </p>
             </div>
             {session?.user ? (
               // Any signed-in user may declare a model (#651), as on the API.

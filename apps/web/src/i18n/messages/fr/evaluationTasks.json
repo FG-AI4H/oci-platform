@@ -6,6 +6,7 @@
     "heading": "Tâches",
     "count": "<num>{total}</num> {count, plural, one {tâche} other {tâches}}",
     "intro": "Voici les tâches d’évaluation comparative. Les prédictions d’un modèle sont notées au regard d’une vérité terrain conservée par la plateforme — les étiquettes de référence ne sont jamais publiées et aucune soumission ne peut les lire. Seules les métriques obtenues sont renvoyées.",
+    "index": "Pour les moissonneurs : l’<link>index des tâches d’évaluation</link>, chacune avec sa description Croissant Tasks.",
     "cardDescription": "Note les prédictions au regard des étiquettes tenues confidentielles de <link>{dataset}</link>.",
     "submissions": "{count, plural, one {{n} soumission} other {{n} soumissions}}",
     "methodsHeading": "Méthodes d’évaluation",

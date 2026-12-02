@@ -4,7 +4,11 @@ import { PrismaService } from '../../prisma.service.js';
 import { CatalogModule } from '../catalog/catalog.module.js';
 import { EvaluationModule } from '../evaluation/evaluation.module.js';
 import { IntendedUseModule } from '../intended-use/intended-use.module.js';
-import { PredictionController, PredictionDatasetsController } from './prediction.controller.js';
+import {
+  PredictionController,
+  PredictionDatasetsController,
+  PredictionIndexController,
+} from './prediction.controller.js';
 import { PredictionRepository } from './prediction.repository.js';
 import { PredictionService } from './prediction.service.js';
 
@@ -23,7 +27,7 @@ import { PredictionService } from './prediction.service.js';
  */
 @Module({
   imports: [AuthModule, IntendedUseModule, EvaluationModule, CatalogModule],
-  controllers: [PredictionController, PredictionDatasetsController],
+  controllers: [PredictionController, PredictionDatasetsController, PredictionIndexController],
   providers: [PrismaService, PredictionService, PredictionRepository],
   exports: [PredictionService],
 })

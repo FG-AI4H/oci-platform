@@ -6,6 +6,7 @@
     "heading": "Tasks",
     "count": "<num>{total}</num> {count, plural, one {task} other {tasks}}",
     "intro": "These are benchmarking tasks. A model’s predictions are scored against ground truth held by the platform — the reference labels are never published, and no submission can read them. Only the resulting metrics come back.",
+    "index": "For harvesters: the <link>index of evaluation tasks</link>, each with its Croissant Tasks description.",
     "cardDescription": "Scores predictions against held-back labels for <link>{dataset}</link>.",
     "submissions": "{count, plural, one {{n} submission} other {{n} submissions}}",
     "methodsHeading": "Evaluation methods",

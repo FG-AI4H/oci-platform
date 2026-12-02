@@ -22,6 +22,7 @@ import { EvidenceSummaryService } from './evidence-summary.service.js';
 import { ModelCardEvidenceService } from './model-card-evidence.service.js';
 import { SubmissionResultController } from './submission-result.controller.js';
 import { SubmissionResultService } from './submission-result.service.js';
+import { TaskIndexController, TaskIndexService } from './task-index.controller.js';
 
 /**
  * Default resource-server scope required on the sealed-run worker's token.
@@ -44,6 +45,7 @@ const DEFAULT_EVAL_SEAM_SCOPE = 'oci-eval/seam-intake';
   // CatalogService, with the reader's own access rules (#652).
   imports: [AuthModule, CatalogModule],
   controllers: [
+    TaskIndexController,
     EvalAiSeamController,
     RouteRegistryController,
     EvaluationController,
@@ -51,6 +53,7 @@ const DEFAULT_EVAL_SEAM_SCOPE = 'oci-eval/seam-intake';
     EvidenceSummaryController,
   ],
   providers: [
+    TaskIndexService,
     RouteRegistryService,
     RouteRegistryRepository,
     PrismaService,

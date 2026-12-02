@@ -451,6 +451,13 @@ One model card. Anonymous: PUBLISHED cards only; any other status is a `404`, th
 
 Who sees which shape: the submitter, `evaluation-reviewer` and `admin` get the full `ModelCardResponse`. Everyone else, signed in or not, gets `PublicModelCard`, an allowlist that leaves out `submitterUserId`, `securityPosture`, `trainingDataLineage`, `parentModelCardId` and `changeJustification`. A field added to the card later stays private until it is added to the allowlist.
 
+### Indexes for harvesters (#860)
+
+Next to the dataset index (`/v2/catalog/.well-known/croissant-catalog.json`), two indexes list the other public resources, so another sandbox or a marketplace can collect all three. Both are anonymous, schema.org `ItemList` documents, cached for five minutes, advertised in the capability document as `model.index` and `task.index`.
+
+- `GET /v2/prediction/.well-known/model-catalog.json`: every **PUBLISHED** model card, with its version, class, the card's address and its page, and the declared datasets an anonymous reader may see, each with its Croissant file. A dataset the public may not see is left out.
+- `GET /v2/evaluation/.well-known/task-catalog.json`: every evaluation task, with its kind, its Croissant Tasks `TaskProblem` and results, and its dataset. The dataset's Croissant file is linked only when the dataset is public; otherwise only its identifier is given.
+
 ### Datasets of a model card (#820)
 
 A card names the datasets the model was trained, tuned, validated or evaluated on. On `POST /v2/prediction/model-cards` and `PATCH /v2/prediction/model-cards/:slug`, `datasetRefs` is a list of at most 20 entries; on `PATCH` it replaces the whole list, and leaving it out keeps the list as it is. Each entry has a `role` (`TRAINING`, `TUNING`, `VALIDATION`, `EVALUATION`), an optional `note` of up to 500 characters, and exactly one target:
