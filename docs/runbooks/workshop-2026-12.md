@@ -326,6 +326,10 @@ Session 5 (10:00–11:00) is the facilitator's talk; session 7 (14:00–15:30) i
 
 **15:45–16:45. Pilot project and decision. Model-to-data. Not built on the platform: shown from a diagram.**
 
+The diagram, in French for the room: [model-to-data.fr.svg](./assets/model-to-data.fr.svg) (1280 × 720, opens in any browser; project it full screen).
+
+![Projet pilote : le modèle va vers les données](./assets/model-to-data.fr.svg)
+
 What the diagram shows, and what to say:
 
 - The host's images stay at the host. The model travels to the data: it runs next to the images, in a sealed container, at the host's site or in a deployment it controls.
@@ -339,7 +343,7 @@ What not to claim: none of this has run end to end. The sealed runner is built b
 
 | What                                                                | Where it comes up         | Show                                                                                                                                        |
 | ------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| The pilot: model-to-data, sealed run, site worker, offline exchange | Session 8                 | The diagram ([above](#session-8-pilot)).                                                                                                    |
+| The pilot: model-to-data, sealed run, site worker, offline exchange | Session 8                 | The diagram ([model-to-data.fr.svg](./assets/model-to-data.fr.svg)).                                                                        |
 | Arrival check, visual check and upload of a sample of exams         | Session 2                 | Branch B: the dataset and the held-image decision, done before the workshop. Branch A: say it in words ([intake](./exam-sample-intake.md)). |
 | Reading a CT series in the viewer                                   | Session 3                 | Branch B: done by the readers. Branch A: describe it from [the French guide](../for-annotators/reading-a-ct-series.fr.md).                  |
 | Restoring a snapshot                                                | Never in the room         | Only if `dev` is damaged ([stable environment](./workshop-2026-12-stable-environment.md#restore-a-snapshot)).                               |

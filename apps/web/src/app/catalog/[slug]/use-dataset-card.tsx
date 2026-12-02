@@ -16,12 +16,18 @@ export async function UseDatasetCard({
   manifestUrl,
   isPublic,
   recordSetId,
+  missingChecksums = [],
 }: {
   /** The API's Croissant URL for this dataset. */
   manifestUrl: string;
   isPublic: boolean;
   /** `@id` of the manifest's first record set, when it has one. */
   recordSetId: string | null;
+  /**
+   * Files the loaders refuse for want of a checksum. When there are any, the
+   * card names them instead of showing lines that would fail.
+   */
+  missingChecksums?: ReadonlyArray<string>;
 }) {
   const t = await getTranslations('Dataset');
   const source = isPublic ? manifestUrl : 'croissant.json';
@@ -44,22 +50,41 @@ export async function UseDatasetCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        <pre
-          tabIndex={0}
-          aria-label={t('use.codeLabel')}
-          className="overflow-x-auto rounded-md border border-[var(--color-border)] bg-[var(--color-muted)] p-4 font-mono text-sm leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]"
-          data-testid="use-dataset-code"
-        >
-          <code>{code}</code>
-        </pre>
-        <div className="flex flex-wrap items-center gap-3">
-          <CopyCodeButton text={code} label={t('use.copy')} copiedLabel={t('use.copied')} />
-          <p className="text-sm text-[var(--color-muted-foreground)]">
-            {t.rich('use.install', {
-              code: (chunks) => <code className="font-mono text-[0.9em]">{chunks}</code>,
-            })}
-          </p>
-        </div>
+        {missingChecksums.length > 0 ? (
+          <div
+            className="space-y-2 rounded-md border border-[var(--color-border)] bg-[var(--color-muted)] p-4 text-sm"
+            data-testid="use-dataset-missing-checksums"
+          >
+            <p>{t('use.missingChecksums', { count: missingChecksums.length })}</p>
+            <ul className="list-disc space-y-1 ps-5 font-mono text-[0.9em]">
+              {missingChecksums.map((name) => (
+                <li key={name} className="break-all">
+                  {name}
+                </li>
+              ))}
+            </ul>
+            <p className="text-[var(--color-muted-foreground)]">{t('use.missingChecksumsFix')}</p>
+          </div>
+        ) : (
+          <>
+            <pre
+              tabIndex={0}
+              aria-label={t('use.codeLabel')}
+              className="overflow-x-auto rounded-md border border-[var(--color-border)] bg-[var(--color-muted)] p-4 font-mono text-sm leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]"
+              data-testid="use-dataset-code"
+            >
+              <code>{code}</code>
+            </pre>
+            <div className="flex flex-wrap items-center gap-3">
+              <CopyCodeButton text={code} label={t('use.copy')} copiedLabel={t('use.copied')} />
+              <p className="text-sm text-[var(--color-muted-foreground)]">
+                {t.rich('use.install', {
+                  code: (chunks) => <code className="font-mono text-[0.9em]">{chunks}</code>,
+                })}
+              </p>
+            </div>
+          </>
+        )}
       </CardContent>
     </Card>
   );

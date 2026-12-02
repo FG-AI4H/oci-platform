@@ -281,10 +281,52 @@ function resultsFor(scores: TaskKindScores, problem: string): JsonLd[] {
   return out;
 }
 
+/** A PUBLISHED model card a submission is linked to (#805). */
+export interface ResultModelCard {
+  slug: string;
+  version: string;
+}
+
+/**
+ * The solution's implementation: the model card when the submission is linked
+ * to a published one (#805), else the method as the participant named it.
+ * Croissant does not describe models; the card stays the model's description
+ * (ADR-0019, ADR-0023), so this is a link to it, with the same `@id` as in the
+ * model-card index (#860).
+ */
+function implementationOf(
+  submissionUrl: string,
+  methodName: string,
+  card: ResultModelCard | undefined,
+  baseUrl: string,
+): JsonLd {
+  if (!card) {
+    return {
+      '@type': 'schema:SoftwareApplication',
+      '@id': `${submissionUrl}#method`,
+      'schema:name': methodName,
+    };
+  }
+  const slug = encodeURIComponent(card.slug);
+  return {
+    '@type': 'schema:SoftwareApplication',
+    '@id': `${baseUrl}/v2/prediction/model-cards/${slug}`,
+    'schema:name': card.slug,
+    'schema:version': card.version,
+    'schema:url': `${baseUrl}/models/${slug}`,
+  };
+}
+
 /** The task's published results, one `croissant:EvaluationTask` per scored submission. */
 export function toEvaluationResults(
   t: EvaluationTaskDetail,
-  { baseUrl }: CroissantTaskUrls,
+  {
+    baseUrl,
+    modelCards = new Map(),
+  }: CroissantTaskUrls & {
+    /** Published model cards linked to the submissions, by submission id (#805). */
+    modelCards?: ReadonlyMap<string, ResultModelCard>;
+  },
 ): JsonLd {
   const problem = problemId(baseUrl, t.slug);
   const graph = t.submissions.filter(isExportableResult).map((s) => {
@@ -302,11 +344,12 @@ export function toEvaluationResults(
         '@id': submissionUrl,
         'schema:name': s.methodName,
         'schema:isBasedOn': { '@id': problem },
-        'croissant:implementation': {
-          '@type': 'schema:SoftwareApplication',
-          '@id': `${submissionUrl}#method`,
-          'schema:name': s.methodName,
-        },
+        'croissant:implementation': implementationOf(
+          submissionUrl,
+          s.methodName,
+          modelCards.get(s.id),
+          baseUrl,
+        ),
       },
       'croissant:execution': {
         '@type': 'croissant:ExecutionInfo',

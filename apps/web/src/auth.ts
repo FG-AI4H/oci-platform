@@ -6,6 +6,7 @@ import Credentials from 'next-auth/providers/credentials';
 // below into next-auth's exported types.
 import type { JWT } from 'next-auth/jwt';
 import { groupsFromAccessToken, subjectFromAccessToken } from './lib/token-claims';
+import { localIdentity } from './lib/local-identity';
 import {
   refreshConfigFromEnv,
   refreshMarginSeconds,
@@ -94,23 +95,11 @@ function providers(): NextAuthConfig['providers'] {
             },
           },
           authorize: (raw) => {
-            const userValue =
-              typeof raw?.user === 'string' && raw.user.length > 0
-                ? raw.user
-                : 'local-dev@oci.ai4h.net';
-            // Cognito group names on this platform are all-lowercase
-            // (see PlatformGroupSchema in @oci/shared-types). The
-            // local sign-in form accepts any case so we don't punish
-            // typos like 'Annotator' — every role gating check uses
-            // `groups.includes('annotator')` exactly, so we lowercase
-            // here once and forget about it.
-            const rolesRaw =
-              typeof raw?.roles === 'string' && raw.roles.length > 0 ? raw.roles : 'host,admin';
-            const rolesValue = rolesRaw
-              .split(',')
-              .map((r) => r.trim().toLowerCase())
-              .filter(Boolean)
-              .join(',');
+            // Trimmed name and roles, lower-case roles (#841); a name of
+            // spaces only is refused, which fails the sign-in.
+            const identity = localIdentity(raw ?? {});
+            if (!identity) return null;
+            const { user: userValue, roles: rolesValue } = identity;
             return {
               id: userValue,
               name: userValue,
