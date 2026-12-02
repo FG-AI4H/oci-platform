@@ -6,6 +6,7 @@ import { canReadAuditTrail, isAdmin, isEvaluationReviewer, isHost } from '../lib
 export type HeaderLinkKey =
   | 'catalog'
   | 'models'
+  | 'toolsets'
   | 'evaluation'
   | 'annotation'
   | 'inbox'
@@ -33,6 +34,8 @@ export function primaryHeaderLinks(session: Session | null | undefined): HeaderL
     { href: '/catalog', key: 'catalog' },
     // Public like /catalog: PUBLISHED model cards only (#591).
     { href: '/models', key: 'models' },
+    // Public like /catalog: PUBLISHED toolsets only (#830, #840).
+    { href: '/toolsets', key: 'toolsets' },
     // Public like /catalog: evaluation tasks and their scores are
     // readable by anyone (ADR-0017); ground truth never is.
     { href: '/evaluation', key: 'evaluation' },
@@ -62,36 +65,43 @@ export function primaryHeaderLinks(session: Session | null | undefined): HeaderL
 export type RowBreakpoint = 'xl' | '2xl' | 'never';
 
 /*
- * Decided on the number of links alone (#776), with French, whose
- * labels are the longest, as the worst case. Measured on the rendered
- * header (text-sm, 20 px between links), signed in, with the
- * environment badge shown:
+ * Decided on the number of links and the language (#776, #840). Measured
+ * on the rendered header (text-sm, 20 px between links), signed in, with
+ * the environment badge shown, after the Toolsets link was added (#840):
  *
  *   room for the row                      en       fr
  *   at 1280 px (xl)                     704 px   604 px
  *   at 1536 px (xl, with account name)  824 px   724 px
  *   at 1536 px (2xl, account name out)  960 px   860 px
  *
- *   links, French row width (French label "Revues")   count   fr width
- *   reviewer / regulator / host                          5    397 / 448 / 469 px
- *   reviewer + regulator                                 6    517 px
- *   host + reviewer                                      6    538 px
- *   admin (Inbox + Admin)                                6    586 px
- *   host + regulator                                     6    589 px  (15 px to spare)
- *   host + reviewer + regulator (the most links)         7    658 px  overflows at xl
+ *   row width                                count     en       fr
+ *   visitor                                      4   287 px   294 px
+ *   plain user                                   5   380 px   387 px
+ *   reviewer / regulator / host                  6   ≤ 464    ≤ 528
+ *   reviewer + regulator                         7   540 px   558 px
+ *   host + reviewer                              7   512 px   597 px
+ *   host + regulator                             7   521 px   629 px  overflows fr at xl
+ *   admin (Inbox + Admin)                        7   500 px   645 px  overflows fr at xl
+ *   host + reviewer + regulator (the most)       8   596 px   699 px
  *
- * Every set of six fits at 1280 px in French, so up to six sit in a row
- * from xl, in both languages. Seven fit at 1536 px with 202 px to spare;
- * more than seven, which no role combination reaches today, keep the
- * menu at every width. A longer label, or a new role link, needs these
- * measurements taken again.
+ * English: every set, eight links included, fits at 1280 px with 108 px
+ * to spare, so up to eight sit in a row from xl. French: every set of
+ * six fits at 1280 px and not every set of seven does, so up to six sit
+ * in a row from xl and up to eight from 2xl (161 px to spare at 1536).
+ * Any other language takes the French rule, the worst case measured.
+ * More links than that keep the menu at every width. A longer label, a
+ * new link or a new language needs these measurements taken again.
  */
-const MAX_LINKS_FROM_XL = 6;
-const MAX_LINKS_FROM_2XL = 7;
+const ROW_LIMITS: Readonly<Record<string, { xl: number; twoXl: number }>> = {
+  en: { xl: 8, twoXl: 8 },
+};
+const WORST_CASE_LIMITS = { xl: 6, twoXl: 8 };
 
-export function rowBreakpoint(linkCount: number): RowBreakpoint {
-  if (linkCount <= MAX_LINKS_FROM_XL) return 'xl';
-  if (linkCount <= MAX_LINKS_FROM_2XL) return '2xl';
+export function rowBreakpoint(linkCount: number, locale = 'fr'): RowBreakpoint {
+  const language = locale.toLowerCase().split('-')[0] ?? '';
+  const limits = new Map(Object.entries(ROW_LIMITS)).get(language) ?? WORST_CASE_LIMITS;
+  if (linkCount <= limits.xl) return 'xl';
+  if (linkCount <= limits.twoXl) return '2xl';
   return 'never';
 }
 

@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Badge, Button } from '@oci/ui';
 import { redirect } from 'next/navigation';
 import { auth, isLocal, signOut } from '../auth';
@@ -61,7 +61,7 @@ function envTone(env: string): 'info' | 'warning' | 'neutral' {
  * operators can tell at a glance which environment they're looking at.
  */
 export async function SiteHeader() {
-  const [session, t] = await Promise.all([auth(), getTranslations('Header')]);
+  const [session, t, locale] = await Promise.all([auth(), getTranslations('Header'), getLocale()]);
   const env = process.env.OCI_ENV ?? 'local';
   const signedIn = session?.user != null;
   const showEnvBadge = env !== 'prod';
@@ -76,7 +76,7 @@ export async function SiteHeader() {
   const primaryLinks = primaryHeaderLinks(session).map(labelled);
   const accountLinks = accountHeaderLinks(session).map(labelled);
   const accountName = session?.user?.email ?? session?.user?.name ?? null;
-  const breakpoint = rowBreakpoint(primaryLinks.length);
+  const breakpoint = rowBreakpoint(primaryLinks.length, locale);
 
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-background)]/85 backdrop-blur supports-[backdrop-filter]:bg-[var(--color-background)]/70">
