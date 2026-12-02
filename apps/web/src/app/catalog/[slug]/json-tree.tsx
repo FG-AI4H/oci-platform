@@ -8,8 +8,9 @@ import { useTranslations } from 'next-intl';
  * render inline. Keys are colour-coded by JSON-LD prefix when
  * applicable (sc:, cr:, bio:, rai:, dct:, prov:, odrl:, duo:).
  *
- * No JS required — `<details>` is a native HTML control. The whole
- * viewer is a server component; no client bundle.
+ * `<details>` is a native HTML control, so the tree needs no state of
+ * its own. It renders inside the client `ManifestTabs`, from the
+ * manifest the page sends once (#849).
  *
  * Top-level objects are open by default; nested ones default to
  * collapsed so the tree is scannable on first render.
