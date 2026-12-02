@@ -8,7 +8,9 @@ import { DUO_REGISTRY } from '@oci/croissant';
  * page and the publish wizard; model pages; settings; the evaluation task
  * list, task page, submit page, a submission's result, the comparison by
  * subgroup and the evaluation methods; the access-request form and the
- * participant's list of requests.
+ * participant's list of requests; the annotation campaign list, a
+ * campaign's instructions and its calibration flags; the audit trail as
+ * a regulator reads it.
  *
  * "English left" means an English word from the list below, in the
  * visible text or in an `aria-label`, `title`, `placeholder` or `alt`.
@@ -25,10 +27,11 @@ import { DUO_REGISTRY } from '@oci/croissant';
  *
  * Pre-conditions: the API and the web app running locally as for the
  * rest of the suite, with the demo seed (it needs one public dataset,
- * one published model card, the gated `oci-demo-chest-xr` dataset and
- * an evaluation method). The evaluation test creates its own
- * `e2e-eval-*` task, which `global-setup` removes; with PW_NO_RESET=1
- * it stays.
+ * one published model card, the gated `oci-demo-chest-xr` dataset,
+ * an evaluation method and the `demo-rsna-classification` campaign). The
+ * evaluation test creates its own `e2e-eval-*` task, which `global-setup`
+ * removes; with PW_NO_RESET=1 it stays. The annotation test creates an
+ * `e2e-fr-campaign-*` draft campaign.
  */
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3000';
@@ -128,10 +131,14 @@ function stringsIn(value: unknown, out: Set<string> = new Set()): Set<string> {
   return out;
 }
 
-async function apiStrings(page: Page, paths: string[]): Promise<Set<string>> {
+async function apiStrings(
+  page: Page,
+  paths: string[],
+  headers?: Record<string, string>,
+): Promise<Set<string>> {
   const out = new Set<string>();
   for (const path of paths) {
-    const res = await page.request.get(`${API}${path}`);
+    const res = await page.request.get(`${API}${path}`, headers ? { headers } : undefined);
     if (res.ok()) stringsIn(await res.json(), out);
   }
   return out;
@@ -417,6 +424,103 @@ test.describe('French interface — workshop path (#654)', () => {
       page.getByRole('heading', { level: 1, name: 'Mes demandes d’accès' }),
     ).toBeVisible();
     await expectFrench(page);
+  });
+
+  test('annotation: the campaign list, a campaign’s instructions and its calibration flags', async ({
+    page,
+    request,
+  }) => {
+    // A draft campaign of this run, made through the API from the demo
+    // seed's campaign as `campaign-agreement.spec.ts` does. Its name is
+    // French, as a French manager's would be.
+    const user = `fr-manager-${Date.now()}`;
+    const manager = { Authorization: `Bearer dev:${user}:campaign-manager` };
+    const slug = `e2e-fr-campaign-${Date.now()}`;
+    const demoRes = await request.get(`${API}/v2/annotation/campaigns/demo-rsna-classification`, {
+      headers: manager,
+    });
+    expect(demoRes.ok(), `demo campaign: ${demoRes.status()}`).toBe(true);
+    const demo = (await demoRes.json()) as { datasetId: string; toolIntegration: { id: string } };
+    const created = await request.post(`${API}/v2/annotation/campaigns`, {
+      headers: manager,
+      data: {
+        slug,
+        name: `Lecture thoracique ${slug}`,
+        datasetId: demo.datasetId,
+        toolIntegrationId: demo.toolIntegration.id,
+        taskKind: 'CLASSIFICATION',
+        outputLicense: 'CC-BY-NC-4.0',
+        workflowConfig: {
+          nAnnotators: 3,
+          classificationLabels: {
+            labels: [
+              { value: 'normal', display: 'Normal' },
+              { value: 'abnormal', display: 'Anormal' },
+            ],
+            cannotAssess: true,
+            allowComment: false,
+          },
+        },
+      },
+    });
+    expect(created.ok(), `create campaign: ${created.status()}`).toBe(true);
+
+    await page.goto('/signin?callbackUrl=%2Fdashboard');
+    await page.getByLabel('Utilisateur').fill(user);
+    await page.getByLabel('Rôles').fill('campaign-manager');
+    await page.getByRole('button', { name: /se connecter.*développement local/i }).click();
+    await page.waitForURL(/\/dashboard/);
+
+    await page.goto('/annotation/campaigns');
+    await expect(page.getByRole('heading', { level: 1, name: 'Campagnes' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Nouvelle campagne' })).toBeVisible();
+    await expectFrench(page, await apiStrings(page, ['/v2/annotation/campaigns'], manager));
+
+    const campaign = await apiStrings(page, [`/v2/annotation/campaigns/${slug}`], manager);
+    await page.goto(`/annotation/campaigns/${slug}/instructions`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Consignes' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Publier les consignes' })).toBeVisible();
+    await expectFrench(page, campaign);
+
+    // Publishing shows the version card and the history in French.
+    await page
+      .getByLabel('Consignes (Markdown)')
+      .fill('# Lecture\n\nLisez chaque image en entier.');
+    await page.getByRole('button', { name: 'Publier', exact: true }).click();
+    await expect(page.getByRole('heading', { name: /^Version \S+ publiée$/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Historique des versions' })).toBeVisible();
+    await expectFrench(page, campaign);
+
+    await page.goto(`/annotation/campaigns/${slug}/calibration`);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Alertes de calibration' }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('Aucune alerte de calibration active pour cette campagne.'),
+    ).toBeVisible();
+    await expectFrench(page, campaign);
+  });
+
+  test('audit trail: a regulator filters, verifies the chain and reads it in French', async ({
+    page,
+  }) => {
+    await page.goto('/signin?callbackUrl=%2Fdashboard');
+    await page.getByLabel('Utilisateur').fill(`fr-regulator-${Date.now()}`);
+    await page.getByLabel('Rôles').fill('regulator');
+    await page.getByRole('button', { name: /se connecter.*développement local/i }).click();
+    await page.waitForURL(/\/dashboard/);
+    await page.goto('/admin/audit');
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Piste d’audit' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Appliquer les filtres' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Télécharger le CSV' })).toBeVisible();
+
+    // Object types, ids, pseudonyms and pseudonymised field names come from the API.
+    const regulator = { Authorization: 'Bearer dev:fr-regulator-api:regulator' };
+    const events = await apiStrings(page, ['/v2/audit/events?order=desc&limit=50'], regulator);
+    await page.getByRole('button', { name: 'Vérifier la chaîne' }).click();
+    await expect(page.getByText(/^Intacte\s:\s\d+ événements? vérifiés?/)).toBeVisible();
+    await expectFrench(page, events);
   });
 
   test('the header switch changes the language at once, on the same page', async ({ browser }) => {

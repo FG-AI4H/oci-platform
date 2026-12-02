@@ -1,22 +1,23 @@
 'use client';
 
 import { useActionState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Alert, AlertDescription, AlertTitle, Button } from '@oci/ui';
 import { formatOccurredAt } from '../../../components/audit/audit-format';
 import { verifyChainAction, type VerifyState } from './actions';
-import { AUDIT_PAGE as T } from './strings';
 
 const initial: VerifyState = { status: 'idle' };
 
 /** The "Verify chain" action and its result. */
 export function VerifyChain() {
+  const t = useTranslations('AuditTrail');
   const [state, action, pending] = useActionState(verifyChainAction, initial);
 
   return (
     <div className="space-y-3">
       <form action={action}>
         <Button type="submit" variant="secondary" disabled={pending} aria-disabled={pending}>
-          {pending ? T.verifying : T.verifyButton}
+          {pending ? t('verifying') : t('verifyButton')}
         </Button>
       </form>
       <div aria-live="polite">
@@ -32,12 +33,13 @@ export function VerifyChain() {
 }
 
 function Result({ result }: { result: Extract<VerifyState, { status: 'done' }>['result'] }) {
-  const when = `${T.verifiedAt} ${formatOccurredAt(result.verifiedAt)}.`;
+  const t = useTranslations('AuditTrail');
+  const when = t('verifiedAt', { time: formatOccurredAt(result.verifiedAt) });
   if (result.status === 'empty') {
     return (
       <Alert tone="info">
         <AlertDescription>
-          {T.verifyEmpty} {when}
+          {t('verifyEmpty')} {when}
         </AlertDescription>
       </Alert>
     );
@@ -46,10 +48,14 @@ function Result({ result }: { result: Extract<VerifyState, { status: 'done' }>['
     return (
       <Alert tone="success">
         <AlertDescription>
-          {T.verifyIntact(result.checked, result.firstSequence ?? '', result.lastSequence ?? '')}{' '}
+          {t('verifyIntact', {
+            checked: result.checked,
+            first: result.firstSequence ?? '',
+            last: result.lastSequence ?? '',
+          })}{' '}
           {result.complete || result.continueFromSequence === null
             ? null
-            : T.verifyIncomplete(result.continueFromSequence)}{' '}
+            : t('verifyIncomplete', { next: result.continueFromSequence })}{' '}
           {when}
         </AlertDescription>
       </Alert>
@@ -58,17 +64,17 @@ function Result({ result }: { result: Extract<VerifyState, { status: 'done' }>['
   const brk = result.firstBreak;
   return (
     <Alert tone="danger">
-      <AlertTitle as="h3">{T.verifyBroken}</AlertTitle>
+      <AlertTitle as="h3">{t('verifyBroken')}</AlertTitle>
       <AlertDescription>
         {brk ? (
           <>
-            <span className="block">{T.verifyBrokenAt(brk.sequenceNumber)}</span>
-            <span className="block">{T.breakKind[brk.kind]}</span>
+            <span className="block">{t('verifyBrokenAt', { seq: brk.sequenceNumber })}</span>
+            <span className="block">{t(`breakKind.${brk.kind}`)}</span>
             <span className="mt-1 block break-all font-mono text-xs">
-              {T.expected}: {brk.expected ?? '—'}
+              {t('expected', { value: brk.expected ?? '—' })}
             </span>
             <span className="block break-all font-mono text-xs">
-              {T.stored}: {brk.actual ?? '—'}
+              {t('stored', { value: brk.actual ?? '—' })}
             </span>
           </>
         ) : null}

@@ -255,7 +255,7 @@ test.describe('calibration-flags inbox (#554)', () => {
 
     await page.goto(`/annotation/campaigns/${FLAGGED_SLUG}/calibration`);
     await expect(
-      page.getByRole('heading', { name: "You don't have access to calibration flags" }),
+      page.getByRole('heading', { name: 'You don’t have access to calibration flags' }),
     ).toBeVisible();
     await expect(page.getByRole('region', { name: 'Active calibration flags' })).toHaveCount(0);
   });
@@ -297,7 +297,7 @@ test.describe('calibration-flags inbox (#554)', () => {
       open: async (page) => {
         await page.goto(`/annotation/campaigns/${FLAGGED_SLUG}/calibration`);
         await expect(
-          page.getByRole('heading', { name: "You don't have access to calibration flags" }),
+          page.getByRole('heading', { name: 'You don’t have access to calibration flags' }),
         ).toBeVisible();
       },
     },

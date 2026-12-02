@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { unstable_rethrow } from 'next/navigation';
+import { getLocale, getTranslations } from 'next-intl/server';
 import {
   Alert,
   AlertDescription,
@@ -19,7 +20,12 @@ import {
 } from '@oci/shared-types';
 import { auth } from '../../../auth';
 import { AuditEventDetails, AuditTimeline } from '../../../components/audit/audit-timeline';
-import { actorText, formatOccurredAt } from '../../../components/audit/audit-format';
+import {
+  actorText,
+  formatOccurredAt,
+  type AuditLabels,
+} from '../../../components/audit/audit-format';
+import { zodParseParams } from '../../../i18n/zod';
 import { fetchAsUser } from '../../../lib/api-action';
 import { isAdmin, requireAuditReader } from '../../../lib/groups';
 import {
@@ -30,13 +36,40 @@ import {
   utcInstant,
   type PageFilters,
 } from './filters';
-import { AUDIT_PAGE as T } from './strings';
 import { VerifyChain } from './verify-chain';
 
-export const metadata = {
-  title: T.metaTitle,
-  robots: { index: false, follow: false },
-};
+type Translator = Awaited<ReturnType<typeof getTranslations<'AuditTrail'>>>;
+
+export async function generateMetadata() {
+  const t = await getTranslations('AuditTrail');
+  return {
+    title: t('metaTitle'),
+    robots: { index: false, follow: false },
+  };
+}
+
+/** The audit components' words, in the interface language. */
+function auditLabels(t: Translator): AuditLabels {
+  return {
+    system: t('labels.system'),
+    withheld: t('labels.withheld'),
+    pseudonym: t('labels.pseudonym'),
+    actor: t('labels.actor'),
+    roles: t('labels.roles'),
+    colon: t('labels.colon'),
+    object: t('labels.object'),
+    sequence: t('labels.sequence'),
+    recordHash: t('labels.recordHash'),
+    previousHash: t('labels.previousHash'),
+    payloadHash: t('labels.payloadHash'),
+    payload: t('labels.payload'),
+    noPrevious: t('labels.noPrevious'),
+    pseudonymisedNote: t('labels.pseudonymisedNote'),
+    details: t('labels.details'),
+    empty: t('labels.empty'),
+    timeline: t('labels.timeline'),
+  };
+}
 
 const LINK =
   'rounded font-medium text-[var(--color-primary)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]';
@@ -66,8 +99,10 @@ export default async function AuditTrailPage({
   const filters = readFilters(params);
   const cursor = readCursor(params);
   const objectView = filters.subjectType !== undefined && filters.subjectId !== undefined;
+  const t = await getTranslations('AuditTrail');
+  const labels = auditLabels(t);
 
-  const loaded = await load(filters, objectView ? undefined : cursor, objectView);
+  const loaded = await load(t, filters, objectView ? undefined : cursor, objectView);
   const actorView: AuditActorView =
     loaded.kind === 'ok' ? loaded.page.actorView : isAdmin(session) ? 'identified' : 'pseudonymous';
 
@@ -80,17 +115,17 @@ export default async function AuditTrailPage({
             className={`mb-4 inline-flex min-h-11 items-center gap-1.5 text-sm sm:min-h-6 ${LINK}`}
           >
             <ArrowLeftIcon size={14} />
-            {T.back}
+            {t('back')}
           </Link>
         ) : null}
         <header className="mb-8 space-y-3">
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-muted-foreground)]">
-            {T.eyebrow}
+            {t('eyebrow')}
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{T.title}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('title')}</h1>
           <p className="max-w-prose text-[var(--color-muted-foreground)]">
-            {T.intro} {actorView === 'pseudonymous' ? T.introRegulator : null}
-            {actorView === 'withheld' ? T.introWithheld : null}
+            {t('intro')} {actorView === 'pseudonymous' ? t('introRegulator') : null}
+            {actorView === 'withheld' ? t('introWithheld') : null}
           </p>
         </header>
 
@@ -98,37 +133,37 @@ export default async function AuditTrailPage({
           <aside className="space-y-8 lg:order-2">
             <section aria-labelledby="verify-heading" className="space-y-3">
               <h2 id="verify-heading" className="text-lg font-semibold">
-                {T.verifyHeading}
+                {t('verifyHeading')}
               </h2>
-              <p className="text-sm text-[var(--color-muted-foreground)]">{T.verifyIntro}</p>
+              <p className="text-sm text-[var(--color-muted-foreground)]">{t('verifyIntro')}</p>
               <VerifyChain />
             </section>
             <section aria-labelledby="export-heading" className="space-y-3">
               <h2 id="export-heading" className="text-lg font-semibold">
-                {T.exportHeading}
+                {t('exportHeading')}
               </h2>
-              <p className="text-sm text-[var(--color-muted-foreground)]">{T.exportIntro}</p>
+              <p className="text-sm text-[var(--color-muted-foreground)]">{t('exportIntro')}</p>
               <div className="flex flex-wrap gap-2">
                 {/* Plain links, never prefetched: each request is a recorded export. */}
                 <Button asChild variant="secondary" size="sm">
                   <a href={`/admin/audit/export${pageQuery(filters, { format: 'csv' })}`} download>
-                    {T.exportCsv}
+                    {t('exportCsv')}
                   </a>
                 </Button>
                 <Button asChild variant="secondary" size="sm">
                   <a href={`/admin/audit/export${pageQuery(filters, { format: 'json' })}`} download>
-                    {T.exportJson}
+                    {t('exportJson')}
                   </a>
                 </Button>
               </div>
             </section>
           </aside>
           <div className="min-w-0 space-y-8 lg:order-1">
-            <FilterForm filters={filters} actorView={actorView} />
+            <FilterForm t={t} filters={filters} actorView={actorView} />
             {objectView ? (
-              <ObjectTimeline filters={filters} loaded={loaded} />
+              <ObjectTimeline t={t} labels={labels} filters={filters} loaded={loaded} />
             ) : (
-              <EventList filters={filters} cursor={cursor} loaded={loaded} />
+              <EventList t={t} labels={labels} filters={filters} cursor={cursor} loaded={loaded} />
             )}
           </div>
         </div>
@@ -138,6 +173,7 @@ export default async function AuditTrailPage({
 }
 
 async function load(
+  t: Translator,
   filters: PageFilters,
   cursor: string | undefined,
   objectView: boolean,
@@ -148,12 +184,15 @@ async function load(
   if (cursor) extra.cursor = cursor;
 
   // The API's own schema first, so a typing mistake reads as one.
-  const check = AuditEventsQuerySchema.safeParse({
-    ...filters,
-    from: filters.from ? utcInstant(filters.from) : undefined,
-    to: filters.to ? utcInstant(filters.to) : undefined,
-    ...extra,
-  });
+  const check = AuditEventsQuerySchema.safeParse(
+    {
+      ...filters,
+      from: filters.from ? utcInstant(filters.from) : undefined,
+      to: filters.to ? utcInstant(filters.to) : undefined,
+      ...extra,
+    },
+    zodParseParams(await getLocale()),
+  );
   if (!check.success) {
     return {
       kind: 'invalid',
@@ -171,7 +210,7 @@ async function load(
     );
     if (res.status === 400) {
       const body = (await res.json().catch(() => null)) as { message?: unknown } | null;
-      const message = typeof body?.message === 'string' ? body.message : T.invalid;
+      const message = typeof body?.message === 'string' ? body.message : t('invalid');
       return { kind: 'invalid', messages: [message] };
     }
     if (!res.ok) return { kind: 'failed' };
@@ -182,31 +221,39 @@ async function load(
   }
 }
 
-function FilterForm({ filters, actorView }: { filters: PageFilters; actorView: AuditActorView }) {
+function FilterForm({
+  t,
+  filters,
+  actorView,
+}: {
+  t: Translator;
+  filters: PageFilters;
+  actorView: AuditActorView;
+}) {
   return (
     <section aria-labelledby="filters-heading" className="space-y-4">
       <h2 id="filters-heading" className="text-lg font-semibold">
-        {T.filtersHeading}
+        {t('filtersHeading')}
       </h2>
       <form method="get" action="/admin/audit" className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={T.subjectType} htmlFor="f-subjectType" hint={T.subjectTypeHint}>
+          <Field label={t('subjectType')} htmlFor="f-subjectType" hint={t('subjectTypeHint')}>
             <Input id="f-subjectType" name="subjectType" defaultValue={filters.subjectType ?? ''} />
           </Field>
-          <Field label={T.subjectId} htmlFor="f-subjectId">
+          <Field label={t('subjectId')} htmlFor="f-subjectId">
             <Input id="f-subjectId" name="subjectId" defaultValue={filters.subjectId ?? ''} />
           </Field>
           <Field
-            label={T.actor}
+            label={t('actor')}
             htmlFor="f-actor"
-            hint={actorView === 'identified' ? T.actorHintAdmin : T.actorHintRegulator}
+            hint={actorView === 'identified' ? t('actorHintAdmin') : t('actorHintRegulator')}
           >
             <Input id="f-actor" name="actor" defaultValue={filters.actor ?? ''} />
           </Field>
-          <Field label={T.action} htmlFor="f-action" hint={T.actionHint}>
+          <Field label={t('action')} htmlFor="f-action" hint={t('actionHint')}>
             <Input id="f-action" name="action" defaultValue={filters.action ?? ''} />
           </Field>
-          <Field label={T.from} htmlFor="f-from">
+          <Field label={t('from')} htmlFor="f-from">
             <Input
               id="f-from"
               name="from"
@@ -214,17 +261,17 @@ function FilterForm({ filters, actorView }: { filters: PageFilters; actorView: A
               defaultValue={filters.from ?? ''}
             />
           </Field>
-          <Field label={T.to} htmlFor="f-to">
+          <Field label={t('to')} htmlFor="f-to">
             <Input id="f-to" name="to" type="datetime-local" defaultValue={filters.to ?? ''} />
           </Field>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit">{T.apply}</Button>
+          <Button type="submit">{t('apply')}</Button>
           <Link
             href="/admin/audit"
             className={`inline-flex min-h-11 items-center text-sm sm:min-h-6 ${LINK}`}
           >
-            {T.clear}
+            {t('clear')}
           </Link>
         </div>
       </form>
@@ -232,11 +279,11 @@ function FilterForm({ filters, actorView }: { filters: PageFilters; actorView: A
   );
 }
 
-function Problem({ loaded }: { loaded: Exclude<Loaded, { kind: 'ok' }> }) {
+function Problem({ t, loaded }: { t: Translator; loaded: Exclude<Loaded, { kind: 'ok' }> }) {
   if (loaded.kind === 'invalid') {
     return (
       <Alert tone="warning">
-        <AlertTitle as="h3">{T.invalid}</AlertTitle>
+        <AlertTitle as="h3">{t('invalid')}</AlertTitle>
         <AlertDescription>
           {loaded.messages.map((m) => (
             <span key={m} className="block">
@@ -249,30 +296,40 @@ function Problem({ loaded }: { loaded: Exclude<Loaded, { kind: 'ok' }> }) {
   }
   return (
     <Alert tone="danger">
-      <AlertDescription>{T.unavailable}</AlertDescription>
+      <AlertDescription>{t('unavailable')}</AlertDescription>
     </Alert>
   );
 }
 
-function ObjectTimeline({ filters, loaded }: { filters: PageFilters; loaded: Loaded }) {
+function ObjectTimeline({
+  t,
+  labels,
+  filters,
+  loaded,
+}: {
+  t: Translator;
+  labels: AuditLabels;
+  filters: PageFilters;
+  loaded: Loaded;
+}) {
   const { subjectType = '', subjectId = '' } = filters;
   return (
     <section aria-labelledby="object-heading" className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="object-heading" className="min-w-0 break-all text-lg font-semibold">
-          {T.objectHeading(subjectType, subjectId)}
+          {t('objectHeading', { type: subjectType, id: subjectId })}
         </h2>
         <Link href="/admin/audit" className={`text-sm ${LINK}`}>
-          {T.objectBack}
+          {t('objectBack')}
         </Link>
       </div>
       {loaded.kind !== 'ok' ? (
-        <Problem loaded={loaded} />
+        <Problem t={t} loaded={loaded} />
       ) : (
         <>
-          <AuditTimeline events={loaded.page.events} />
+          <AuditTimeline events={loaded.page.events} labels={labels} />
           {loaded.page.nextCursor ? (
-            <p className="text-sm text-[var(--color-muted-foreground)]">{T.truncatedTimeline}</p>
+            <p className="text-sm text-[var(--color-muted-foreground)]">{t('truncatedTimeline')}</p>
           ) : null}
         </>
       )}
@@ -281,10 +338,14 @@ function ObjectTimeline({ filters, loaded }: { filters: PageFilters; loaded: Loa
 }
 
 function EventList({
+  t,
+  labels,
   filters,
   cursor,
   loaded,
 }: {
+  t: Translator;
+  labels: AuditLabels;
   filters: PageFilters;
   cursor: string | undefined;
   loaded: Loaded;
@@ -292,23 +353,23 @@ function EventList({
   return (
     <section aria-labelledby="list-heading" className="space-y-4">
       <h2 id="list-heading" className="text-lg font-semibold">
-        {T.listHeading}
+        {t('listHeading')}
       </h2>
       {loaded.kind !== 'ok' ? (
-        <Problem loaded={loaded} />
+        <Problem t={t} loaded={loaded} />
       ) : loaded.page.events.length === 0 ? (
-        <p className="text-sm text-[var(--color-muted-foreground)]">{T.none}</p>
+        <p className="text-sm text-[var(--color-muted-foreground)]">{t('none')}</p>
       ) : (
         <ol className="divide-y divide-[var(--color-border)] rounded-lg border border-[var(--color-border)]">
           {loaded.page.events.map((event) => (
-            <EventRow key={event.id} event={event} filters={filters} />
+            <EventRow key={event.id} t={t} labels={labels} event={event} filters={filters} />
           ))}
         </ol>
       )}
-      <nav aria-label="Pages" className="flex flex-wrap gap-4 text-sm">
+      <nav aria-label={t('pages')} className="flex flex-wrap gap-4 text-sm">
         {cursor ? (
           <Link href={`/admin/audit${pageQuery(filters)}`} className={LINK}>
-            {T.newestAgain}
+            {t('newestAgain')}
           </Link>
         ) : null}
         {loaded.kind === 'ok' && loaded.page.nextCursor ? (
@@ -316,7 +377,7 @@ function EventList({
             href={`/admin/audit${pageQuery(filters, { cursor: loaded.page.nextCursor })}`}
             className={LINK}
           >
-            {T.older}
+            {t('older')}
           </Link>
         ) : null}
       </nav>
@@ -324,7 +385,17 @@ function EventList({
   );
 }
 
-function EventRow({ event, filters }: { event: AuditEventView; filters: PageFilters }) {
+function EventRow({
+  t,
+  labels,
+  event,
+  filters,
+}: {
+  t: Translator;
+  labels: AuditLabels;
+  event: AuditEventView;
+  filters: PageFilters;
+}) {
   const timeline = pageQuery({
     subjectType: event.subjectType,
     subjectId: event.subjectId,
@@ -335,7 +406,7 @@ function EventRow({ event, filters }: { event: AuditEventView; filters: PageFilt
     <li className="space-y-1 p-4" data-testid="audit-event">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="text-sm tabular-nums text-[var(--color-muted-foreground)]">
-          {T.colSequence} {event.sequenceNumber}
+          {t('sequence', { number: event.sequenceNumber })}
         </span>
         <time dateTime={event.occurredAt} className="text-sm tabular-nums">
           {formatOccurredAt(event.occurredAt)}
@@ -343,20 +414,20 @@ function EventRow({ event, filters }: { event: AuditEventView; filters: PageFilt
         <code className="break-all text-sm font-medium">{event.eventType}</code>
       </div>
       <p className="text-sm">
-        <span className="text-[var(--color-muted-foreground)]">{T.colObject}: </span>
+        <span className="text-[var(--color-muted-foreground)]">{t('object')} </span>
         <Link
           href={`/admin/audit${timeline}`}
-          aria-label={T.openTimeline(event.subjectType, event.subjectId)}
+          aria-label={t('openTimeline', { type: event.subjectType, id: event.subjectId })}
           className={`break-all ${LINK}`}
         >
           {event.subjectType} · {event.subjectId}
         </Link>
       </p>
       <p className="text-sm">
-        <span className="text-[var(--color-muted-foreground)]">{T.colActor}: </span>
-        <span className="break-all">{actorText(event.actor)}</span>
+        <span className="text-[var(--color-muted-foreground)]">{t('actorLabel')} </span>
+        <span className="break-all">{actorText(event.actor, labels)}</span>
       </p>
-      <AuditEventDetails event={event} />
+      <AuditEventDetails event={event} labels={labels} />
     </li>
   );
 }

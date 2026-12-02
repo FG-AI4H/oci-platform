@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import type { Session } from 'next-auth';
+import { getTranslations } from 'next-intl/server';
 import {
   Alert,
   AlertDescription,
@@ -20,12 +21,11 @@ import type {
   FetchInstructionsResponse,
 } from '@oci/shared-types';
 import { auth } from '../../../../../auth';
+import { getFormatters } from '../../../../../i18n/server';
 import { apiFetch } from '../../../../../lib/api';
 import { isCampaignManager } from '../../../../../lib/groups';
 import { InstructionsContent } from './instructions-content';
 import { InstructionsEditor } from './instructions-editor';
-
-const dateFmt = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
 /** Versions are a hex slice of the body's sha256. */
 const VERSION_RE = /^[0-9a-f]{1,64}$/i;
@@ -41,8 +41,9 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
+  const t = await getTranslations('Campaign.instructions');
   return {
-    title: `Instructions — ${slug} — Annotation campaigns`,
+    title: t('metaTitle', { slug }),
     robots: { index: false, follow: false },
   };
 }
@@ -87,6 +88,7 @@ export default async function CampaignInstructionsPage({ params, searchParams }:
   if (data === null) notFound();
   const canEdit = isCampaignManager(session);
   const base = `/annotation/campaigns/${detail.slug}/instructions`;
+  const t = await getTranslations('Campaign.instructions');
 
   const requested =
     data !== 'error' && typeof version === 'string' && VERSION_RE.test(version)
@@ -106,21 +108,16 @@ export default async function CampaignInstructionsPage({ params, searchParams }:
             <span>{detail.name}</span>
           </Link>
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-muted-foreground)]">
-            Annotation campaign
+            {t('eyebrow')}
           </p>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Instructions</h1>
-          <p className="max-w-prose text-[var(--color-muted-foreground)]">
-            What annotators should do on this campaign. Each publish creates a new version; earlier
-            versions stay in the history.
-          </p>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">{t('title')}</h1>
+          <p className="max-w-prose text-[var(--color-muted-foreground)]">{t('intro')}</p>
         </header>
 
         {data === 'error' ? (
           <Alert tone="danger">
-            <AlertTitle as="h2">Could not load the instructions</AlertTitle>
-            <AlertDescription>
-              Something went wrong on our side. Please try again in a moment.
-            </AlertDescription>
+            <AlertTitle as="h2">{t('loadFailedTitle')}</AlertTitle>
+            <AlertDescription>{t('loadFailedBody')}</AlertDescription>
           </Alert>
         ) : (
           <div className="space-y-4">
@@ -133,7 +130,7 @@ export default async function CampaignInstructionsPage({ params, searchParams }:
             {canEdit ? (
               <Card>
                 <CardHeader>
-                  <CardTitle as="h2">Publish instructions</CardTitle>
+                  <CardTitle as="h2">{t('publishTitle')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <InstructionsEditor
@@ -160,7 +157,7 @@ export default async function CampaignInstructionsPage({ params, searchParams }:
   );
 }
 
-function VersionCard({
+async function VersionCard({
   shown,
   currentHref,
   canEdit,
@@ -169,12 +166,13 @@ function VersionCard({
   currentHref: string;
   canEdit: boolean;
 }) {
+  const [t, fmt] = await Promise.all([getTranslations('Campaign.instructions'), getFormatters()]);
   if (!shown) {
     return (
       <Card>
         <CardContent className="py-8 text-center text-[var(--color-muted-foreground)]">
-          No instructions have been published for this campaign yet.
-          {canEdit ? ' Use the editor below to publish the first version.' : null}
+          {t('none')}
+          {canEdit ? ` ${t('noneCanEdit')}` : null}
         </CardContent>
       </Card>
     );
@@ -185,26 +183,28 @@ function VersionCard({
       <CardHeader className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <CardTitle as="h2">
-            {shown.isCurrent ? 'Current version' : 'Superseded version'}{' '}
+            {shown.isCurrent ? t('currentVersion') : t('supersededVersion')}{' '}
             <span className="font-mono text-base font-normal">{shown.version}</span>
           </CardTitle>
           <Badge tone={shown.isCurrent ? 'success' : 'warning'}>
-            {shown.isCurrent ? 'Current' : 'Superseded'}
+            {shown.isCurrent ? t('current') : t('superseded')}
           </Badge>
         </div>
         <p className="text-sm text-[var(--color-muted-foreground)]">
-          Published{' '}
-          <time dateTime={shown.createdAt}>{dateFmt.format(new Date(shown.createdAt))}</time>
+          {t.rich('published', {
+            date: fmt.dateTime(shown.createdAt),
+            time: (chunks) => <time dateTime={shown.createdAt}>{chunks}</time>,
+          })}
         </p>
       </CardHeader>
       <CardContent className="space-y-5">
         {shown.isCurrent ? null : (
           <Alert tone="warning">
-            <AlertTitle as="h3">Superseded</AlertTitle>
+            <AlertTitle as="h3">{t('supersededTitle')}</AlertTitle>
             <AlertDescription>
-              This version is no longer in effect.{' '}
+              {t('supersededBody')}{' '}
               <Link href={currentHref} className={`underline underline-offset-2 ${focusRing}`}>
-                View the current version
+                {t('viewCurrent')}
               </Link>
             </AlertDescription>
           </Alert>
@@ -215,7 +215,7 @@ function VersionCard({
   );
 }
 
-function HistoryCard({
+async function HistoryCard({
   history,
   shownVersion,
   base,
@@ -224,16 +224,14 @@ function HistoryCard({
   shownVersion: string | undefined;
   base: string;
 }) {
+  const [t, fmt] = await Promise.all([getTranslations('Campaign.instructions'), getFormatters()]);
   return (
     <Card>
       <CardHeader>
-        <CardTitle as="h2">Version history</CardTitle>
+        <CardTitle as="h2">{t('history')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <ol
-          className="divide-y divide-[var(--color-border)]"
-          aria-label="Published versions, newest first"
-        >
+        <ol className="divide-y divide-[var(--color-border)]" aria-label={t('historyLabel')}>
           {history.map((h) => {
             const isShown = h.version === shownVersion;
             return (
@@ -246,16 +244,18 @@ function HistoryCard({
                   {h.version}
                 </Link>
                 <Badge tone={h.isCurrent ? 'success' : 'neutral'}>
-                  {h.isCurrent ? 'Current' : 'Superseded'}
+                  {h.isCurrent ? t('current') : t('superseded')}
                 </Badge>
                 {isShown ? (
-                  <span className="text-xs text-[var(--color-muted-foreground)]">Shown above</span>
+                  <span className="text-xs text-[var(--color-muted-foreground)]">
+                    {t('shownAbove')}
+                  </span>
                 ) : null}
                 <time
                   dateTime={h.createdAt}
                   className="ms-auto text-xs text-[var(--color-muted-foreground)]"
                 >
-                  {dateFmt.format(new Date(h.createdAt))}
+                  {fmt.dateTime(h.createdAt)}
                 </time>
               </li>
             );

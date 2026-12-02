@@ -49,11 +49,15 @@ export function AuditTimeline({ events, labels = AUDIT_LABELS_EN, label, classNa
             <code className="break-all text-sm font-medium">{event.eventType}</code>
           </div>
           <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
-            {labels.actor}: <span className="break-all">{actorText(event.actor, labels)}</span>
+            {labels.actor}
+            {labels.colon}
+            <span className="break-all">{actorText(event.actor, labels)}</span>
             {event.actorRoles.length > 0 ? (
               <>
                 {' · '}
-                {labels.roles}: {event.actorRoles.join(', ')}
+                {labels.roles}
+                {labels.colon}
+                {event.actorRoles.join(', ')}
               </>
             ) : null}
             {' · '}
