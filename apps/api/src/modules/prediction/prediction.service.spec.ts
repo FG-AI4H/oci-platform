@@ -733,3 +733,26 @@ describe('PredictionService.listForDataset (#820)', () => {
     expect(repo.findPublishedByDatasetSlug).not.toHaveBeenCalled();
   });
 });
+
+describe('PredictionService.modelIndex (#860)', () => {
+  it('lists published cards with the declared datasets the public may see, and no other', async () => {
+    repo.searchPublished.mockResolvedValue({
+      rows: [{ slug: 'acme-triage-v1', versionMajorMinorPatch: '1.0.0', modelClass: 'lmm' }],
+      total: 1,
+    });
+    repo.findBySlug.mockResolvedValue(
+      dbRow({
+        status: 'PUBLISHED',
+        datasetRefs: [refRow(), refRow({ datasetSlug: 'hospital-private-ct' })],
+      }),
+    );
+    catalog.referenceFacts.mockResolvedValue(seenBy(IDRID));
+
+    const index = await service.modelIndex('https://dev.oci.ai4h.net');
+
+    // Asked anonymously: no caller is passed to the catalogue.
+    expect(catalog.referenceFacts).toHaveBeenCalledWith(['idrid-grading', 'hospital-private-ct']);
+    expect(index.itemListElement[0]?.isBasedOn.map((d) => d.identifier)).toEqual(['idrid-grading']);
+    expect(JSON.stringify(index)).not.toContain('hospital-private-ct');
+  });
+});

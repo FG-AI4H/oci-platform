@@ -84,6 +84,19 @@ export default async function EvaluationTasksPage() {
             ) : null}
           </div>
           <p className="max-w-2xl text-[var(--color-muted-foreground)]">{t('list.intro')}</p>
+          <p className="max-w-2xl text-sm text-[var(--color-muted-foreground)]">
+            {t.rich('list.index', {
+              // A plain link: a JSON file served by the API, not a page.
+              link: (chunks) => (
+                <a
+                  href="/v2/evaluation/.well-known/task-catalog.json"
+                  className="font-medium text-[var(--color-primary)] underline underline-offset-2"
+                >
+                  {chunks}
+                </a>
+              ),
+            })}
+          </p>
         </header>
 
         {error ? (
