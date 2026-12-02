@@ -489,6 +489,15 @@ The **PUBLISHED** model cards that declare a dataset, newest change first: `{ it
 
 The WHO Fig. 7 Model Facts Label, structured or as Markdown. Anonymous: PUBLISHED cards only, else `404`. Signed in: any non-DRAFT card; DRAFT is a `409`.
 
+## Evaluation tasks and results in Croissant Tasks (#803, #805)
+
+Public, no auth, same source as `GET /v2/evaluation/tasks/:slug`.
+
+- `GET /v2/evaluation/tasks/:slug/croissant-task.jsonld`: the task as a `croissant:TaskProblem` (input dataset, output spec, metrics).
+- `GET /v2/evaluation/tasks/:slug/croissant-results.jsonld`: a `@graph` of `croissant:EvaluationTask`, one per result in published reporting (scored, on a published route version, not retracted). Each names its `croissant:TaskSolution`, the route that ran it and the metric values.
+
+A solution's `croissant:implementation` is the method as the participant named it, or, when the submission is linked to a **published** model card, the card (#805): `schema:SoftwareApplication` with the card's `@id` as in the model-card index (`/v2/prediction/model-cards/:slug`), its name, `schema:version` and the page URL. A draft, submitted or withdrawn card is not linked. Croissant does not describe models; the card stays the model's description (ADR-0019, ADR-0023). Both documents validate against the MLCommons Croissant Tasks SHACL shapes.
+
 ## Annotation campaign definition (#822)
 
 ### `GET /v2/annotation/campaigns/:slug/task.jsonld`

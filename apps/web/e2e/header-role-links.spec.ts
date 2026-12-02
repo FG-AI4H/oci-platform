@@ -4,8 +4,9 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
  * The header's role links to the method review queue and the audit
  * trail (#776), at every width and in both languages. From `xl` (1280
  * px) up the links sit in a row; below it they are in the "Menu"
- * disclosure (#743). A caller with more than six links keeps the menu
- * up to `2xl` (1536 px). Each test checks which of the two the header
+ * disclosure (#743). In French a caller with more than six links keeps
+ * the menu up to `2xl` (1536 px); in English up to eight links sit in the
+ * row from `xl` (#840, measurements in `site-header-links.ts`). Each test checks which of the two the header
  * shows, that no header control overlaps another and the page does not
  * scroll sideways, then opens the menu where it is shown. Admins get
  * neither entry: both pages are tiles on /admin.
@@ -32,8 +33,10 @@ const LANGUAGES = [
     reviews: 'Reviews',
     audit: 'Audit trail',
     admin: 'Admin',
+    toolsets: 'Toolsets',
     // An admin's row on main, which #776 leaves as it was.
-    adminRow: ['Catalog', 'Models', 'Evaluation', 'Annotation', 'Inbox', 'Admin'],
+    adminRow: ['Catalog', 'Models', 'Toolsets', 'Evaluation', 'Annotation', 'Inbox', 'Admin'],
+    xlLimit: 8,
   },
   {
     name: 'fr',
@@ -43,9 +46,12 @@ const LANGUAGES = [
     reviews: 'Revues',
     audit: 'Piste d’audit',
     admin: 'Administration',
+    toolsets: 'Outils',
+    xlLimit: 6,
     adminRow: [
       'Catalogue',
       'Modèles',
+      'Outils',
       'Évaluation',
       'Annotation',
       'Demandes reçues',
@@ -76,10 +82,10 @@ async function signedInPage(
   return page;
 }
 
-/** Whether the header should show the menu: below xl, or below 2xl past six links. */
-function expectsMenu(vp: Viewport, linkCount: number): boolean {
+/** Whether the header should show the menu: below xl, or below 2xl past the language's xl limit. */
+function expectsMenu(vp: Viewport, lang: Language, linkCount: number): boolean {
   if (vp.width < 1280) return true;
-  if (vp.width < 1536) return linkCount > 6;
+  if (vp.width < 1536) return linkCount > lang.xlLimit;
   return false;
 }
 
@@ -91,7 +97,7 @@ function expectsMenu(vp: Viewport, linkCount: number): boolean {
 async function primaryNav(page: Page, vp: Viewport, lang: Language, linkCount: number) {
   const header = page.locator('header').first();
   const menu = header.locator('summary', { hasText: lang.menu });
-  if (expectsMenu(vp, linkCount)) await expect(menu).toBeVisible();
+  if (expectsMenu(vp, lang, linkCount)) await expect(menu).toBeVisible();
   else await expect(menu).toBeHidden();
   // Checked with the menu closed, as the header first shows.
   expect(await headerOverlaps(page)).toEqual([]);
@@ -99,7 +105,9 @@ async function primaryNav(page: Page, vp: Viewport, lang: Language, linkCount: n
   const nav = header.getByRole('navigation', { name: lang.nav });
   await expect(nav).toHaveCount(1);
   await expect(nav).toBeVisible();
-  await expect(nav.getByRole('link')).toHaveCount(linkCount + (expectsMenu(vp, linkCount) ? 2 : 0));
+  await expect(nav.getByRole('link')).toHaveCount(
+    linkCount + (expectsMenu(vp, lang, linkCount) ? 2 : 0),
+  );
   return nav;
 }
 
@@ -133,12 +141,12 @@ async function headerOverlaps(page: Page): Promise<string[]> {
   });
 }
 
-test.describe('header role links (#776)', () => {
+test.describe('header role links (#776, #840)', () => {
   for (const lang of LANGUAGES) {
     for (const vp of VIEWPORTS) {
       test(`${lang.name} ${vp.name}: a reviewer reaches the review queue`, async ({ browser }) => {
         const page = await signedInPage(browser, vp, lang, 'evaluation-reviewer');
-        const nav = await primaryNav(page, vp, lang, 5);
+        const nav = await primaryNav(page, vp, lang, 6);
         await expect(nav.getByRole('link', { name: lang.audit, exact: true })).toHaveCount(0);
         await nav.getByRole('link', { name: lang.reviews, exact: true }).click();
         await expect(page).toHaveURL(/\/evaluation\/routes\/reviews$/);
@@ -147,7 +155,7 @@ test.describe('header role links (#776)', () => {
 
       test(`${lang.name} ${vp.name}: a regulator reaches the audit trail`, async ({ browser }) => {
         const page = await signedInPage(browser, vp, lang, 'regulator');
-        const nav = await primaryNav(page, vp, lang, 5);
+        const nav = await primaryNav(page, vp, lang, 6);
         await expect(nav.getByRole('link', { name: lang.reviews, exact: true })).toHaveCount(0);
         await expect(nav.getByRole('link', { name: lang.admin, exact: true })).toHaveCount(0);
         await nav.getByRole('link', { name: lang.audit, exact: true }).click();
@@ -160,10 +168,10 @@ test.describe('header role links (#776)', () => {
           browser,
         }) => {
           const page = await signedInPage(browser, vp, lang, roles);
-          // Six links: the row from 1280 px, as on main.
-          const nav = await primaryNav(page, vp, lang, 6);
+          // Seven links with Toolsets (#840).
+          const nav = await primaryNav(page, vp, lang, 7);
           const names = (await nav.getByRole('link').allTextContents()).map((t) => t.trim());
-          expect(names.slice(0, 6)).toEqual([...lang.adminRow]);
+          expect(names.slice(0, 7)).toEqual([...lang.adminRow]);
           await expect(nav.getByRole('link', { name: lang.reviews, exact: true })).toHaveCount(0);
           await expect(nav.getByRole('link', { name: lang.audit, exact: true })).toHaveCount(0);
           await page.context().close();
@@ -171,9 +179,9 @@ test.describe('header role links (#776)', () => {
       }
 
       for (const [roles, count] of [
-        ['host,evaluation-reviewer', 6],
-        ['evaluation-reviewer,regulator', 6],
-        ['host,evaluation-reviewer,regulator', 7],
+        ['host,evaluation-reviewer', 7],
+        ['evaluation-reviewer,regulator', 7],
+        ['host,evaluation-reviewer,regulator', 8],
       ] as const) {
         test(`${lang.name} ${vp.name}: ${roles} gets its entries, uncrowded`, async ({
           browser,
@@ -190,9 +198,12 @@ test.describe('header role links (#776)', () => {
       test(`${lang.name} ${vp.name}: a plain user sees neither`, async ({ browser }) => {
         // An empty role list signs in as host + admin, so name a plain role.
         const page = await signedInPage(browser, vp, lang, 'participant');
-        const nav = await primaryNav(page, vp, lang, 4);
+        const nav = await primaryNav(page, vp, lang, 5);
         await expect(nav.getByRole('link', { name: lang.reviews, exact: true })).toHaveCount(0);
         await expect(nav.getByRole('link', { name: lang.audit, exact: true })).toHaveCount(0);
+        // The fourth catalogue (#840).
+        await nav.getByRole('link', { name: lang.toolsets, exact: true }).click();
+        await expect(page).toHaveURL(/\/toolsets$/);
         await page.context().close();
       });
     }
