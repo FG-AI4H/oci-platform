@@ -31,7 +31,9 @@ import {
   type DatasetVisibility,
   type DicomSeriesList,
   type ListModelCardsForDatasetResponse,
+  type ListToolsetsResponse,
   type ModelCardForDataset,
+  type ToolsetSummary,
 } from '@oci/shared-types';
 import { lookupDuoTerm } from '@oci/croissant';
 import { auth } from '../../../auth';
@@ -50,6 +52,7 @@ import { isHostOfDataset } from '../../../lib/identity';
 import { AccessCta } from './access-cta';
 import { BulkDownload } from './bulk-download';
 import { CreateCampaignCta } from './create-campaign-cta';
+import { ToolsetsCard } from '../../toolsets/toolsets-card';
 import { DatasetModelsCard } from './dataset-models-card';
 import { ImagePreviewButton } from './image-preview';
 import { JsonTree } from './json-tree';
@@ -129,6 +132,7 @@ export default async function DatasetDetailPage({
   let error: string | null = null;
   let ownRequests: AccessRequestSummary[] = [];
   let models: ModelCardForDataset[] = [];
+  let toolsets: ToolsetSummary[] = [];
   try {
     // Never cached: the files listed depend on who asks (ADR-0026), and
     // a host landing here from the publish page must see the files of
@@ -141,12 +145,20 @@ export default async function DatasetDetailPage({
     if (detail) {
       // Published model cards that declare this dataset (#820). Best-effort:
       // the page is about the dataset, and stands without this list.
-      models = await apiFetch<ListModelCardsForDatasetResponse>(
-        `/v2/prediction/datasets/${encodeURIComponent(slug)}/model-cards`,
-        { session },
-      )
-        .then((res) => res?.items ?? [])
-        .catch(() => []);
+      // Published toolsets that name this dataset (#840). Same: best-effort.
+      [models, toolsets] = await Promise.all([
+        apiFetch<ListModelCardsForDatasetResponse>(
+          `/v2/prediction/datasets/${encodeURIComponent(slug)}/model-cards`,
+          { session },
+        )
+          .then((res) => res?.items ?? [])
+          .catch(() => []),
+        apiFetch<ListToolsetsResponse>(
+          `/v2/toolsets?datasetSlug=${encodeURIComponent(slug)}&limit=20`,
+        )
+          .then((res) => res?.items ?? [])
+          .catch(() => []),
+      ]);
     }
     if (session) {
       // Pull the caller's own access requests so the CTA can render
@@ -685,6 +697,7 @@ export default async function DatasetDetailPage({
           ) : null}
 
           {models.length > 0 ? <DatasetModelsCard models={models} /> : null}
+          {toolsets.length > 0 ? <ToolsetsCard toolsets={toolsets} of="dataset" /> : null}
 
           {detail.versions.length > 1 ? (
             <Card>
