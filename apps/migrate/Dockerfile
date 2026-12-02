@@ -16,13 +16,13 @@
 FROM node:24-alpine
 WORKDIR /app
 
-# Patch the base image's OpenSSL before anything else. node:24-alpine ships
-# alpine 3.24.1 with libcrypto3/libssl3 3.5.7-r0, which carries
-# CVE-2026-14456 (HIGH) and fails the deploy image scan. The fix (3.5.8-r0)
-# is in the alpine repo ahead of the node base-image rebuild, so upgrade the
-# two packages rather than suppress the finding. Drop this once node:24-alpine
-# ships 3.5.8-r0 or later.
-RUN apk --no-cache upgrade libcrypto3 libssl3
+# Patch the base image's Alpine packages before anything else. The deploy
+# image scan fails on HIGH findings in the base layer that Alpine has
+# already fixed ahead of a node:24-alpine rebuild: OpenSSL 3.5.7-r0
+# (CVE-2026-14456, #479) and busybox 1.37.0-r31 (CVE-2026-140044, #851).
+# Upgrading every installed package picks up such fixes as soon as the
+# Alpine repository has them, instead of naming each package in turn.
+RUN apk --no-cache upgrade
 
 # Bring just enough to run prisma migrate deploy:
 #   - schema.prisma          (declares the datasource + previewFeatures)
