@@ -1,5 +1,7 @@
 # Publishing a dataset
 
+Version française, with the step-by-step publish wizard and a dataset described without files: [publishing-a-dataset.fr.md](./publishing-a-dataset.fr.md).
+
 Two phases:
 
 1. **Create a draft** — sets the slug, name, description, visibility. Lives in DRAFT until a manifest is published.

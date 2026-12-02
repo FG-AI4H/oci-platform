@@ -1,13 +1,28 @@
 {
   "metaTitle": "Aide — OCI Platform",
-  "metaDescription": "Guides pour les participants aux évaluations, les relecteurs et les autorités de régulation : soumettre des prédictions, déclarer un modèle, lire une synthèse des preuves.",
+  "metaDescription": "Guides pour chaque rôle : publier un jeu de données, lire des images et suivre l’accord entre lecteurs, soumettre des prédictions, déclarer un modèle, lire une synthèse des preuves, administrer la plateforme.",
   "heading": "Aide",
   "lead": "De courts guides sur la plateforme, chacun lisible en cinq minutes environ. Ils s’ouvrent sur GitHub, où est conservée la documentation de la plateforme.",
   "sections": {
+    "data": "Publier des données",
+    "reading": "Lire des images",
     "participants": "Participer à une évaluation",
-    "reviewers": "Lire les preuves"
+    "reviewers": "Lire les preuves",
+    "operators": "Administrer la plateforme"
   },
   "guides": {
+    "publishing": {
+      "title": "Publier un jeu de données",
+      "description": "Créer le brouillon, décrire la provenance et les conditions d’accès, publier la version 1.0.0, avec ou sans fichiers."
+    },
+    "reading": {
+      "title": "Lire des images et suivre l’accord entre lecteurs",
+      "description": "Pour les lecteurs, les arbitres et les responsables de campagne : la file, la réponse au clavier (AZERTY compris), l’arbitrage, l’accord entre lecteurs et l’export."
+    },
+    "readingCt": {
+      "title": "Lire une série de scanner",
+      "description": "Parcourir les images d’un examen, régler la fenêtre, et ce que votre réponse enregistre."
+    },
     "submitting": {
       "title": "Soumettre des prédictions à une évaluation",
       "description": "Le fichier à remplir, la vérification du format, le choix de votre fiche de modèle et ce que veut dire chaque mesure de la page du résultat."
@@ -18,7 +33,11 @@
     },
     "evidence": {
       "title": "Lire une synthèse des preuves",
-      "description": "Pour les relecteurs, les autorités de régulation et les décideurs : les sept sections, les lacunes, les petits groupes non communiqués et ce que prouve la traçabilité."
+      "description": "Pour les relecteurs, les autorités de régulation et les décideurs : les sept sections, les lacunes, les petits groupes non communiqués et ce que prouve la traçabilité."
+    },
+    "operating": {
+      "title": "Administrer la plateforme",
+      "description": "Pour les administrateurs : créer les comptes et attribuer les rôles, les images DICOM retenues, la piste d’audit, le jeu de démonstration et le contrôle avant une séance."
     }
   },
   "opensOnGitHub": "s’ouvre sur GitHub",
