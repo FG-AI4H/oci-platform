@@ -102,6 +102,19 @@ describe('upstream readers', () => {
     expect(excluded.get('sex is neither F nor M')).toBe(1);
   });
 
+  it('reads the 2020 re-release, whose sex column is "Patient Sex"', () => {
+    const csv = [
+      'Image Index,Finding Labels,Follow-up #,Patient ID,Patient Age,Patient Sex,View Position,OriginalImage[Width,Height],OriginalImagePixelSpacing[x,y]',
+      '00000001_000.png,Cardiomegaly,0,1,57,M,PA,2682,2749,0.143,0.143',
+      '00000002_000.png,No Finding,0,2,81,F,PA,2500,2048,0.171,0.171',
+    ].join('\n');
+    const { images } = readNihMetadata(csv);
+    expect(images.map((i) => [i.imageId, i.sex, i.ageBand, i.findings])).toEqual([
+      ['00000001_000', 'M', '40-59', ['Cardiomegaly']],
+      ['00000002_000', 'F', '60+', []],
+    ]);
+  });
+
   it('refuses a file with other column names and says which ones it has', () => {
     expect(() => readNihMetadata('Image,Labels\nx.png,No Finding\n')).toThrow(
       /column\(s\) not found: Image Index, .*The file has: Image, Labels/,
