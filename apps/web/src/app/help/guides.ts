@@ -23,6 +23,7 @@ export interface HelpGuide {
     | 'submitting'
     | 'declaring'
     | 'evidence'
+    | 'reviewing'
     | 'operating';
   path: string;
   /** The English page, when it is not `<path>.md`. */
@@ -59,7 +60,10 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
   },
   {
     key: 'reviewers',
-    guides: [{ key: 'evidence', path: 'for-governance/reading-an-evidence-summary' }],
+    guides: [
+      { key: 'reviewing', path: 'for-governance/reviewing-an-evaluation-method' },
+      { key: 'evidence', path: 'for-governance/reading-an-evidence-summary' },
+    ],
   },
   {
     key: 'operators',

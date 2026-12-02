@@ -1,13 +1,13 @@
 {
   "metaTitle": "Help — OCI Platform",
-  "metaDescription": "Guides for each role: publishing a dataset, reading images, submitting predictions, declaring a model, reading an evidence summary, running the platform.",
+  "metaDescription": "Guides for each role: publishing a dataset, reading images, submitting predictions, declaring a model, reviewing an evaluation method, reading an evidence summary, running the platform.",
   "heading": "Help",
   "lead": "Short guides to the platform, each one about five minutes to read. They open on GitHub, where the platform’s documentation is kept.",
   "sections": {
     "data": "Publishing data",
     "reading": "Reading images",
     "participants": "Taking part in an evaluation",
-    "reviewers": "Reading the evidence",
+    "reviewers": "Reviewing a method, reading the evidence",
     "operators": "Running the platform"
   },
   "guides": {
@@ -30,6 +30,10 @@
     "declaring": {
       "title": "Declaring a model",
       "description": "The five steps of the model card form, the intended-use statement, and why the risk tier is derived."
+    },
+    "reviewing": {
+      "title": "Reviewing an evaluation method",
+      "description": "For evaluation reviewers: the review queue, what to check, approving or rejecting with a rationale, and why results stay provisional until then."
     },
     "evidence": {
       "title": "Reading an evidence summary",

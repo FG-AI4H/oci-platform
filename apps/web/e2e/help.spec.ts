@@ -43,9 +43,9 @@ for (const c of CASES) {
       const guide = main.getByRole('link', { name: new RegExp(`^${c.guide}`) });
       await expect(guide).toHaveAttribute('href', c.href);
       await expect(guide).toHaveAttribute('target', '_blank');
-      // Seven guides, in five groups.
+      // Eight guides, in five groups.
       await expect(main.getByRole('heading', { level: 2 })).toHaveCount(5);
-      await expect(main.getByRole('heading', { level: 3 })).toHaveCount(7);
+      await expect(main.getByRole('heading', { level: 3 })).toHaveCount(8);
     });
 
     test('has no axe violations', async ({ page }) => {

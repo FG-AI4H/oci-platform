@@ -1,13 +1,13 @@
 {
   "metaTitle": "Aide — OCI Platform",
-  "metaDescription": "Guides pour chaque rôle : publier un jeu de données, lire des images et suivre l’accord entre lecteurs, soumettre des prédictions, déclarer un modèle, lire une synthèse des preuves, administrer la plateforme.",
+  "metaDescription": "Guides pour chaque rôle : publier un jeu de données, lire des images et suivre l’accord entre lecteurs, soumettre des prédictions, déclarer un modèle, relire une méthode d’évaluation, lire une synthèse des preuves, administrer la plateforme.",
   "heading": "Aide",
   "lead": "De courts guides sur la plateforme, chacun lisible en cinq minutes environ. Ils s’ouvrent sur GitHub, où est conservée la documentation de la plateforme.",
   "sections": {
     "data": "Publier des données",
     "reading": "Lire des images",
     "participants": "Participer à une évaluation",
-    "reviewers": "Lire les preuves",
+    "reviewers": "Relire une méthode, lire les preuves",
     "operators": "Administrer la plateforme"
   },
   "guides": {
@@ -30,6 +30,10 @@
     "declaring": {
       "title": "Déclarer un modèle",
       "description": "Les cinq étapes du formulaire de la fiche de modèle, la déclaration d’usage prévu, et pourquoi le niveau de risque est déduit."
+    },
+    "reviewing": {
+      "title": "Relire une méthode d’évaluation",
+      "description": "Pour les relecteurs des méthodes d’évaluation : la file « Revues », ce qu’il faut vérifier, approuver ou rejeter avec une justification, et pourquoi les résultats restent provisoires jusque-là."
     },
     "evidence": {
       "title": "Lire une synthèse des preuves",
