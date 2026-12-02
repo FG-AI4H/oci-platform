@@ -24,6 +24,7 @@ import { apiFetch } from '../../../../lib/api';
 import { requireHost } from '../../../../lib/groups';
 import { FileUploader } from './file-uploader';
 import { PublishMode } from './publish-mode';
+import { proposeNextVersion } from './next-version';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Publish');
@@ -71,7 +72,7 @@ export default async function PublishVersionPage({ params }: PageProps) {
   }
   if (!detail) notFound();
 
-  const nextVersion = bumpPatch(detail.latestVersion ?? '0.1.0');
+  const nextVersion = proposeNextVersion(detail.latestVersion);
 
   return (
     <Container size="wide">
@@ -154,11 +155,4 @@ export default async function PublishVersionPage({ params }: PageProps) {
       </Section>
     </Container>
   );
-}
-
-/** Bump the PATCH segment of a semver-ish string. Falls back to 0.1.0. */
-function bumpPatch(v: string): string {
-  const m = /^(\d+)\.(\d+)\.(\d+)/.exec(v);
-  if (!m) return '0.1.0';
-  return `${m[1]}.${m[2]}.${Number(m[3]) + 1}`;
 }

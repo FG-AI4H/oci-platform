@@ -25,7 +25,7 @@ Cliquez sur « Créer le brouillon ». La page « Publier une nouvelle version �
 
 L’onglet « Assistant » est ouvert par défaut. (« J’ai déjà un manifeste » sert à coller un manifeste Croissant existant : voir la version anglaise.) L’assistant compte sept étapes, listées sur le côté. « Suivant : », suivi du nom de l’étape, vérifie l’étape en cours avant d’avancer ; « Retour » revient en arrière sans rien perdre. Les champs marqués « obligatoire » doivent être remplis.
 
-1. **« Identification »** : « Nom du jeu de données » et « Description » (à saisir à nouveau, obligatoires ici), « Licence » (une adresse SPDX ou le nom de la licence), « Page d’accueil » (la page de référence du jeu de données ; pour des examens restés chez vous, la page publique de votre service ou du projet), « Version », « Date de publication ». **La version proposée est 0.1.1 : remplacez-la par 1.0.0** pour une première version.
+1. **« Identification »** : « Nom du jeu de données » et « Description » (à saisir à nouveau, obligatoires ici), « Licence » (une adresse SPDX ou le nom de la licence), « Page d’accueil » (la page de référence du jeu de données ; pour des examens restés chez vous, la page publique de votre service ou du projet), « Version », « Date de publication ». Pour une première version, la plateforme propose 1.0.0.
 2. **« Créateurs »** : au moins une personne ou une organisation (« Ajouter un créateur »).
 3. **« Contexte biomédical »**, facultatif : « Modalité d’imagerie », « Région anatomique », « Maladie / pathologie » (séparées par des virgules) et « Niveau d’anonymisation ».
 4. **« Provenance »** : quatre questions, détaillées ci-dessous.
