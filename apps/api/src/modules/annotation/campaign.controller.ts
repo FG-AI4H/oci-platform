@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Inject, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Header, Inject, Param, Post, Req, UseGuards } from '@nestjs/common';
+import { requestBaseUrl, type RequestLike } from '../../common/http/request-base-url.js';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   CampaignSlugSchema,
@@ -41,6 +42,24 @@ export class CampaignController {
   @UseGuards(CognitoJwtGuard)
   list() {
     return this.campaigns.list();
+  }
+
+  /**
+   * The campaign as a machine-readable definition (#822): a Croissant Tasks
+   * `TaskProblem` with its annotation procedure in Croissant RAI terms. Same
+   * read rule as the detail below. No reader identity, no answer.
+   */
+  @Get(':slug/task.jsonld')
+  @ApiBearerAuth()
+  @Header('Content-Type', 'application/ld+json; charset=utf-8')
+  @ApiOperation({ summary: 'A campaign as a Croissant Tasks TaskProblem (#822)' })
+  @ApiOkResponse({ description: 'JSON-LD `croissant:TaskProblem` with RAI annotation properties.' })
+  @UseGuards(CognitoJwtGuard)
+  definition(
+    @Param('slug', new ZodPipe(CampaignSlugSchema)) slug: CampaignSlug,
+    @Req() req: RequestLike,
+  ) {
+    return this.campaigns.definition(slug, requestBaseUrl(req));
   }
 
   @Get(':slug')

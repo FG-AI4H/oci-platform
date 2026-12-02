@@ -29,6 +29,8 @@
     "nAnnotators": "Annotators per data point",
     "outputLicense": "Output license",
     "dataset": "Dataset",
+    "definition": "Machine-readable definition",
+    "definitionLink": "Croissant Tasks (JSON-LD)",
     "tool": "Annotation tool",
     "toolName": "Name",
     "vendor": "Vendor",

@@ -478,6 +478,20 @@ The **PUBLISHED** model cards that declare a dataset, newest change first: `{ it
 
 The WHO Fig. 7 Model Facts Label, structured or as Markdown. Anonymous: PUBLISHED cards only, else `404`. Signed in: any non-DRAFT card; DRAFT is a `409`.
 
+## Annotation campaign definition (#822)
+
+### `GET /v2/annotation/campaigns/:slug/task.jsonld`
+
+The campaign as a machine-readable definition, next to the Croissant Tasks export of evaluation tasks (#803). Same read rule as `GET /v2/annotation/campaigns/:slug`. The web app serves it under `/annotation/campaigns/:slug/task.jsonld` for the link on the campaign page.
+
+The document is a Croissant Tasks `croissant:TaskProblem`, valid against the MLCommons `croissant-tasks-shapes.ttl`:
+
+- `croissant:input`: the dataset, with the pinned manifest version and its SHA-256 (ADR-0016). A campaign created before the pin is given without a version.
+- `croissant:output`: the label set as the output specification, "cannot assess" included when the campaign offers it.
+- The procedure, in Croissant RAI terms: `rai:dataAnnotationProtocol` (the instructions version), `rai:annotationsPerItem` (readers per item), `rai:dataAnnotationPlatform` (the platform and tool), `rai:dataAnnotationAnalysis` (Fleiss' kappa, pairwise Cohen's kappa, arbitration).
+
+It carries no reader identity, no answer and no agreement figure.
+
 ## Toolsets (#830, ADR-0031)
 
 A fourth catalogue, listed by reference: a toolset is a notebook, a simulator, a library or a pipeline that works with datasets or models of this platform. The platform stores a description and a web address. It hosts no code and executes nothing.

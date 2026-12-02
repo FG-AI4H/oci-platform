@@ -29,6 +29,8 @@
     "nAnnotators": "Lecteurs par donnée",
     "outputLicense": "Licence des résultats",
     "dataset": "Jeu de données",
+    "definition": "Définition lisible par machine",
+    "definitionLink": "Croissant Tasks (JSON-LD)",
     "tool": "Outil d’annotation",
     "toolName": "Nom",
     "vendor": "Éditeur",
