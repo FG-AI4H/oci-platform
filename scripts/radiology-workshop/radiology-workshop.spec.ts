@@ -18,6 +18,7 @@ import {
   AGE_BANDS,
   CAMPAIGN_SIZE,
   DATASET_SLUG,
+  MAX_SIDE_PX,
   MODEL_B_WEAK_AGE_BAND,
   PROFILE_DIR,
   SEED,
@@ -39,10 +40,18 @@ import { readPredictionsCsv } from './teaching-files.js';
 import { labelsFromAdjudicatedFile, labelsFromReportMining, readNihMetadata } from './upstream.js';
 
 /**
- * The workshop tooling against SYNTHETIC stand-in files only (#644). No real
- * image, metadata or label file is read here or anywhere in the repository.
- * The numeric proof that the teaching files score as designed runs against
- * the real scorer and validation path in
+ * The workshop tooling (#644), in two halves.
+ *
+ * BEHAVIOUR (the README gate, the upload refusals, fetch, pin and checksum,
+ * the whole pipeline) is tested on a SYNTHETIC stand-in profile that the
+ * suite builds from nothing in a temporary directory, so those tests keep
+ * testing the same thing whatever the committed profile holds.
+ *
+ * THE COMMITTED PROFILE is the real NIH ChestX-ray14 slice. Its tests read
+ * selection.json, the hidden labels and the generated files, never an image:
+ * no image file is in the repository, and none is needed to regenerate the
+ * committed files. The numeric proof that the teaching files score as
+ * designed runs against the real scorer and validation path in
  * apps/api/src/seed-profiles/radiology-workshop.int.spec.ts.
  */
 
@@ -80,6 +89,93 @@ afterAll(() => {
     rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
+
+/** Every file of a profile directory, inputs and generated. */
+const PROFILE_FILES = [
+  'selection.json',
+  'reference-labels.hidden.csv',
+  'reset.json',
+  'seed.sql',
+  `fixtures/${DATASET_SLUG}/manifest.json`,
+  `fixtures/${DATASET_SLUG}/metadata.csv`,
+  `fixtures/${DATASET_SLUG}/model-a.csv`,
+  `fixtures/${DATASET_SLUG}/model-b.csv`,
+  `fixtures/${DATASET_SLUG}/model-c.csv`,
+];
+
+interface StandInBuild {
+  /** The stand-in upstream: metadata, label file and drawn images. */
+  upstreamDir: string;
+  /** What the uploader would be pointed at. */
+  workDir: string;
+  profileDir: string;
+}
+
+/**
+ * A stand-in profile built from nothing by the operator commands, the way an
+ * operator would build the real one: upstream files, selection, images,
+ * fetch with pinning, generation, check.
+ */
+async function buildStandInProfile(): Promise<StandInBuild> {
+  const build = { upstreamDir: tmp(), workDir: tmp(), profileDir: tmp() };
+  const up = build.upstreamDir;
+  const steps: string[][] = [
+    ['standin', '--dir', up],
+    [
+      'select',
+      '--metadata',
+      path.join(up, STAND_IN_METADATA_FILE),
+      '--labels',
+      path.join(up, STAND_IN_LABELS_FILE),
+      '--label-source',
+      'adjudicated',
+      '--finding',
+      STAND_IN_FINDING,
+      '--finding-fr',
+      'Opacité alvéolaire',
+      '--stand-in',
+      '--prepared-on',
+      '2026-11-20',
+    ],
+    ['standin-images', '--dir', path.join(up, 'images')],
+    [
+      'fetch',
+      '--source-dir',
+      up,
+      '--work-dir',
+      build.workDir,
+      '--pin',
+      '--fetched-from',
+      'Synthetic stand-in drawn by scripts/radiology-workshop/standin.ts; nothing was fetched',
+    ],
+    ['generate', '--work-dir', build.workDir],
+    ['check'],
+  ];
+  for (const step of steps) {
+    const errors: string[] = [];
+    const io = { out: () => undefined, err: (line: string) => errors.push(line) };
+    const code = await run([...step, '--profile-dir', build.profileDir], io);
+    if (code !== 0) {
+      throw new Error(`stand-in "${step.at(0)}" exited ${code}:\n${errors.join('\n')}`);
+    }
+  }
+  return build;
+}
+
+let standIn: StandInBuild & { selection: Selection; labels: ReadonlyMap<string, 0 | 1> };
+const fromStandIn = (relative: string) =>
+  readFileSync(path.join(standIn.profileDir, relative), 'utf8');
+beforeAll(async () => {
+  const build = await buildStandInProfile();
+  const selection = parseSelection(
+    readFileSync(path.join(build.profileDir, 'selection.json'), 'utf8'),
+  );
+  const labels = parseHiddenLabels(
+    readFileSync(path.join(build.profileDir, 'reference-labels.hidden.csv'), 'utf8'),
+    selection,
+  );
+  standIn = { ...build, selection, labels };
+}, 120_000);
 
 describe('upstream readers', () => {
   it('reads both age formats and leaves out children, implausible ages and unknown sex', () => {
@@ -198,8 +294,53 @@ describe('selection rule', () => {
 
 describe('generated files', () => {
   let outputs: Awaited<ReturnType<typeof buildProfileOutputs>>;
+  let standInOutputs: Awaited<ReturnType<typeof buildProfileOutputs>>;
   beforeAll(async () => {
     outputs = await buildProfileOutputs(committedSelection, committedLabels);
+    standInOutputs = await buildProfileOutputs(standIn.selection, standIn.labels);
+  });
+
+  it('the committed profile is the real slice: 200 pinned films, 60 to read, balanced as decided', () => {
+    expect(committedSelection.standIn).toBe(false);
+    expect(committedSelection.labelSource).toBe('nih-report-mined');
+    expect(committedSelection.finding).toMatchObject({ sourceName: 'Effusion' });
+    const images = committedSelection.images;
+    expect(images).toHaveLength(SLICE_SIZE);
+    expect(images.filter((i) => i.campaign)).toHaveLength(CAMPAIGN_SIZE);
+    for (const image of images) {
+      expect(image.file).toBe(`${image.imageId}.png`);
+      expect(image.file).not.toMatch(/^standin_/);
+      // Every image is pinned, upstream and hosted, with its checksum and size.
+      expect(image.upstream?.sha256, image.file).toMatch(/^[0-9a-f]{64}$/);
+      expect(image.upstream?.bytes, image.file).toBeGreaterThan(0);
+      expect(image.hosted?.sha256, image.file).toMatch(/^[0-9a-f]{64}$/);
+      expect(image.hosted?.bytes, image.file).toBeGreaterThan(0);
+      expect(Math.max(image.hosted?.width ?? 0, image.hosted?.height ?? 0)).toBeLessThanOrEqual(
+        MAX_SIDE_PX,
+      );
+    }
+    // Every image has a hidden reference label, and the strata hold the quotas of the rule.
+    expect(committedLabels.size).toBe(SLICE_SIZE);
+    const quotas = selectionQuotas(OPTIONS);
+    for (const quota of quotas) {
+      const cell = images.filter((i) => i.sex === quota.sex && i.ageBand === quota.ageBand);
+      const present = cell.filter((i) => committedLabels.get(i.imageId) === 1);
+      expect([present.length, cell.length - present.length]).toEqual([
+        quota.positives,
+        quota.negatives,
+      ]);
+      const read = cell.filter((i) => i.campaign);
+      const readPresent = read.filter((i) => committedLabels.get(i.imageId) === 1);
+      expect([readPresent.length, read.length - readPresent.length]).toEqual([
+        quota.campaignPositives,
+        quota.campaignNegatives,
+      ]);
+    }
+  });
+
+  it('the CLI check finds the committed files up to date, from selection.json and the hidden labels alone', async () => {
+    // No image is read: the committed files are regenerated from the two inputs.
+    expect(await run(['check'], silent)).toBe(0);
   });
 
   it('the committed profile is exactly what the generator writes', () => {
@@ -232,14 +373,26 @@ describe('generated files', () => {
     }
   });
 
+  it('the committed profile records the README, and its manifest quotes it with its date', () => {
+    const readme = committedSelection.source.readme;
+    expect(readme).not.toBeNull();
+    expect(readme?.file).toMatch(/^README_CHESTXRAY\.pdf/);
+    expect(readme?.recordedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(readme?.text).toContain('NIH Clinical Center');
+    const rights = outputs.manifest['dct:rights'];
+    expect(rights).toBe(termsStatement(committedSelection));
+    expect(rights).toContain(`text recorded on ${readme?.recordedOn ?? ''}`);
+    expect(rights).not.toMatch(/PLACEHOLDER/);
+  });
+
   it('says the README has not been read until its text is recorded, then quotes it with its date', () => {
-    expect(committedSelection.source.readme).toBeNull();
-    expect(outputs.manifest['dct:rights']).toMatch(/^PLACEHOLDER, TO BE REPLACED/);
-    expect(outputs.manifest['dct:rights']).toContain('third parties');
+    expect(standIn.selection.source.readme).toBeNull();
+    expect(standInOutputs.manifest['dct:rights']).toMatch(/^PLACEHOLDER, TO BE REPLACED/);
+    expect(standInOutputs.manifest['dct:rights']).toContain('third parties');
     const recorded: Selection = {
-      ...committedSelection,
+      ...standIn.selection,
       source: {
-        ...committedSelection.source,
+        ...standIn.selection.source,
         readme: { file: 'README.pdf', recordedOn: '2026-11-25', text: 'Invented text for a test.' },
       },
     };
@@ -249,8 +402,14 @@ describe('generated files', () => {
   });
 
   it('refuses to prepare real data before the README has been recorded', async () => {
-    const real: Selection = { ...committedSelection, standIn: false };
-    await expect(buildProfileOutputs(real, committedLabels)).rejects.toThrow(GenerateError);
+    const real: Selection = { ...standIn.selection, standIn: false };
+    await expect(buildProfileOutputs(real, standIn.labels)).rejects.toThrow(GenerateError);
+    // The committed profile, its README taken away, is refused the same way.
+    const unread: Selection = {
+      ...committedSelection,
+      source: { ...committedSelection.source, readme: null },
+    };
+    await expect(buildProfileOutputs(unread, committedLabels)).rejects.toThrow(GenerateError);
   });
 
   it('publishes image id, sex and age band, and no reference label anywhere', () => {
@@ -337,9 +496,12 @@ describe('generated files', () => {
     expect(sql).toContain(
       `jsonb_build_object('classificationLabels', '${JSON.stringify(campaignLabels())}'::jsonb)`,
     );
+    expect(sql).toContain('\'CLASSIFICATION\'::"annotation"."CampaignTaskKind"');
     const instructions = campaignInstructionsFr(committedSelection);
-    expect(instructions).toContain('Lecture de radiographies thoraciques');
-    expect(instructions).toContain('sans valeur diagnostique'); // stand-in notice
+    expect(instructions).toContain('Lecture de radiographies thoraciques : Épanchement pleural');
+    // Real films: no stand-in notice. A stand-in selection carries it.
+    expect(instructions).not.toContain('sans valeur diagnostique');
+    expect(campaignInstructionsFr(standIn.selection)).toContain('sans valeur diagnostique');
     // The instructions name the answers the screen offers, with their keys.
     expect(instructions).toContain('**Absent** (touche 1)');
     expect(instructions).toContain('**Présent** (touche 2)');
@@ -399,84 +561,66 @@ describe('generated files', () => {
 });
 
 describe('the whole pipeline on stand-in files', () => {
-  it('reproduces the committed profile from nothing, byte for byte', async () => {
-    const up = tmp();
-    const work = tmp();
-    const profileDir = tmp();
-    const at = ['--profile-dir', profileDir];
-    const steps: string[][] = [
-      ['standin', '--dir', up],
-      [
-        'select',
-        '--metadata',
-        path.join(up, STAND_IN_METADATA_FILE),
-        '--labels',
-        path.join(up, STAND_IN_LABELS_FILE),
-        '--label-source',
-        'adjudicated',
-        '--finding',
-        STAND_IN_FINDING,
-        '--finding-fr',
-        committedSelection.finding.nameFr,
-        '--stand-in',
-        '--prepared-on',
-        committedSelection.preparedOn,
-      ],
-      ['standin-images', '--dir', path.join(up, 'images')],
-      [
-        'fetch',
-        '--source-dir',
-        up,
-        '--work-dir',
-        work,
-        '--pin',
-        '--fetched-from',
-        committedSelection.source.imagesFetchedFrom ?? '',
-      ],
-      ['generate', '--work-dir', work],
-      ['check'],
-    ];
-    for (const step of steps) {
-      expect(await run([...step, ...at], silent), step.at(0)).toBe(0);
-    }
-    for (const relative of [
-      'selection.json',
-      'reference-labels.hidden.csv',
-      'reset.json',
-      'seed.sql',
-      `fixtures/${DATASET_SLUG}/manifest.json`,
-      `fixtures/${DATASET_SLUG}/metadata.csv`,
-      `fixtures/${DATASET_SLUG}/model-a.csv`,
-      `fixtures/${DATASET_SLUG}/model-b.csv`,
-      `fixtures/${DATASET_SLUG}/model-c.csv`,
-    ]) {
-      expect(readFileSync(path.join(profileDir, relative), 'utf8'), relative).toBe(
-        committed(relative),
+  it('reproduces a stand-in profile from nothing, byte for byte', async () => {
+    // The suite's stand-in was built the same way in beforeAll; a second build
+    // from nothing must give the same bytes, and "check" passed on both.
+    const again = await buildStandInProfile();
+    expect(standIn.selection.standIn).toBe(true);
+    for (const relative of PROFILE_FILES) {
+      expect(readFileSync(path.join(again.profileDir, relative), 'utf8'), relative).toBe(
+        fromStandIn(relative),
       );
     }
     // The work directory is what the uploader is pointed at: manifest, bundled files, images.
-    expect(readdirSync(path.join(work, DATASET_SLUG))).toHaveLength(SLICE_SIZE + 5);
+    expect(readdirSync(path.join(again.workDir, DATASET_SLUG))).toHaveLength(SLICE_SIZE + 5);
 
     // A second fetch verifies against the pinned checksums and changes nothing.
-    const before = readFileSync(path.join(profileDir, 'selection.json'), 'utf8');
-    expect(await run(['fetch', '--source-dir', up, '--work-dir', work, ...at], silent)).toBe(0);
-    expect(readFileSync(path.join(profileDir, 'selection.json'), 'utf8')).toBe(before);
+    const at = ['--profile-dir', again.profileDir];
+    const before = readFileSync(path.join(again.profileDir, 'selection.json'), 'utf8');
+    expect(
+      await run(
+        ['fetch', '--source-dir', again.upstreamDir, '--work-dir', again.workDir, ...at],
+        silent,
+      ),
+    ).toBe(0);
+    expect(readFileSync(path.join(again.profileDir, 'selection.json'), 'utf8')).toBe(before);
   }, 120_000);
 
   it('refuses to upload to a prod bucket, or a stand-in to a deployed environment', async () => {
-    const lines: string[] = [];
-    const io = { out: () => undefined, err: (line: string) => lines.push(line) };
-    expect(await run(['upload', '--work-dir', tmp(), '--bucket', 'oci-prod-datasets'], io)).toBe(2);
-    expect(await run(['upload', '--work-dir', tmp(), '--bucket', 'oci-dev-datasets'], io)).toBe(2);
-    expect(lines.join('\n')).toMatch(/never goes to prod[\s\S]*synthetic stand-in/);
+    const said = async (argv: string[]) => {
+      const lines: string[] = [];
+      const io = { out: () => undefined, err: (line: string) => lines.push(line) };
+      return { code: await run(argv, io), text: lines.join('\n') };
+    };
+    // The committed (real) profile is refused for prod.
+    const prod = await said(['upload', '--work-dir', tmp(), '--bucket', 'oci-prod-datasets']);
+    expect(prod.code).toBe(2);
+    expect(prod.text).toMatch(/never goes to prod/);
+    // A stand-in is refused for a deployed environment.
+    const standInToDev = await said([
+      'upload',
+      '--work-dir',
+      tmp(),
+      '--bucket',
+      'oci-dev-datasets',
+      '--profile-dir',
+      standIn.profileDir,
+    ]);
+    expect(standInToDev.code).toBe(2);
+    expect(standInToDev.text).toMatch(/synthetic stand-in/);
+    // The real profile is not refused as a stand-in, only for its unprepared work directory.
+    const realToDev = await said(['upload', '--work-dir', tmp(), '--bucket', 'oci-dev-datasets']);
+    expect(realToDev.code).toBe(2);
+    expect(realToDev.text).not.toMatch(/synthetic stand-in/);
+    expect(realToDev.text).toMatch(/is not the one in the profile/);
   });
 });
 
 describe('fetch, verify, resize', () => {
-  const three: Selection = {
-    ...committedSelection,
-    images: committedSelection.images.slice(0, 3),
-  };
+  let three: Selection;
+  beforeAll(() => {
+    three = { ...standIn.selection, images: standIn.selection.images.slice(0, 3) };
+  });
   const sourceWith = (files: Map<string, Buffer>) => {
     const dir = tmp();
     for (const [name, bytes] of files) writeFileSync(path.join(dir, name), bytes);

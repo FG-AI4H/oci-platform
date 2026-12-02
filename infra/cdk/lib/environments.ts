@@ -148,10 +148,10 @@ const ENVIRONMENTS: Record<EnvName, Omit<OciEnvConfig, 'envName'>> = {
     scoredSubmissionQuota: { perWeek: 3, perTask: 10 },
     docusealDuaTemplateId: 3,
     userPoolMailThroughSes: true,
-    // Off. `radiology-workshop` (#644) is listed here in the same change that
-    // commits the real image selection, after its files have been uploaded to
-    // the datasets bucket: see docs/for-operators/demo-seed.md.
-    seedProfiles: [],
+    // The December 2026 radiology workshop profile (#644). Its files must be
+    // in the datasets bucket (docs/for-operators/demo-seed.md); until they
+    // are, the migrate task's readiness check skips the profile.
+    seedProfiles: ['radiology-workshop'],
     // Hands-on sessions: two hours covers a long break without a new
     // sign-in, and twelve hours a working day started in the morning.
     session: { idleTimeout: cdk.Duration.hours(2), maxLifetime: cdk.Duration.hours(12) },

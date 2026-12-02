@@ -406,11 +406,23 @@ describe('fixture uploader and profile readiness check', TIMEOUT, () => {
     const keyOf = (d: { '@id': string; name: string }) => `${DATASET}/${d['@id']}/${d.name}`;
 
     it('never replays stand-in content on a deployed environment', async () => {
+      // The committed profile is real; a copy marked as a stand-in is what is refused.
+      const root = tmp('oci-standin-profile-');
+      const copy = path.join(root, PROFILE);
+      cpSync(path.join(SEED_DIR, 'profiles', PROFILE), copy, { recursive: true });
+      const selectionFile = path.join(copy, 'selection.json');
+      const selection = JSON.parse(readFileSync(selectionFile, 'utf8')) as Record<string, unknown>;
+      writeFileSync(selectionFile, JSON.stringify({ ...selection, standIn: true }));
       for (const name of ['dev', 'int']) {
-        const result = await check({ OCI_ENV: name });
+        const result = await check({ OCI_ENV: name, SEED_PROFILES_DIR: root });
         expect(result.code).toBe(3);
         expect(result.stdout).toContain('synthetic stand-in content, which is never seeded');
       }
+      // The real profile is not refused as a stand-in on dev: it waits for its files.
+      const real = await check({ OCI_ENV: 'dev' });
+      expect(real.code).toBe(3);
+      expect(real.stdout).not.toContain('stand-in');
+      expect(real.stdout).toContain(': not in the bucket');
     });
 
     it('is not ready while the image files are missing from the bucket', async () => {
