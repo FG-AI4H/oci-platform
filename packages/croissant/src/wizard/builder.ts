@@ -21,6 +21,7 @@
 
 import type { ManifestWizardInput, ManifestWizardProvenance } from '@oci/shared-types';
 import { CROISSANT_CONTEXT } from '../loadable/index.js';
+import { splitRecordSets } from '../splits/index.js';
 import {
   DPV_AI_DATA_COLLECTION,
   DPV_AI_DATA_LABELLING,
@@ -112,6 +113,14 @@ export function manifestWizardInputToCroissant(
       contentUrl: d.contentUrl,
       ...(d.sha256 ? { sha256: d.sha256.toLowerCase() } : {}),
     }));
+    // Splits (#827): one inline row per assigned file, readable by loaders
+    // without fetching a file.
+    const recordSets = splitRecordSets(
+      input.distributions.flatMap((d) =>
+        d.split ? [{ fileId: d.croissantId, split: d.split }] : [],
+      ),
+    );
+    if (recordSets.length > 0) out.recordSet = recordSets;
   }
 
   return out;

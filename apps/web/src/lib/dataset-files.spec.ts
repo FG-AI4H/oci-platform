@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Distribution } from '@oci/shared-types';
-import { isPlatformHosted, isPreviewableImage, summariseBulkDownload } from './dataset-files';
+import {
+  isPlatformHosted,
+  isPreviewableImage,
+  summariseBulkDownload,
+  summariseSplits,
+} from './dataset-files';
 
 function dist(over: Partial<Distribution> = {}): Distribution {
   return {
@@ -108,5 +113,30 @@ describe('summariseBulkDownload', () => {
 
   it('handles a dataset with no distributions', () => {
     expect(summariseBulkDownload([])).toMatchObject({ includedCount: 0, totalCount: 0 });
+  });
+});
+
+describe('summariseSplits (#827)', () => {
+  const files = [
+    dist({ croissantId: 'a', contentSizeBytes: 100 }),
+    dist({ croissantId: 'b', contentSizeBytes: 50 }),
+    dist({ croissantId: 'c', contentSizeBytes: null }),
+    dist({ croissantId: 'd', contentSizeBytes: 7 }),
+  ];
+
+  it('counts files and size per split, in training, validation, test order', () => {
+    const assignment = new Map([
+      ['c', 'test'],
+      ['a', 'training'],
+      ['b', 'training'],
+    ] as const);
+    expect(summariseSplits(files, assignment)).toEqual([
+      { kind: 'training', count: 2, knownBytes: 150, unknownSizeCount: 0 },
+      { kind: 'test', count: 1, knownBytes: 0, unknownSizeCount: 1 },
+    ]);
+  });
+
+  it('is empty when no file is in a split', () => {
+    expect(summariseSplits(files, new Map())).toEqual([]);
   });
 });

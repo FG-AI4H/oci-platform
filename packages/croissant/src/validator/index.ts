@@ -7,6 +7,7 @@ import { RaiExtensionSchema, RAI_PROPERTIES } from '../rai/schema.js';
 import { BioCroissantSchema, BIOCROISSANT_PROPERTIES } from '../biocroissant/schema.js';
 import { PROVENANCE_CONFORMANCE_TARGET, optsIntoProvenanceProfile } from '../provenance/schema.js';
 import { validateProvenance } from '../provenance/index.js';
+import { validateSplits } from '../splits/index.js';
 import { normalize } from './normalize.js';
 
 export type ValidationLevel = 'error' | 'warning';
@@ -152,6 +153,9 @@ export function validate(input: unknown, options: ValidateOptions = {}): Validat
       }),
     );
   }
+
+  // Splits (#827): every assignment names a declared split, none twice.
+  issues.push(...validateSplits(normalized));
 
   const ok = issues.every((i) => i.level !== 'error');
 

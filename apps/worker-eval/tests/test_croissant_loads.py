@@ -35,7 +35,12 @@ LOADABLE = sorted(p.name for p in FIXTURES.glob("*.json") if not p.name.startswi
 
 def test_every_shape_is_covered() -> None:
     names = set(LOADABLE)
-    assert {"wizard-hosted.json", "wizard-referenced.json", "wizard-dicom-series.json"} <= names
+    assert {
+        "wizard-hosted.json",
+        "wizard-referenced.json",
+        "wizard-dicom-series.json",
+        "wizard-splits.json",
+    } <= names
     assert len([n for n in names if n.startswith("seed-")]) >= 5
 
 
@@ -74,6 +79,31 @@ def test_records_are_read(tmp_path: Path) -> None:
         rows = list(itertools.islice(dataset.records(record_set=record_set.uuid), 3))
         assert len(rows) == 3, record_set.uuid
         assert all(rows[0].keys())
+
+
+def _text(value: object) -> str:
+    """mlcroissant yields text as bytes or str depending on the record set."""
+    return value.decode() if isinstance(value, bytes) else str(value)
+
+
+def test_splits_are_read_without_fetching_a_file() -> None:
+    """The wizard's splits (#827) are inline record sets: a loader lists which
+    file is in which split from the manifest alone."""
+    dataset = mlc.Dataset(jsonld=FIXTURES / "wizard-splits.json")
+    splits = {
+        _text(r["splits/name"]): _text(r["splits/url"])
+        for r in dataset.records(record_set="splits")
+    }
+    assert splits == {
+        "train": "cr:TrainingSplit",
+        "validation": "cr:ValidationSplit",
+        "test": "cr:TestSplit",
+    }
+    files = {
+        _text(r["file-splits/file"]): _text(r["file-splits/split"])
+        for r in dataset.records(record_set="file-splits")
+    }
+    assert files == {"part-0": "train", "part-1": "validation", "part-2": "test"}
 
 
 def test_a_manifest_as_stored_fails() -> None:

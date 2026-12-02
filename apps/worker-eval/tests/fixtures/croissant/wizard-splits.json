@@ -1,0 +1,194 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "arrayShape": "cr:arrayShape",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isArray": "cr:isArray",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "samplingRate": "cr:samplingRate",
+    "sc": "https://schema.org/",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "odrl": "http://www.w3.org/ns/odrl/2/",
+    "bio": "https://oci.ai4h.net/biocroissant/v0.1#"
+  },
+  "@type": "sc:Dataset",
+  "dct:conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "Loader check",
+  "description": "A manifest written by the publish wizard, for the mlcroissant loading check.",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://example.org/",
+  "creator": [
+    {
+      "@type": "sc:Organization",
+      "name": "OCI Platform"
+    }
+  ],
+  "datePublished": "2026-12-02",
+  "cr:version": "1.0.0",
+  "bio:imagingModality": [
+    {
+      "name": "CT"
+    }
+  ],
+  "bio:bodyRegion": [
+    {
+      "name": "Chest"
+    }
+  ],
+  "bio:anonymizationLevel": "ANONYMIZED",
+  "consentCode": [
+    {
+      "@type": "sc:DefinedTerm",
+      "@id": "http://purl.obolibrary.org/obo/DUO_0000042",
+      "termCode": "DUO_0000042"
+    }
+  ],
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "part-0",
+      "name": "part-0.csv",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://zenodo.org/api/records/1/files/part-0.csv/content",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "part-1",
+      "name": "part-1.csv",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://zenodo.org/api/records/1/files/part-1.csv/content",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "part-2",
+      "name": "part-2.csv",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://zenodo.org/api/records/1/files/part-2.csv/content",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "splits",
+      "name": "splits",
+      "description": "The splits of this dataset.",
+      "dataType": "cr:Split",
+      "key": {
+        "@id": "splits/name"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "splits/name",
+          "name": "name",
+          "dataType": "sc:Text"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "splits/url",
+          "name": "url",
+          "dataType": "sc:URL"
+        }
+      ],
+      "data": [
+        {
+          "splits/name": "train",
+          "splits/url": "cr:TrainingSplit"
+        },
+        {
+          "splits/name": "validation",
+          "splits/url": "cr:ValidationSplit"
+        },
+        {
+          "splits/name": "test",
+          "splits/url": "cr:TestSplit"
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "file-splits",
+      "name": "file-splits",
+      "description": "The split of each file, by the @id of its FileObject.",
+      "key": {
+        "@id": "file-splits/file"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "file-splits/file",
+          "name": "file",
+          "dataType": "sc:Text"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "file-splits/split",
+          "name": "split",
+          "dataType": "sc:Text",
+          "references": {
+            "field": {
+              "@id": "splits/name"
+            }
+          }
+        }
+      ],
+      "data": [
+        {
+          "file-splits/file": "part-0",
+          "file-splits/split": "train"
+        },
+        {
+          "file-splits/file": "part-1",
+          "file-splits/split": "validation"
+        },
+        {
+          "file-splits/file": "part-2",
+          "file-splits/split": "test"
+        }
+      ]
+    }
+  ]
+}

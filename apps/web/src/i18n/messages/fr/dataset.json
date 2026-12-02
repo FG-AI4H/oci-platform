@@ -84,7 +84,14 @@
     "download": "télécharger",
     "downloadAria": "Télécharger {file} depuis le stockage de la plateforme",
     "open": "ouvrir",
-    "openAria": "Ouvrir {file} chez l’hébergeur d’origine (nouvel onglet)"
+    "openAria": "Ouvrir {file} chez l’hébergeur d’origine (nouvel onglet)",
+    "splits": {
+      "title": "Partitions",
+      "training": "Entraînement",
+      "validation": "Validation",
+      "test": "Test",
+      "files": "{count, plural, one {# fichier} other {# fichiers}}"
+    }
   },
   "versions": {
     "title": "Historique des versions",

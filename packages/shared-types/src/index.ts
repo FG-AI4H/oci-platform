@@ -1145,6 +1145,11 @@ export const ManifestWizardDistributionSchema = z.object({
     .string()
     .regex(/^[0-9a-fA-F]{64}$/)
     .optional(),
+  /**
+   * The split the file belongs to (#827), written with the Croissant split
+   * vocabulary. Absent: the file is in no split.
+   */
+  split: z.enum(['training', 'validation', 'test']).optional(),
 });
 export type ManifestWizardDistribution = z.infer<typeof ManifestWizardDistributionSchema>;
 

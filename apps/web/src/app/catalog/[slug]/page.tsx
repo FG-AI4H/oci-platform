@@ -35,13 +35,14 @@ import {
   type ModelCardForDataset,
   type ToolsetSummary,
 } from '@oci/shared-types';
-import { lookupDuoTerm } from '@oci/croissant';
+import { fileSplits, lookupDuoTerm } from '@oci/croissant';
 import { auth } from '../../../auth';
 import { apiFetch } from '../../../lib/api';
 import {
   isPlatformHosted,
   isPreviewableImage,
   summariseBulkDownload,
+  summariseSplits,
 } from '../../../lib/dataset-files';
 import { datasetJsonLd } from '../../../lib/dataset-jsonld';
 import { heldImageCount, seriesRows, type SeriesWords } from '../../../lib/dicom-series';
@@ -242,6 +243,8 @@ export default async function DatasetDetailPage({
   // What a "Download all" would and wouldn't contain, from the rows the
   // page already has — so the archive's scope is stated before the click.
   const bulk = summariseBulkDownload(detail.distributions);
+  // Files and size per split (#827), from the manifest's assignment.
+  const splits = summariseSplits(detail.distributions, fileSplits(detail.croissant));
 
   // "Use this dataset" (#826): the API's Croissant URL, which serves the
   // manifest as the loaders read it, and the first record set to read.
@@ -630,6 +633,30 @@ export default async function DatasetDetailPage({
                   sizeLabel={bulk.knownBytes > 0 ? f.bytes(bulk.knownBytes) : null}
                   unknownSizeCount={bulk.unknownSizeCount}
                 />
+
+                {splits.length > 0 ? (
+                  <section aria-labelledby="dataset-splits-heading" className="space-y-2">
+                    <h3 id="dataset-splits-heading" className="text-sm font-semibold">
+                      {t('files.splits.title')}
+                    </h3>
+                    <ul className="grid gap-2 sm:grid-cols-3" data-testid="dataset-splits">
+                      {splits.map((s) => (
+                        <li
+                          key={s.kind}
+                          className="rounded-md border border-[var(--color-border)] px-3 py-2"
+                        >
+                          <span className="block text-sm font-medium">
+                            {t(`files.splits.${s.kind}`)}
+                          </span>
+                          <span className="block text-sm text-[var(--color-muted-foreground)]">
+                            {t('files.splits.files', { count: s.count })}
+                            {s.knownBytes > 0 ? ` · ${f.bytes(s.knownBytes)}` : ''}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ) : null}
 
                 <div className="space-y-2">
                   {detail.distributions.map((d, i) => {

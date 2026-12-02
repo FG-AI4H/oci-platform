@@ -28,6 +28,7 @@ const Url = z.string().min(1);
 const NonEmptyString = z.string().min(1);
 
 const Reference = z.union([NonEmptyString, z.object({ '@id': NonEmptyString }).passthrough()]);
+const FieldReference = z.union([Reference, z.object({ field: Reference }).passthrough()]);
 
 const PersonOrOrg = z.union([
   NonEmptyString,
@@ -122,7 +123,10 @@ const Field = z
     dataType: z.union([NonEmptyString, z.array(NonEmptyString)]).optional(),
     source: z.union([Url, DataSource]).optional(),
     repeated: z.boolean().optional(),
-    references: z.union([Reference, z.array(Reference)]).optional(),
+    // Croissant writes a reference to another field as
+    // `{ "field": { "@id": … } }` (the spec's Titanic example); an `@id`
+    // alone is accepted too. #827.
+    references: z.union([FieldReference, z.array(FieldReference)]).optional(),
   })
   .passthrough();
 
@@ -133,7 +137,9 @@ const RecordSet = z
     name: NonEmptyString.optional(),
     description: z.string().optional(),
     field: z.array(Field).optional(),
-    key: z.union([NonEmptyString, z.array(NonEmptyString)]).optional(),
+    // `{ "@id": "<field>" }` in the spec, or a list of them for a composite
+    // key; a bare id string is accepted too (#827).
+    key: z.union([Reference, z.array(Reference)]).optional(),
     dataType: z.union([NonEmptyString, z.array(NonEmptyString)]).optional(),
   })
   .passthrough();

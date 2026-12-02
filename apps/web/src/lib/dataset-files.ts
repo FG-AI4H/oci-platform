@@ -96,3 +96,36 @@ export function summariseBulkDownload(distributions: Distribution[]): BulkDownlo
     unknownSizeCount,
   };
 }
+
+/** One split's share of the files (#827). */
+export interface SplitSummary {
+  kind: 'training' | 'validation' | 'test';
+  count: number;
+  /** Sum of the sizes the platform knows. */
+  knownBytes: number;
+  /** Files of the split whose size is not known. */
+  unknownSizeCount: number;
+}
+
+/**
+ * Files and size per split, in training, validation, test order, from the
+ * manifest's assignment (FileObject `@id` → split) and the listed files.
+ * A split with no listed file is left out; files in no split are not counted.
+ */
+export function summariseSplits(
+  distributions: Distribution[],
+  assignment: ReadonlyMap<string, SplitSummary['kind']>,
+): SplitSummary[] {
+  const order: SplitSummary['kind'][] = ['training', 'validation', 'test'];
+  return order
+    .map((kind) => {
+      const files = distributions.filter((d) => assignment.get(d.croissantId) === kind);
+      return {
+        kind,
+        count: files.length,
+        knownBytes: files.reduce((sum, d) => sum + (d.contentSizeBytes ?? 0), 0),
+        unknownSizeCount: files.filter((d) => d.contentSizeBytes === null).length,
+      };
+    })
+    .filter((s) => s.count > 0);
+}

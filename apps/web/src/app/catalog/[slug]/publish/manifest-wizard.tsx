@@ -875,6 +875,28 @@ function DistributionsStep({ input, issues, patch }: StepProps) {
               </Field>
             </div>
             <Field
+              label={t('distributions.split')}
+              htmlFor={`wiz-dist-${i}-split`}
+              hint={t('distributions.splitHint')}
+              error={issues.byField.get(`distributions.${i}.split`)}
+            >
+              <select
+                id={`wiz-dist-${i}-split`}
+                value={d.split ?? ''}
+                onChange={(e) =>
+                  update(i, {
+                    split: (e.target.value || undefined) as ManifestWizardDistribution['split'],
+                  })
+                }
+                className="block h-10 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] sm:w-64"
+              >
+                <option value="">{t('distributions.splitNone')}</option>
+                <option value="training">{t('distributions.splitTraining')}</option>
+                <option value="validation">{t('distributions.splitValidation')}</option>
+                <option value="test">{t('distributions.splitTest')}</option>
+              </select>
+            </Field>
+            <Field
               label={t('distributions.sha256')}
               htmlFor={`wiz-dist-${i}-sha256`}
               hint={t('distributions.sha256Hint')}

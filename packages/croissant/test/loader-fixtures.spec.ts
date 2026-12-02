@@ -91,6 +91,20 @@ function loaderFixtures(): Record<string, unknown> {
       }),
       ORIGIN,
     ),
+    // Splits (#827): the inline record sets a loader reads without a file.
+    'wizard-splits.json': toLoadableManifest(
+      wizard({
+        distributions: (['training', 'validation', 'test'] as const).map((split, i) => ({
+          croissantId: `part-${i}`,
+          name: `part-${i}.csv`,
+          encodingFormat: 'text/csv',
+          contentUrl: `https://zenodo.org/api/records/1/files/part-${i}.csv/content`,
+          sha256: String(i).repeat(64),
+          split,
+        })),
+      }),
+      ORIGIN,
+    ),
     // DICOM series are uploaded as series, not listed in the manifest.
     'wizard-dicom-series.json': toLoadableManifest(wizard({ imagingModality: ['CT'] }), ORIGIN),
   };
@@ -113,7 +127,7 @@ describe('mlcroissant loader fixtures (#826)', () => {
   }
 
   it('covers the three wizard shapes and every seed manifest', () => {
-    expect(Object.keys(fixtures).filter((n) => n.startsWith('wizard-'))).toHaveLength(3);
+    expect(Object.keys(fixtures).filter((n) => n.startsWith('wizard-'))).toHaveLength(4);
     expect(Object.keys(fixtures).filter((n) => n.startsWith('seed-')).length).toBe(
       seedManifests().length,
     );

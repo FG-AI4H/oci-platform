@@ -84,7 +84,14 @@
     "download": "download",
     "downloadAria": "Download {file} from platform storage",
     "open": "open",
-    "openAria": "Open {file} on upstream host (opens in new tab)"
+    "openAria": "Open {file} on upstream host (opens in new tab)",
+    "splits": {
+      "title": "Splits",
+      "training": "Training",
+      "validation": "Validation",
+      "test": "Test",
+      "files": "{count, plural, one {# file} other {# files}}"
+    }
   },
   "versions": {
     "title": "Version history",

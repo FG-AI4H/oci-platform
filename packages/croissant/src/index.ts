@@ -112,4 +112,13 @@ export {
 export { extractDuoTerms } from './duo/extract.js';
 export { extractModalities } from './biocroissant/extract.js';
 export { manifestWizardInputToCroissant } from './wizard/builder.js';
+export {
+  SPLITS,
+  FILE_SPLITS_RECORD_SET_ID,
+  SPLITS_RECORD_SET_ID,
+  fileSplits,
+  splitRecordSets,
+  validateSplits,
+  type SplitKind,
+} from './splits/index.js';
 export { CROISSANT_CONTEXT, toLoadableManifest, type LoadableOptions } from './loadable/index.js';
