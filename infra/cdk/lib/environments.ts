@@ -151,7 +151,7 @@ const ENVIRONMENTS: Record<EnvName, Omit<OciEnvConfig, 'envName'>> = {
     // Off. `radiology-workshop` (#644) is listed here in the same change that
     // commits the real image selection, after its files have been uploaded to
     // the datasets bucket: see docs/for-operators/demo-seed.md.
-    seedProfiles: [],
+    seedProfiles: ['radiology-workshop'],
     // Hands-on sessions: two hours covers a long break without a new
     // sign-in, and twelve hours a working day started in the morning.
     session: { idleTimeout: cdk.Duration.hours(2), maxLifetime: cdk.Duration.hours(12) },

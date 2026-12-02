@@ -9,7 +9,7 @@
     "name": "NIH ChestX-ray14",
     "downloadPage": "https://nihcc.app.box.com/v/ChestXray-NIHCC",
     "metadataFile": "Data_Entry_2017_v2020.csv, first 14,999 rows (00000001_000 to 00003923_013: the images in archives images_001 and images_002)",
-    "imagesFetchedFrom": null,
+    "imagesFetchedFrom": "NIH Clinical Center download, https://nihcc.app.box.com/v/ChestXray-NIHCC, archives images/images_001.tar.gz and images/images_002.tar.gz, downloaded 2026-12-02",
     "readme": {
       "file": "README_CHESTXRAY.pdf (pages 1-2, the text; pages 3-5 hold the co-occurrence figure and matrix, sample images and two report examples)",
       "recordedOn": "2026-12-02",
@@ -29,8 +29,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "f8825a7f493995a654119da6ee50a4bd4653affe4ecf58ca688b789e291c12fd",
+        "bytes": 446752
+      },
+      "hosted": {
+        "sha256": "f8825a7f493995a654119da6ee50a4bd4653affe4ecf58ca688b789e291c12fd",
+        "bytes": 446752,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000023_002",
@@ -38,8 +46,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "10691f5e40be9686f8970f95bce7034f2154abb50874da62e295486c5eea7fac",
+        "bytes": 386909
+      },
+      "hosted": {
+        "sha256": "10691f5e40be9686f8970f95bce7034f2154abb50874da62e295486c5eea7fac",
+        "bytes": 386909,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000038_000",
@@ -47,8 +63,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "37db2408e44c6eb5d013ffc63d05800f007f7cfd3e9361b9f5982b3f84aa065b",
+        "bytes": 446986
+      },
+      "hosted": {
+        "sha256": "37db2408e44c6eb5d013ffc63d05800f007f7cfd3e9361b9f5982b3f84aa065b",
+        "bytes": 446986,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000041_005",
@@ -56,8 +80,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "9092f868156128b2e431b3707f73b497804a08d8cca9342d6b6a4f197073c316",
+        "bytes": 416532
+      },
+      "hosted": {
+        "sha256": "9092f868156128b2e431b3707f73b497804a08d8cca9342d6b6a4f197073c316",
+        "bytes": 416532,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000071_006",
@@ -65,8 +97,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "ea0f306212fac83b767332f507550cb7319eaaef42b7e5a0f9ed815eebcffed2",
+        "bytes": 436320
+      },
+      "hosted": {
+        "sha256": "ea0f306212fac83b767332f507550cb7319eaaef42b7e5a0f9ed815eebcffed2",
+        "bytes": 436320,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000082_000",
@@ -74,8 +114,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "19ed3231fbbd64ae84b0113ad35390109504f78a069ce3f9d0d3829ea62a303d",
+        "bytes": 405298
+      },
+      "hosted": {
+        "sha256": "19ed3231fbbd64ae84b0113ad35390109504f78a069ce3f9d0d3829ea62a303d",
+        "bytes": 405298,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000096_004",
@@ -83,8 +131,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "01a9f9503b07c33d1a81dbfe240518d3bf1eab5d85f4edf576719dbee60faf6f",
+        "bytes": 363949
+      },
+      "hosted": {
+        "sha256": "01a9f9503b07c33d1a81dbfe240518d3bf1eab5d85f4edf576719dbee60faf6f",
+        "bytes": 363949,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000099_000",
@@ -92,8 +148,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "b21051fdb34e7963ce78ed37f65a6e5d934de45cf86a8068446a3ab073ff322d",
+        "bytes": 386321
+      },
+      "hosted": {
+        "sha256": "b21051fdb34e7963ce78ed37f65a6e5d934de45cf86a8068446a3ab073ff322d",
+        "bytes": 386321,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000100_000",
@@ -101,8 +165,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "d2fb221be22d4301bed503c8bcfd6b866eab3c6015086b8dd6ab7c97822cd842",
+        "bytes": 678718
+      },
+      "hosted": {
+        "sha256": "d2fb221be22d4301bed503c8bcfd6b866eab3c6015086b8dd6ab7c97822cd842",
+        "bytes": 678718,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000113_001",
@@ -110,8 +182,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "40cf0c15ee87361100fb103ee82d19b96700f865b1c93354ebafb81f695c9c30",
+        "bytes": 432975
+      },
+      "hosted": {
+        "sha256": "40cf0c15ee87361100fb103ee82d19b96700f865b1c93354ebafb81f695c9c30",
+        "bytes": 432975,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000118_004",
@@ -119,8 +199,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "ca8a6243be5a5060508f1e72ccb736f2969eac6acb08754bbf404f9c8add1f79",
+        "bytes": 441176
+      },
+      "hosted": {
+        "sha256": "ca8a6243be5a5060508f1e72ccb736f2969eac6acb08754bbf404f9c8add1f79",
+        "bytes": 441176,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000149_007",
@@ -128,8 +216,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "01c5c544dbda287d3d248984549251ec78bf859f0f68ae1bf578c926522e8fd0",
+        "bytes": 392995
+      },
+      "hosted": {
+        "sha256": "01c5c544dbda287d3d248984549251ec78bf859f0f68ae1bf578c926522e8fd0",
+        "bytes": 392995,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000181_054",
@@ -137,8 +233,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "48ae89c0a08dc4fa716cc2f540dfa44ccfa2ede9b036ad4014d55cd91576e9fd",
+        "bytes": 392157
+      },
+      "hosted": {
+        "sha256": "48ae89c0a08dc4fa716cc2f540dfa44ccfa2ede9b036ad4014d55cd91576e9fd",
+        "bytes": 392157,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000190_005",
@@ -146,8 +250,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "657f8a4542927b52be58f5f1cf9553e9609588cd1715830db09617fdaedbe637",
+        "bytes": 373628
+      },
+      "hosted": {
+        "sha256": "657f8a4542927b52be58f5f1cf9553e9609588cd1715830db09617fdaedbe637",
+        "bytes": 373628,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000204_004",
@@ -155,8 +267,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "e080bb192a261dd3e4bd1cf77f503b4c68d05b6b8d649e976e9ad3c5c60f62cf",
+        "bytes": 377244
+      },
+      "hosted": {
+        "sha256": "e080bb192a261dd3e4bd1cf77f503b4c68d05b6b8d649e976e9ad3c5c60f62cf",
+        "bytes": 377244,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000211_009",
@@ -164,8 +284,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "016712ed2657affe05ba8425610aa743d0f7040cf09a576e0dd233599a5bfc25",
+        "bytes": 448965
+      },
+      "hosted": {
+        "sha256": "016712ed2657affe05ba8425610aa743d0f7040cf09a576e0dd233599a5bfc25",
+        "bytes": 448965,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000213_004",
@@ -173,8 +301,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "08074b857edc2c03a462fba28372399b1d95b00075faf7fde7ad8489e6f3d819",
+        "bytes": 449250
+      },
+      "hosted": {
+        "sha256": "08074b857edc2c03a462fba28372399b1d95b00075faf7fde7ad8489e6f3d819",
+        "bytes": 449250,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000261_001",
@@ -182,8 +318,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "f387ad2cc8f2d99af98a70974ca32aadd5c193ea1dbae74002a706b7e4d1f936",
+        "bytes": 357800
+      },
+      "hosted": {
+        "sha256": "f387ad2cc8f2d99af98a70974ca32aadd5c193ea1dbae74002a706b7e4d1f936",
+        "bytes": 357800,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000272_003",
@@ -191,8 +335,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "7ae70b5a2b5f33f5e93062e0df651c9f9c067fcb814000fa04b38ad3225e9460",
+        "bytes": 453331
+      },
+      "hosted": {
+        "sha256": "7ae70b5a2b5f33f5e93062e0df651c9f9c067fcb814000fa04b38ad3225e9460",
+        "bytes": 453331,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000322_013",
@@ -200,8 +352,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "98d39aa1d9c64c32173872c19923fa3f07904f86f6dbf434448fe9f4c8deec79",
+        "bytes": 398355
+      },
+      "hosted": {
+        "sha256": "98d39aa1d9c64c32173872c19923fa3f07904f86f6dbf434448fe9f4c8deec79",
+        "bytes": 398355,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000409_000",
@@ -209,8 +369,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "15ee1b64144130f5afcfd034094210f4f8089df2836fba3d4d5ff1c0a665322b",
+        "bytes": 422994
+      },
+      "hosted": {
+        "sha256": "15ee1b64144130f5afcfd034094210f4f8089df2836fba3d4d5ff1c0a665322b",
+        "bytes": 422994,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000410_002",
@@ -218,8 +386,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "3fcebcb978f9954f67b869dca5723567ab2553abbe79bbb74f8277d433cfd0fa",
+        "bytes": 440808
+      },
+      "hosted": {
+        "sha256": "3fcebcb978f9954f67b869dca5723567ab2553abbe79bbb74f8277d433cfd0fa",
+        "bytes": 440808,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000426_001",
@@ -227,8 +403,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "f421be5b1764fc2ecd07d93e63159ebeb350fcfac46a70be4f8cd846d9535309",
+        "bytes": 450452
+      },
+      "hosted": {
+        "sha256": "f421be5b1764fc2ecd07d93e63159ebeb350fcfac46a70be4f8cd846d9535309",
+        "bytes": 450452,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000447_001",
@@ -236,8 +420,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "2c3444651b101b74e5ff1b54f3d7ac11f652c6bdd0979b908cbf4f1c02ee8d1f",
+        "bytes": 453184
+      },
+      "hosted": {
+        "sha256": "2c3444651b101b74e5ff1b54f3d7ac11f652c6bdd0979b908cbf4f1c02ee8d1f",
+        "bytes": 453184,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000459_000",
@@ -245,8 +437,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "6cbf575e655002ff78f3eea432ac4368d855db3d9bc94b13bec424499808456a",
+        "bytes": 436317
+      },
+      "hosted": {
+        "sha256": "6cbf575e655002ff78f3eea432ac4368d855db3d9bc94b13bec424499808456a",
+        "bytes": 436317,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000460_000",
@@ -254,8 +454,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "34bbb5ee37dee8c46cec70a3a6208c6436122213641adb034e888e13420d7760",
+        "bytes": 453737
+      },
+      "hosted": {
+        "sha256": "34bbb5ee37dee8c46cec70a3a6208c6436122213641adb034e888e13420d7760",
+        "bytes": 453737,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000468_059",
@@ -263,8 +471,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "3a6323fbd7449d794b6362b79dc0edaaad17d24d6d411e911da41ac64cb8cd55",
+        "bytes": 446261
+      },
+      "hosted": {
+        "sha256": "3a6323fbd7449d794b6362b79dc0edaaad17d24d6d411e911da41ac64cb8cd55",
+        "bytes": 446261,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000491_007",
@@ -272,8 +488,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "58f53e620ea8d7391d82ff74453082818e0f0ea6f6efc98694fff9e6a544421e",
+        "bytes": 392619
+      },
+      "hosted": {
+        "sha256": "58f53e620ea8d7391d82ff74453082818e0f0ea6f6efc98694fff9e6a544421e",
+        "bytes": 392619,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000505_000",
@@ -281,8 +505,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "e2258b9467d818e13196e5456c9dcb53e987ac84daef0d7d8a693101dbab575c",
+        "bytes": 404360
+      },
+      "hosted": {
+        "sha256": "e2258b9467d818e13196e5456c9dcb53e987ac84daef0d7d8a693101dbab575c",
+        "bytes": 404360,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000506_018",
@@ -290,8 +522,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "129c3d0205faae0615f6baeaa89e53d2789535ff033d1f9732d82bced9aa6d5c",
+        "bytes": 376968
+      },
+      "hosted": {
+        "sha256": "129c3d0205faae0615f6baeaa89e53d2789535ff033d1f9732d82bced9aa6d5c",
+        "bytes": 376968,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000533_001",
@@ -299,8 +539,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "29864e4fe0e5d8b319d0a211acf47ee669b05cb1401db85591fcef8f9bb1cd2b",
+        "bytes": 402736
+      },
+      "hosted": {
+        "sha256": "29864e4fe0e5d8b319d0a211acf47ee669b05cb1401db85591fcef8f9bb1cd2b",
+        "bytes": 402736,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000561_003",
@@ -308,8 +556,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "87c3535c80de2f2364b5ffbd5fde7858dceb9b3f42c1beec089263d69f0a687f",
+        "bytes": 388999
+      },
+      "hosted": {
+        "sha256": "87c3535c80de2f2364b5ffbd5fde7858dceb9b3f42c1beec089263d69f0a687f",
+        "bytes": 388999,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000566_000",
@@ -317,8 +573,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "3b0e8b5bd9f7add71d463818bcaf20a5f3c1b60bd9dfa71b5a47c5cd807b98b7",
+        "bytes": 412742
+      },
+      "hosted": {
+        "sha256": "3b0e8b5bd9f7add71d463818bcaf20a5f3c1b60bd9dfa71b5a47c5cd807b98b7",
+        "bytes": 412742,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000571_000",
@@ -326,8 +590,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "864d02bc7690e1fdc73249816664b3a3a3776dff5678284d773e73f622ac05f9",
+        "bytes": 448048
+      },
+      "hosted": {
+        "sha256": "864d02bc7690e1fdc73249816664b3a3a3776dff5678284d773e73f622ac05f9",
+        "bytes": 448048,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000591_009",
@@ -335,8 +607,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "4292792676ec384fc40c27ae0b63bebd7524d3825e716bb8a2a462033d02e15c",
+        "bytes": 412796
+      },
+      "hosted": {
+        "sha256": "4292792676ec384fc40c27ae0b63bebd7524d3825e716bb8a2a462033d02e15c",
+        "bytes": 412796,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000621_003",
@@ -344,8 +624,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "232f236a285d5393b0eaddc21a2029ffa9cc30ec1db08ae690a1b036001fad6e",
+        "bytes": 422758
+      },
+      "hosted": {
+        "sha256": "232f236a285d5393b0eaddc21a2029ffa9cc30ec1db08ae690a1b036001fad6e",
+        "bytes": 422758,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000625_000",
@@ -353,8 +641,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "106db95d8e6cf49c35554a6503748d95393ede35bc3bd9725206bcbad6aa9ee2",
+        "bytes": 388602
+      },
+      "hosted": {
+        "sha256": "106db95d8e6cf49c35554a6503748d95393ede35bc3bd9725206bcbad6aa9ee2",
+        "bytes": 388602,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000646_004",
@@ -362,8 +658,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "5a1eab167418434f976b72b49945ff108d8036e95aab83394b792caba89ac75b",
+        "bytes": 364887
+      },
+      "hosted": {
+        "sha256": "5a1eab167418434f976b72b49945ff108d8036e95aab83394b792caba89ac75b",
+        "bytes": 364887,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000650_000",
@@ -371,8 +675,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "e87be013ec2c41cfcb4cae168a8af0c5d2a77011097a489d3c062d9964a36c12",
+        "bytes": 374504
+      },
+      "hosted": {
+        "sha256": "e87be013ec2c41cfcb4cae168a8af0c5d2a77011097a489d3c062d9964a36c12",
+        "bytes": 374504,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000667_000",
@@ -380,8 +692,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "d6ec01b7ad97879b709ea3fc0a160517ef503eceafb21ee53f41b04d64d2c351",
+        "bytes": 420758
+      },
+      "hosted": {
+        "sha256": "d6ec01b7ad97879b709ea3fc0a160517ef503eceafb21ee53f41b04d64d2c351",
+        "bytes": 420758,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000683_002",
@@ -389,8 +709,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "4914c2703d61f1f96638caab7db5d3e3f7ef052181bfadcd20f65b9f5a967925",
+        "bytes": 427658
+      },
+      "hosted": {
+        "sha256": "4914c2703d61f1f96638caab7db5d3e3f7ef052181bfadcd20f65b9f5a967925",
+        "bytes": 427658,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000709_007",
@@ -398,8 +726,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "b2cebe4c26e900e3550d47bd617fea05161fc218e16721d4a8fc1c05b99deaed",
+        "bytes": 425922
+      },
+      "hosted": {
+        "sha256": "b2cebe4c26e900e3550d47bd617fea05161fc218e16721d4a8fc1c05b99deaed",
+        "bytes": 425922,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000710_005",
@@ -407,8 +743,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "3da2879e23cbabe66674bc96aaccd86934b9158157fa15b0014e6645e4eb21de",
+        "bytes": 458067
+      },
+      "hosted": {
+        "sha256": "3da2879e23cbabe66674bc96aaccd86934b9158157fa15b0014e6645e4eb21de",
+        "bytes": 458067,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000733_000",
@@ -416,8 +760,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "d2c62a81252454aa661cd4765d4e3c4aa1a918000f5ba1ee9f089dcf34b03e87",
+        "bytes": 388236
+      },
+      "hosted": {
+        "sha256": "d2c62a81252454aa661cd4765d4e3c4aa1a918000f5ba1ee9f089dcf34b03e87",
+        "bytes": 388236,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000744_010",
@@ -425,8 +777,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "6fa344734372484b1d9c73c10f351e9cb7073a2e0a25708d6a0849c675b63cbc",
+        "bytes": 448499
+      },
+      "hosted": {
+        "sha256": "6fa344734372484b1d9c73c10f351e9cb7073a2e0a25708d6a0849c675b63cbc",
+        "bytes": 448499,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000756_002",
@@ -434,8 +794,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "6de83936802150f61299b9e350aeb133f897de224950b0f7e724afbb9067e866",
+        "bytes": 396263
+      },
+      "hosted": {
+        "sha256": "6de83936802150f61299b9e350aeb133f897de224950b0f7e724afbb9067e866",
+        "bytes": 396263,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000758_003",
@@ -443,8 +811,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "af9647ebc84ef9ad0ea8fbdf06b3f612724fd0fce50d6b97af02d287ffc24e7e",
+        "bytes": 384250
+      },
+      "hosted": {
+        "sha256": "af9647ebc84ef9ad0ea8fbdf06b3f612724fd0fce50d6b97af02d287ffc24e7e",
+        "bytes": 384250,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000785_000",
@@ -452,8 +828,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "6f6930e713e64999d89366a14b928f66a90af5e905fc25d3c8afc35b0891787f",
+        "bytes": 451983
+      },
+      "hosted": {
+        "sha256": "6f6930e713e64999d89366a14b928f66a90af5e905fc25d3c8afc35b0891787f",
+        "bytes": 451983,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000814_005",
@@ -461,8 +845,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "b9c6c0c6b7044f731c5b625bdd4223a7bb68422daaee00b2ea6858464074e21e",
+        "bytes": 435441
+      },
+      "hosted": {
+        "sha256": "b9c6c0c6b7044f731c5b625bdd4223a7bb68422daaee00b2ea6858464074e21e",
+        "bytes": 435441,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000832_000",
@@ -470,8 +862,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "3978bcbf6e852b43f50b2a76698e0ca373eafd81d412c6da22ad737aca6f90bc",
+        "bytes": 430484
+      },
+      "hosted": {
+        "sha256": "3978bcbf6e852b43f50b2a76698e0ca373eafd81d412c6da22ad737aca6f90bc",
+        "bytes": 430484,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000855_000",
@@ -479,8 +879,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "dd190e37068e3f06b64ece47793e29b6f5da63cd77fef626657068dc3edf15bf",
+        "bytes": 378742
+      },
+      "hosted": {
+        "sha256": "dd190e37068e3f06b64ece47793e29b6f5da63cd77fef626657068dc3edf15bf",
+        "bytes": 378742,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000865_003",
@@ -488,8 +896,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "773401a1d5de3f032abee46ef5a764ecceadb6dfed6f266de80dce3ba2194746",
+        "bytes": 426352
+      },
+      "hosted": {
+        "sha256": "773401a1d5de3f032abee46ef5a764ecceadb6dfed6f266de80dce3ba2194746",
+        "bytes": 426352,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000872_004",
@@ -497,8 +913,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "b57185470aecee7315e445fec03c48aaf66a2ab612932252f4390702826781ef",
+        "bytes": 442007
+      },
+      "hosted": {
+        "sha256": "b57185470aecee7315e445fec03c48aaf66a2ab612932252f4390702826781ef",
+        "bytes": 442007,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000885_000",
@@ -506,8 +930,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "c3be55bc46744a3641d824b5d61cf151fc17202360a0c1500100cc3fe82bdb09",
+        "bytes": 390745
+      },
+      "hosted": {
+        "sha256": "c3be55bc46744a3641d824b5d61cf151fc17202360a0c1500100cc3fe82bdb09",
+        "bytes": 390745,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000927_001",
@@ -515,8 +947,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "afc64c26112bf87b3f20590232aea87fdafaa3204fb11df646905f13c58df5db",
+        "bytes": 300123
+      },
+      "hosted": {
+        "sha256": "afc64c26112bf87b3f20590232aea87fdafaa3204fb11df646905f13c58df5db",
+        "bytes": 300123,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000963_009",
@@ -524,8 +964,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "2121f1fafd0ee281ea7ab51d6bb4e2fa969065c7a26379d14bfdab53c51a2312",
+        "bytes": 397005
+      },
+      "hosted": {
+        "sha256": "2121f1fafd0ee281ea7ab51d6bb4e2fa969065c7a26379d14bfdab53c51a2312",
+        "bytes": 397005,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00000989_002",
@@ -533,8 +981,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "7a2adbc0cde7d6e8cc7035dc6b0fcbff23d8218cc2c3d1238c21ce659ca919e0",
+        "bytes": 422053
+      },
+      "hosted": {
+        "sha256": "7a2adbc0cde7d6e8cc7035dc6b0fcbff23d8218cc2c3d1238c21ce659ca919e0",
+        "bytes": 422053,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001039_001",
@@ -542,8 +998,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "1135ba2f1c7345c4fe10a39de1530958cafcaf91041ae62d89ffe8182655fa9c",
+        "bytes": 397908
+      },
+      "hosted": {
+        "sha256": "1135ba2f1c7345c4fe10a39de1530958cafcaf91041ae62d89ffe8182655fa9c",
+        "bytes": 397908,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001064_000",
@@ -551,8 +1015,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "0cdbbaf4cfa33d4b74517c6f2030341dca5de9bfff39fc2a99b76eb462de360d",
+        "bytes": 429736
+      },
+      "hosted": {
+        "sha256": "0cdbbaf4cfa33d4b74517c6f2030341dca5de9bfff39fc2a99b76eb462de360d",
+        "bytes": 429736,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001101_004",
@@ -560,8 +1032,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "2712f301b39c67fa63298ca300e5bd6f43856664e7df873f9e4986f5392c689c",
+        "bytes": 439385
+      },
+      "hosted": {
+        "sha256": "2712f301b39c67fa63298ca300e5bd6f43856664e7df873f9e4986f5392c689c",
+        "bytes": 439385,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001122_003",
@@ -569,8 +1049,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "80465aed2a1f418e7938707bd886a6a398e261d906ca2547c6e8f8b23317ad87",
+        "bytes": 409038
+      },
+      "hosted": {
+        "sha256": "80465aed2a1f418e7938707bd886a6a398e261d906ca2547c6e8f8b23317ad87",
+        "bytes": 409038,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001142_000",
@@ -578,8 +1066,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "3d5443d533674e3749e706146990517a6e8a9719bdc57aca813dbfca8ef8b1bc",
+        "bytes": 377555
+      },
+      "hosted": {
+        "sha256": "3d5443d533674e3749e706146990517a6e8a9719bdc57aca813dbfca8ef8b1bc",
+        "bytes": 377555,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001210_004",
@@ -587,8 +1083,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "b87526462587af6404329a584c3513b03049fc75fe39bbc5f6b9ebeab5345838",
+        "bytes": 400494
+      },
+      "hosted": {
+        "sha256": "b87526462587af6404329a584c3513b03049fc75fe39bbc5f6b9ebeab5345838",
+        "bytes": 400494,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001221_002",
@@ -596,8 +1100,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "bbbc45e9ef48b50ec110ed8e61820d868c9682b47ac53e44dfdd658dac723cf3",
+        "bytes": 390789
+      },
+      "hosted": {
+        "sha256": "bbbc45e9ef48b50ec110ed8e61820d868c9682b47ac53e44dfdd658dac723cf3",
+        "bytes": 390789,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001232_004",
@@ -605,8 +1117,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "60ff6ee9bfdcac45ae4e6a9505034d60672f5519026d0c02cf1a862fd750514d",
+        "bytes": 373615
+      },
+      "hosted": {
+        "sha256": "60ff6ee9bfdcac45ae4e6a9505034d60672f5519026d0c02cf1a862fd750514d",
+        "bytes": 373615,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001235_000",
@@ -614,8 +1134,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "69c222c86662497a32a42680333537d8e9a6875aa8179b588f52d1c019523448",
+        "bytes": 406853
+      },
+      "hosted": {
+        "sha256": "69c222c86662497a32a42680333537d8e9a6875aa8179b588f52d1c019523448",
+        "bytes": 406853,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001248_038",
@@ -623,8 +1151,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "4ef6af3f35da900f3d6fff3c2e25f2169cf9d74225d799e540ee440668902940",
+        "bytes": 427338
+      },
+      "hosted": {
+        "sha256": "4ef6af3f35da900f3d6fff3c2e25f2169cf9d74225d799e540ee440668902940",
+        "bytes": 427338,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001256_003",
@@ -632,8 +1168,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "3f19a922f2033bb8c4b6720efa6ccdd9cab83bf4c43a0d2b7fcddd5b7e6fdec0",
+        "bytes": 382392
+      },
+      "hosted": {
+        "sha256": "3f19a922f2033bb8c4b6720efa6ccdd9cab83bf4c43a0d2b7fcddd5b7e6fdec0",
+        "bytes": 382392,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001268_002",
@@ -641,8 +1185,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "4af4bd4d78fdf8b92b70304bdd54ea42cb72072aac5b54112e9e78672b2eaf04",
+        "bytes": 403878
+      },
+      "hosted": {
+        "sha256": "4af4bd4d78fdf8b92b70304bdd54ea42cb72072aac5b54112e9e78672b2eaf04",
+        "bytes": 403878,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001270_003",
@@ -650,8 +1202,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "4e0a2bf0892a553405f6a613b1b0b8396928aad0f2546ac3da3b65c05f29d3d5",
+        "bytes": 363711
+      },
+      "hosted": {
+        "sha256": "4e0a2bf0892a553405f6a613b1b0b8396928aad0f2546ac3da3b65c05f29d3d5",
+        "bytes": 363711,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001286_009",
@@ -659,8 +1219,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "2abb5b78ced6d457a69d278d21dcd67a368d7f363df858cf025a276a06083187",
+        "bytes": 371980
+      },
+      "hosted": {
+        "sha256": "2abb5b78ced6d457a69d278d21dcd67a368d7f363df858cf025a276a06083187",
+        "bytes": 371980,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001290_000",
@@ -668,8 +1236,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "7e9f9bc1f86ae3c6add57983c906e422fdfbf78e0433c883d80564eaa08314f1",
+        "bytes": 401107
+      },
+      "hosted": {
+        "sha256": "7e9f9bc1f86ae3c6add57983c906e422fdfbf78e0433c883d80564eaa08314f1",
+        "bytes": 401107,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001300_000",
@@ -677,8 +1253,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "427b4379299ad3f830daeb1fa9c8bfb3bcb8679107fdce2e737b2017b090e4ab",
+        "bytes": 323095
+      },
+      "hosted": {
+        "sha256": "427b4379299ad3f830daeb1fa9c8bfb3bcb8679107fdce2e737b2017b090e4ab",
+        "bytes": 323095,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001362_016",
@@ -686,8 +1270,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "09e671923cd844b048184082e87b1783694c813e3c7210dbe2fc701ad441d80b",
+        "bytes": 419210
+      },
+      "hosted": {
+        "sha256": "09e671923cd844b048184082e87b1783694c813e3c7210dbe2fc701ad441d80b",
+        "bytes": 419210,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001395_005",
@@ -695,8 +1287,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "0b3099020e6af23d82d2a1f5429ed4c3a6c0794a9a1f54b9cf9e3df0160e5ba2",
+        "bytes": 396759
+      },
+      "hosted": {
+        "sha256": "0b3099020e6af23d82d2a1f5429ed4c3a6c0794a9a1f54b9cf9e3df0160e5ba2",
+        "bytes": 396759,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001410_004",
@@ -704,8 +1304,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "981fc04bd8adf3be94c31c45dd5e369466377bbee66041fe7bfcf2a530b613b3",
+        "bytes": 342023
+      },
+      "hosted": {
+        "sha256": "981fc04bd8adf3be94c31c45dd5e369466377bbee66041fe7bfcf2a530b613b3",
+        "bytes": 342023,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001452_000",
@@ -713,8 +1321,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "6bd36ab5de47d4e5db3a6b34735832c00623abf56921f057c883ef0617ffbb96",
+        "bytes": 441167
+      },
+      "hosted": {
+        "sha256": "6bd36ab5de47d4e5db3a6b34735832c00623abf56921f057c883ef0617ffbb96",
+        "bytes": 441167,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001483_008",
@@ -722,8 +1338,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "344cbaeafe3ca9dd50c6950ed761b86c4e1dd4a1db2712f7959f9380de0f6442",
+        "bytes": 410250
+      },
+      "hosted": {
+        "sha256": "344cbaeafe3ca9dd50c6950ed761b86c4e1dd4a1db2712f7959f9380de0f6442",
+        "bytes": 410250,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001504_016",
@@ -731,8 +1355,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "040562c082efa08b2e58e83bba4a23bd0882a16ce217202e2bddeaf50bfec8a8",
+        "bytes": 442732
+      },
+      "hosted": {
+        "sha256": "040562c082efa08b2e58e83bba4a23bd0882a16ce217202e2bddeaf50bfec8a8",
+        "bytes": 442732,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001531_001",
@@ -740,8 +1372,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "b045b5c62f40c3df0ee8271e977c6af2cbbc30efea18ce6551f2d871c58439bc",
+        "bytes": 402755
+      },
+      "hosted": {
+        "sha256": "b045b5c62f40c3df0ee8271e977c6af2cbbc30efea18ce6551f2d871c58439bc",
+        "bytes": 402755,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001534_009",
@@ -749,8 +1389,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "40f6327be1feb8f6dcb15b3cef4b0d6c69b1a4926db7ff7f07bf427a111c23be",
+        "bytes": 439050
+      },
+      "hosted": {
+        "sha256": "40f6327be1feb8f6dcb15b3cef4b0d6c69b1a4926db7ff7f07bf427a111c23be",
+        "bytes": 439050,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001558_005",
@@ -758,8 +1406,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "363fbfd6587b0dddac250ac545bdf4a0bea76c4bc0b3bcd250714c18ccb2db6a",
+        "bytes": 436569
+      },
+      "hosted": {
+        "sha256": "363fbfd6587b0dddac250ac545bdf4a0bea76c4bc0b3bcd250714c18ccb2db6a",
+        "bytes": 436569,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001616_012",
@@ -767,8 +1423,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "054df9f79620cde68071fae91d04a737f575f862be68695606331060bb7d9897",
+        "bytes": 388568
+      },
+      "hosted": {
+        "sha256": "054df9f79620cde68071fae91d04a737f575f862be68695606331060bb7d9897",
+        "bytes": 388568,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001673_008",
@@ -776,8 +1440,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "2ba541481f9ee9efc1a279094f1e3da96413ed8dcb868f93cffc5599c4d21d63",
+        "bytes": 353087
+      },
+      "hosted": {
+        "sha256": "2ba541481f9ee9efc1a279094f1e3da96413ed8dcb868f93cffc5599c4d21d63",
+        "bytes": 353087,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001698_014",
@@ -785,8 +1457,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "783308c90fc874fa270becfdbcf003eff36d8b2bced21ff48b0835e2105b8ce8",
+        "bytes": 448005
+      },
+      "hosted": {
+        "sha256": "783308c90fc874fa270becfdbcf003eff36d8b2bced21ff48b0835e2105b8ce8",
+        "bytes": 448005,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001736_001",
@@ -794,8 +1474,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "21bcacb43fa739d399932842a0b66140017d7e0ac4fed0f0c0e602851d008215",
+        "bytes": 428328
+      },
+      "hosted": {
+        "sha256": "21bcacb43fa739d399932842a0b66140017d7e0ac4fed0f0c0e602851d008215",
+        "bytes": 428328,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001756_004",
@@ -803,8 +1491,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "c655c3dba5472f887e1447ac4f9adefdd6ce7397a709bc4b7443f8e9eb52c7f9",
+        "bytes": 329124
+      },
+      "hosted": {
+        "sha256": "c655c3dba5472f887e1447ac4f9adefdd6ce7397a709bc4b7443f8e9eb52c7f9",
+        "bytes": 329124,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001772_003",
@@ -812,8 +1508,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "c4d90bdd71e4c480c1ead52c42aabbdd21390fae2628a7003943ea105b0e5cd9",
+        "bytes": 404732
+      },
+      "hosted": {
+        "sha256": "c4d90bdd71e4c480c1ead52c42aabbdd21390fae2628a7003943ea105b0e5cd9",
+        "bytes": 404732,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001809_000",
@@ -821,8 +1525,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "a1343b3040165e788d0a676e9bdb6a8b874016fa5d4095b26ae33d843488a320",
+        "bytes": 397912
+      },
+      "hosted": {
+        "sha256": "a1343b3040165e788d0a676e9bdb6a8b874016fa5d4095b26ae33d843488a320",
+        "bytes": 397912,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001884_002",
@@ -830,8 +1542,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "a953e71b75b256faa7815e9aa4b831ebdb9a40bccaef46868c5e0602eecf01d8",
+        "bytes": 435710
+      },
+      "hosted": {
+        "sha256": "a953e71b75b256faa7815e9aa4b831ebdb9a40bccaef46868c5e0602eecf01d8",
+        "bytes": 435710,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001911_006",
@@ -839,8 +1559,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "3311c8391ff554efbd44ca23141b795abd3cccf70587f1b3a8341ff7fd5703e2",
+        "bytes": 434938
+      },
+      "hosted": {
+        "sha256": "3311c8391ff554efbd44ca23141b795abd3cccf70587f1b3a8341ff7fd5703e2",
+        "bytes": 434938,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001914_001",
@@ -848,8 +1576,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "a181e072428a2e4d203772b42ae2b608dbdd378018580d5a50341ea1c85af611",
+        "bytes": 433372
+      },
+      "hosted": {
+        "sha256": "a181e072428a2e4d203772b42ae2b608dbdd378018580d5a50341ea1c85af611",
+        "bytes": 433372,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00001946_013",
@@ -857,8 +1593,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "c9c6b6f38fbc3550b2644158b0943ad261b6f681207bd9d04453921cc3445dc4",
+        "bytes": 411782
+      },
+      "hosted": {
+        "sha256": "c9c6b6f38fbc3550b2644158b0943ad261b6f681207bd9d04453921cc3445dc4",
+        "bytes": 411782,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002015_007",
@@ -866,8 +1610,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "2b713fe7e18223927f1183fc258b59901bc89b665dae6b8bbac6532602b52b74",
+        "bytes": 396150
+      },
+      "hosted": {
+        "sha256": "2b713fe7e18223927f1183fc258b59901bc89b665dae6b8bbac6532602b52b74",
+        "bytes": 396150,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002056_000",
@@ -875,8 +1627,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "5b46ef50851c91a34d11e61498a0635579c39606b0450d6d58d06261ba4ba1a9",
+        "bytes": 416728
+      },
+      "hosted": {
+        "sha256": "5b46ef50851c91a34d11e61498a0635579c39606b0450d6d58d06261ba4ba1a9",
+        "bytes": 416728,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002058_011",
@@ -884,8 +1644,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "76535c6bd3d78d23824b033436b7f6dfe72933a919d54f5fdab9aac8233022f4",
+        "bytes": 397666
+      },
+      "hosted": {
+        "sha256": "76535c6bd3d78d23824b033436b7f6dfe72933a919d54f5fdab9aac8233022f4",
+        "bytes": 397666,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002075_005",
@@ -893,8 +1661,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "6e61ff85b3f04192ddbb8cf013aa19a938b2d391247379303fe0644ec3084f41",
+        "bytes": 425163
+      },
+      "hosted": {
+        "sha256": "6e61ff85b3f04192ddbb8cf013aa19a938b2d391247379303fe0644ec3084f41",
+        "bytes": 425163,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002087_000",
@@ -902,8 +1678,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "bfb61c8e565046781e691b171e4048a84fdfdad69fce189430c487858af3e783",
+        "bytes": 378694
+      },
+      "hosted": {
+        "sha256": "bfb61c8e565046781e691b171e4048a84fdfdad69fce189430c487858af3e783",
+        "bytes": 378694,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002089_001",
@@ -911,8 +1695,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "63e3843f7ba7a97b2bcd0747efa903a6a6bafd17b07319f4839cc7faf162b651",
+        "bytes": 356008
+      },
+      "hosted": {
+        "sha256": "63e3843f7ba7a97b2bcd0747efa903a6a6bafd17b07319f4839cc7faf162b651",
+        "bytes": 356008,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002111_009",
@@ -920,8 +1712,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "76ec83c71a8198679f039a87a6749fdf1a28d1bb5a8a0e73bf760ef6de3414b6",
+        "bytes": 390941
+      },
+      "hosted": {
+        "sha256": "76ec83c71a8198679f039a87a6749fdf1a28d1bb5a8a0e73bf760ef6de3414b6",
+        "bytes": 390941,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002120_005",
@@ -929,8 +1729,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "8809652295d8d592ca1472bb52649966e2228fac6ef30981aeeed891b1498adc",
+        "bytes": 421376
+      },
+      "hosted": {
+        "sha256": "8809652295d8d592ca1472bb52649966e2228fac6ef30981aeeed891b1498adc",
+        "bytes": 421376,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002122_001",
@@ -938,8 +1746,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "81be0d2944346ac81df0f5605e70b6615284b3d7768da5e95fb16ac7e2bdc706",
+        "bytes": 431414
+      },
+      "hosted": {
+        "sha256": "81be0d2944346ac81df0f5605e70b6615284b3d7768da5e95fb16ac7e2bdc706",
+        "bytes": 431414,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002157_000",
@@ -947,8 +1763,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "791a7db370d575a51773bca3116563a7cf256fa157b9f1d5391d498388c13bb8",
+        "bytes": 371809
+      },
+      "hosted": {
+        "sha256": "791a7db370d575a51773bca3116563a7cf256fa157b9f1d5391d498388c13bb8",
+        "bytes": 371809,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002176_010",
@@ -956,8 +1780,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "5b00c74f9da3005fde93c583b70df45f70af4c50ebe55f837b7318555e405962",
+        "bytes": 390921
+      },
+      "hosted": {
+        "sha256": "5b00c74f9da3005fde93c583b70df45f70af4c50ebe55f837b7318555e405962",
+        "bytes": 390921,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002177_003",
@@ -965,8 +1797,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "f6d87f953d1c0745f64cf88836e1f9e59a429d84394e54a8e477977ba03e768b",
+        "bytes": 458644
+      },
+      "hosted": {
+        "sha256": "f6d87f953d1c0745f64cf88836e1f9e59a429d84394e54a8e477977ba03e768b",
+        "bytes": 458644,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002201_005",
@@ -974,8 +1814,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "16dc442179c3c6460ba5d03f75cf771b4fa10f97c85392bafa7e87e87e8e2dad",
+        "bytes": 443786
+      },
+      "hosted": {
+        "sha256": "16dc442179c3c6460ba5d03f75cf771b4fa10f97c85392bafa7e87e87e8e2dad",
+        "bytes": 443786,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002212_006",
@@ -983,8 +1831,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "b5c3d20b90d70c8131832e0d4b1f213e44db81393567bd62ac83106d3d268539",
+        "bytes": 397207
+      },
+      "hosted": {
+        "sha256": "b5c3d20b90d70c8131832e0d4b1f213e44db81393567bd62ac83106d3d268539",
+        "bytes": 397207,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002227_004",
@@ -992,8 +1848,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "f169afb9ff07c81ab6331ebb1091b408bf2e7cb2844295a32e6b169c17f16e18",
+        "bytes": 387860
+      },
+      "hosted": {
+        "sha256": "f169afb9ff07c81ab6331ebb1091b408bf2e7cb2844295a32e6b169c17f16e18",
+        "bytes": 387860,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002239_009",
@@ -1001,8 +1865,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "d7d3c6aa10da9742691132571be5e8cf97c12a21d7c245f11cffed9b6ba4918e",
+        "bytes": 364076
+      },
+      "hosted": {
+        "sha256": "d7d3c6aa10da9742691132571be5e8cf97c12a21d7c245f11cffed9b6ba4918e",
+        "bytes": 364076,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002248_003",
@@ -1010,8 +1882,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "e84dc96c236b1763156ac40a34e5443232b142c049570d91a7d3cf683953abbc",
+        "bytes": 390585
+      },
+      "hosted": {
+        "sha256": "e84dc96c236b1763156ac40a34e5443232b142c049570d91a7d3cf683953abbc",
+        "bytes": 390585,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002262_004",
@@ -1019,8 +1899,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "9a9aa5fe2580e9e75b13f2740dd9900521f994fdfe3fc08a923fd4d25ab1b532",
+        "bytes": 453148
+      },
+      "hosted": {
+        "sha256": "9a9aa5fe2580e9e75b13f2740dd9900521f994fdfe3fc08a923fd4d25ab1b532",
+        "bytes": 453148,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002275_018",
@@ -1028,8 +1916,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "58c190b9ac32e348945d7dea4c2711f094ea52d3e553b0f6f9d85732bf6bf299",
+        "bytes": 454720
+      },
+      "hosted": {
+        "sha256": "58c190b9ac32e348945d7dea4c2711f094ea52d3e553b0f6f9d85732bf6bf299",
+        "bytes": 454720,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002316_005",
@@ -1037,8 +1933,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "a7fd7bc40e2a0af1ecd23a2f9f0e24a504a0bc8f1c339bb81c42c6826911ae7b",
+        "bytes": 417084
+      },
+      "hosted": {
+        "sha256": "a7fd7bc40e2a0af1ecd23a2f9f0e24a504a0bc8f1c339bb81c42c6826911ae7b",
+        "bytes": 417084,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002331_001",
@@ -1046,8 +1950,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "ef6c4f6df93fdc8d163defe0e375422ebdd75876fb5e55af2c2eb66f7a4f77ed",
+        "bytes": 401416
+      },
+      "hosted": {
+        "sha256": "ef6c4f6df93fdc8d163defe0e375422ebdd75876fb5e55af2c2eb66f7a4f77ed",
+        "bytes": 401416,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002343_003",
@@ -1055,8 +1967,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "8a722401741e2227c3db40633d61abda4b2dad54d7828c36a6c5030f46be41c5",
+        "bytes": 447870
+      },
+      "hosted": {
+        "sha256": "8a722401741e2227c3db40633d61abda4b2dad54d7828c36a6c5030f46be41c5",
+        "bytes": 447870,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002350_013",
@@ -1064,8 +1984,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "91978b4871a9a9cfb8fae83e96316af44e0363ba51c4c299ab26347a9c32e1b7",
+        "bytes": 427673
+      },
+      "hosted": {
+        "sha256": "91978b4871a9a9cfb8fae83e96316af44e0363ba51c4c299ab26347a9c32e1b7",
+        "bytes": 427673,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002359_019",
@@ -1073,8 +2001,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "076f425ad46e0e8b0a11848bebabfa4e611711ee9a4e1f7d1171f2269a51d1b2",
+        "bytes": 452181
+      },
+      "hosted": {
+        "sha256": "076f425ad46e0e8b0a11848bebabfa4e611711ee9a4e1f7d1171f2269a51d1b2",
+        "bytes": 452181,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002425_010",
@@ -1082,8 +2018,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "6163b086c3adebd1650293d332cc0362e60a510f8ad9f354a6ef1cb376cba05b",
+        "bytes": 466278
+      },
+      "hosted": {
+        "sha256": "6163b086c3adebd1650293d332cc0362e60a510f8ad9f354a6ef1cb376cba05b",
+        "bytes": 466278,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002435_001",
@@ -1091,8 +2035,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "f88c9a43570469d8ebf7bfcd5fa33b29f207e6ced3a72c10e6ab306e68b798b5",
+        "bytes": 444715
+      },
+      "hosted": {
+        "sha256": "f88c9a43570469d8ebf7bfcd5fa33b29f207e6ced3a72c10e6ab306e68b798b5",
+        "bytes": 444715,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002437_008",
@@ -1100,8 +2052,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "315cb7ccaece213731ae3bae95ca21c3d4024c5937b267be95379400aea4c707",
+        "bytes": 386200
+      },
+      "hosted": {
+        "sha256": "315cb7ccaece213731ae3bae95ca21c3d4024c5937b267be95379400aea4c707",
+        "bytes": 386200,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002439_001",
@@ -1109,8 +2069,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "08ea46fdd4a9c3c6c883d6704bcc8f63b09d062fd3ad4ec8059b2b0c74070000",
+        "bytes": 407203
+      },
+      "hosted": {
+        "sha256": "08ea46fdd4a9c3c6c883d6704bcc8f63b09d062fd3ad4ec8059b2b0c74070000",
+        "bytes": 407203,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002452_001",
@@ -1118,8 +2086,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "6831bfcc6479dbe87bd3ce7ed48e3710d2fa5f2680f84504dc2f877ad9e110a9",
+        "bytes": 371375
+      },
+      "hosted": {
+        "sha256": "6831bfcc6479dbe87bd3ce7ed48e3710d2fa5f2680f84504dc2f877ad9e110a9",
+        "bytes": 371375,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002464_002",
@@ -1127,8 +2103,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "906cd77ca645a7e4b333ba0aba316fa4d037a9b8cee6287a8a69d875bd46b208",
+        "bytes": 389100
+      },
+      "hosted": {
+        "sha256": "906cd77ca645a7e4b333ba0aba316fa4d037a9b8cee6287a8a69d875bd46b208",
+        "bytes": 389100,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002469_004",
@@ -1136,8 +2120,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "d0d9715c7342547b63d50f113b2153544eefb5d99d8095356ac898e1ce78d2e7",
+        "bytes": 411672
+      },
+      "hosted": {
+        "sha256": "d0d9715c7342547b63d50f113b2153544eefb5d99d8095356ac898e1ce78d2e7",
+        "bytes": 411672,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002474_001",
@@ -1145,8 +2137,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "cf12a0a9a700e417e7ad9bc9ae5792cac134d499fdcb2989d2698545d4f3ba61",
+        "bytes": 389012
+      },
+      "hosted": {
+        "sha256": "cf12a0a9a700e417e7ad9bc9ae5792cac134d499fdcb2989d2698545d4f3ba61",
+        "bytes": 389012,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002478_001",
@@ -1154,8 +2154,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "62a29e705768a1b53823ba3a385ab7228c3331c628bfb9aa690d1c663b8ca447",
+        "bytes": 399495
+      },
+      "hosted": {
+        "sha256": "62a29e705768a1b53823ba3a385ab7228c3331c628bfb9aa690d1c663b8ca447",
+        "bytes": 399495,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002492_006",
@@ -1163,8 +2171,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "ee1c5163f3e95749e085faa02b6c545e690c6518c68a5b11880a69d00a5fc88f",
+        "bytes": 388018
+      },
+      "hosted": {
+        "sha256": "ee1c5163f3e95749e085faa02b6c545e690c6518c68a5b11880a69d00a5fc88f",
+        "bytes": 388018,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002497_001",
@@ -1172,8 +2188,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "872c479eb1f8ec9bb1656d59ca71a8502a39b714b299f67f4faab1ff4688a8ac",
+        "bytes": 395862
+      },
+      "hosted": {
+        "sha256": "872c479eb1f8ec9bb1656d59ca71a8502a39b714b299f67f4faab1ff4688a8ac",
+        "bytes": 395862,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002509_002",
@@ -1181,8 +2205,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "53eec82864c8f5590cd1044e0d0017d7d19ded7bd56a9b78c615d398764bc7b1",
+        "bytes": 438878
+      },
+      "hosted": {
+        "sha256": "53eec82864c8f5590cd1044e0d0017d7d19ded7bd56a9b78c615d398764bc7b1",
+        "bytes": 438878,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002523_003",
@@ -1190,8 +2222,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "94f51dfff00e0beb9204e94674fc355f2dbcd52b3cb3802cc50e3b44853bb318",
+        "bytes": 380228
+      },
+      "hosted": {
+        "sha256": "94f51dfff00e0beb9204e94674fc355f2dbcd52b3cb3802cc50e3b44853bb318",
+        "bytes": 380228,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002524_016",
@@ -1199,8 +2239,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "912491109fda1877da0ca0d6b73f897b2eaca74071b238295bff89093f8fe4cc",
+        "bytes": 406578
+      },
+      "hosted": {
+        "sha256": "912491109fda1877da0ca0d6b73f897b2eaca74071b238295bff89093f8fe4cc",
+        "bytes": 406578,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002567_001",
@@ -1208,8 +2256,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "06eb9344df80b4c182db5415410538b9cac6ad8992547bc15b0cc58c8f0e96f6",
+        "bytes": 439704
+      },
+      "hosted": {
+        "sha256": "06eb9344df80b4c182db5415410538b9cac6ad8992547bc15b0cc58c8f0e96f6",
+        "bytes": 439704,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002692_000",
@@ -1217,8 +2273,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "186286bf97e13edaba5ae10858c638ccd5845a56cde693bf2c35703fd5005c34",
+        "bytes": 413501
+      },
+      "hosted": {
+        "sha256": "186286bf97e13edaba5ae10858c638ccd5845a56cde693bf2c35703fd5005c34",
+        "bytes": 413501,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002704_008",
@@ -1226,8 +2290,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "43e05c8a78dafb738b2f98fe37c6560bf4b8adc1a8400bebee17cf892dd128c1",
+        "bytes": 365419
+      },
+      "hosted": {
+        "sha256": "43e05c8a78dafb738b2f98fe37c6560bf4b8adc1a8400bebee17cf892dd128c1",
+        "bytes": 365419,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002720_016",
@@ -1235,8 +2307,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "1d589ad2fd52e6784384f5ce98acb75bf1cbfaccd08d637c9cb62138db6f6e1a",
+        "bytes": 403576
+      },
+      "hosted": {
+        "sha256": "1d589ad2fd52e6784384f5ce98acb75bf1cbfaccd08d637c9cb62138db6f6e1a",
+        "bytes": 403576,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002742_000",
@@ -1244,8 +2324,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "cc43b218a0af057f947cc1d2e72d9d9b4178fb25fec569389db117067970bcd1",
+        "bytes": 398013
+      },
+      "hosted": {
+        "sha256": "cc43b218a0af057f947cc1d2e72d9d9b4178fb25fec569389db117067970bcd1",
+        "bytes": 398013,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002756_012",
@@ -1253,8 +2341,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "f311a58306e87c0f38e04a63ca549e86d405022a53b7ec52d2bd761a3ed15f11",
+        "bytes": 446517
+      },
+      "hosted": {
+        "sha256": "f311a58306e87c0f38e04a63ca549e86d405022a53b7ec52d2bd761a3ed15f11",
+        "bytes": 446517,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002770_000",
@@ -1262,8 +2358,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "e33c203b1dccf0a39af4bb01251522017c3147d5641285b4c60ecd5216d17c9a",
+        "bytes": 392944
+      },
+      "hosted": {
+        "sha256": "e33c203b1dccf0a39af4bb01251522017c3147d5641285b4c60ecd5216d17c9a",
+        "bytes": 392944,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002773_000",
@@ -1271,8 +2375,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "a0bcf8023cbc26a7f5076a9b887ed7d5ab737ae6f2c3399992b414bebb88e6f3",
+        "bytes": 446684
+      },
+      "hosted": {
+        "sha256": "a0bcf8023cbc26a7f5076a9b887ed7d5ab737ae6f2c3399992b414bebb88e6f3",
+        "bytes": 446684,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002792_000",
@@ -1280,8 +2392,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "b1aab1348e96bcf88f367a27eeb1ee54f1e9e1f657236b296769146e6d1ee968",
+        "bytes": 367754
+      },
+      "hosted": {
+        "sha256": "b1aab1348e96bcf88f367a27eeb1ee54f1e9e1f657236b296769146e6d1ee968",
+        "bytes": 367754,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002807_000",
@@ -1289,8 +2409,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "c86f78e8719a6c42f5cc29fb680ccaa0826dd72180ef636ab7066a7877b5062d",
+        "bytes": 592845
+      },
+      "hosted": {
+        "sha256": "c86f78e8719a6c42f5cc29fb680ccaa0826dd72180ef636ab7066a7877b5062d",
+        "bytes": 592845,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002835_000",
@@ -1298,8 +2426,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "aefb5eeb33aa7c4c1fce35edf9977b91d74c64317a60b570e781520767b4a808",
+        "bytes": 458603
+      },
+      "hosted": {
+        "sha256": "aefb5eeb33aa7c4c1fce35edf9977b91d74c64317a60b570e781520767b4a808",
+        "bytes": 458603,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002840_004",
@@ -1307,8 +2443,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "4841a3a6606368e23c727bb69733bc8eafb4620ed5c840b2f4ac952c0af7d1f8",
+        "bytes": 422361
+      },
+      "hosted": {
+        "sha256": "4841a3a6606368e23c727bb69733bc8eafb4620ed5c840b2f4ac952c0af7d1f8",
+        "bytes": 422361,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002843_014",
@@ -1316,8 +2460,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "ea8d01a8e2947b1737ee63e3de7ca8e71d379d167b3195eb4c5e7d5c2c81a341",
+        "bytes": 408950
+      },
+      "hosted": {
+        "sha256": "ea8d01a8e2947b1737ee63e3de7ca8e71d379d167b3195eb4c5e7d5c2c81a341",
+        "bytes": 408950,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002846_007",
@@ -1325,8 +2477,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "dd1dc010dab663e001a1b98333e49141d76e67ea092b33b7de9f4123b46f733b",
+        "bytes": 431353
+      },
+      "hosted": {
+        "sha256": "dd1dc010dab663e001a1b98333e49141d76e67ea092b33b7de9f4123b46f733b",
+        "bytes": 431353,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002878_011",
@@ -1334,8 +2494,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "2ce0f498bead9b0e681de589ac2cba5421caf48cfe31ea0c4b637776290b4d67",
+        "bytes": 414837
+      },
+      "hosted": {
+        "sha256": "2ce0f498bead9b0e681de589ac2cba5421caf48cfe31ea0c4b637776290b4d67",
+        "bytes": 414837,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002947_000",
@@ -1343,8 +2511,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "eebb53f6fc0d7d3789c650665bd29698e75203bf10eb40673d4ba90ca1da446f",
+        "bytes": 447223
+      },
+      "hosted": {
+        "sha256": "eebb53f6fc0d7d3789c650665bd29698e75203bf10eb40673d4ba90ca1da446f",
+        "bytes": 447223,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002955_008",
@@ -1352,8 +2528,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "5fdc8ae9cc270dba43120a8f99fad1482784cdbd26aca76a077ad6bc5cfb3b64",
+        "bytes": 431043
+      },
+      "hosted": {
+        "sha256": "5fdc8ae9cc270dba43120a8f99fad1482784cdbd26aca76a077ad6bc5cfb3b64",
+        "bytes": 431043,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002958_002",
@@ -1361,8 +2545,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "0673586177fa3d52ca4622345c6efa225b070ae18a1a361ecf2b8c7c0f9645e7",
+        "bytes": 420275
+      },
+      "hosted": {
+        "sha256": "0673586177fa3d52ca4622345c6efa225b070ae18a1a361ecf2b8c7c0f9645e7",
+        "bytes": 420275,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002969_000",
@@ -1370,8 +2562,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "4f1fea98e312ac2744dd92fea95bcb7e937607e22eca01f423fef186a2ccd6db",
+        "bytes": 384614
+      },
+      "hosted": {
+        "sha256": "4f1fea98e312ac2744dd92fea95bcb7e937607e22eca01f423fef186a2ccd6db",
+        "bytes": 384614,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00002983_000",
@@ -1379,8 +2579,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "ac4cd0e68bee177c51c8ee97ddd3d240d57a28d98108fdf103948de089a0f4f4",
+        "bytes": 376115
+      },
+      "hosted": {
+        "sha256": "ac4cd0e68bee177c51c8ee97ddd3d240d57a28d98108fdf103948de089a0f4f4",
+        "bytes": 376115,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003002_006",
@@ -1388,8 +2596,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "5d8acec0051f6ca4c11991e040389a59b5684689b34b409737d942e9ec0cb0c9",
+        "bytes": 430557
+      },
+      "hosted": {
+        "sha256": "5d8acec0051f6ca4c11991e040389a59b5684689b34b409737d942e9ec0cb0c9",
+        "bytes": 430557,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003009_000",
@@ -1397,8 +2613,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "16e64ddffad151037de0571e83f769ad989ba4caa5ae803e885cd92101a4c13c",
+        "bytes": 410296
+      },
+      "hosted": {
+        "sha256": "16e64ddffad151037de0571e83f769ad989ba4caa5ae803e885cd92101a4c13c",
+        "bytes": 410296,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003017_000",
@@ -1406,8 +2630,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "9c3dd6b552011f28eaaf497477b54ca645b7b654d2f571a6b5990f468e2895f9",
+        "bytes": 390787
+      },
+      "hosted": {
+        "sha256": "9c3dd6b552011f28eaaf497477b54ca645b7b654d2f571a6b5990f468e2895f9",
+        "bytes": 390787,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003031_001",
@@ -1415,8 +2647,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "2ae2ce3257abb679e391dccdada93e3408f1dc16649d67fe754dd14f0bb9e540",
+        "bytes": 438345
+      },
+      "hosted": {
+        "sha256": "2ae2ce3257abb679e391dccdada93e3408f1dc16649d67fe754dd14f0bb9e540",
+        "bytes": 438345,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003046_004",
@@ -1424,8 +2664,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "9ed8bddd762911961d56959fdca85f3f75870386db0c20d17ffcf3f7419335b3",
+        "bytes": 415093
+      },
+      "hosted": {
+        "sha256": "9ed8bddd762911961d56959fdca85f3f75870386db0c20d17ffcf3f7419335b3",
+        "bytes": 415093,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003064_003",
@@ -1433,8 +2681,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "82d8caf384a4fe550a7257eb8d732318e8f5b9c9b2c70b86af07f7bc9c5d15fe",
+        "bytes": 407212
+      },
+      "hosted": {
+        "sha256": "82d8caf384a4fe550a7257eb8d732318e8f5b9c9b2c70b86af07f7bc9c5d15fe",
+        "bytes": 407212,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003072_016",
@@ -1442,8 +2698,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "1a0f1685b9c312c9af70a0d2e26694ba605190b81c79f5ad5b07cf52ac9fd708",
+        "bytes": 352417
+      },
+      "hosted": {
+        "sha256": "1a0f1685b9c312c9af70a0d2e26694ba605190b81c79f5ad5b07cf52ac9fd708",
+        "bytes": 352417,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003083_001",
@@ -1451,8 +2715,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "676f65ce63af214228fa8a42163f072e0cba59a40f67ac3c6f845d3678c42f3f",
+        "bytes": 384241
+      },
+      "hosted": {
+        "sha256": "676f65ce63af214228fa8a42163f072e0cba59a40f67ac3c6f845d3678c42f3f",
+        "bytes": 384241,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003104_008",
@@ -1460,8 +2732,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "f43c63b8d638ed56cd3e58a15917f693cb0fb26d115462423a2089cb22ded470",
+        "bytes": 445390
+      },
+      "hosted": {
+        "sha256": "f43c63b8d638ed56cd3e58a15917f693cb0fb26d115462423a2089cb22ded470",
+        "bytes": 445390,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003219_004",
@@ -1469,8 +2749,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "21488e80c897752e54a5cc1412789c9f1026f1de927dd6c957048da23d798e87",
+        "bytes": 384898
+      },
+      "hosted": {
+        "sha256": "21488e80c897752e54a5cc1412789c9f1026f1de927dd6c957048da23d798e87",
+        "bytes": 384898,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003220_004",
@@ -1478,8 +2766,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "8753b793bd3097368f92f64559afa5b7733dfac0d71f1bbfece9735ed3bf3ed5",
+        "bytes": 373378
+      },
+      "hosted": {
+        "sha256": "8753b793bd3097368f92f64559afa5b7733dfac0d71f1bbfece9735ed3bf3ed5",
+        "bytes": 373378,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003231_000",
@@ -1487,8 +2783,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "e048863260def08a7e38cfbb880685a3bb7aeef500d574d6517e4bfd9dfde9c6",
+        "bytes": 455550
+      },
+      "hosted": {
+        "sha256": "e048863260def08a7e38cfbb880685a3bb7aeef500d574d6517e4bfd9dfde9c6",
+        "bytes": 455550,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003254_001",
@@ -1496,8 +2800,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "29914f90a1619de8b7cac4a349c7b9aaf1f55b150cc44a42c5a426e86645d96f",
+        "bytes": 424003
+      },
+      "hosted": {
+        "sha256": "29914f90a1619de8b7cac4a349c7b9aaf1f55b150cc44a42c5a426e86645d96f",
+        "bytes": 424003,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003300_011",
@@ -1505,8 +2817,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "665dfbe94155d62042e8aeb01d789358ffd26167273e11158952eff77970facd",
+        "bytes": 385046
+      },
+      "hosted": {
+        "sha256": "665dfbe94155d62042e8aeb01d789358ffd26167273e11158952eff77970facd",
+        "bytes": 385046,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003329_000",
@@ -1514,8 +2834,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "0b0ccf5a789f9b45a57d61e54f571f39694a67589931e9461a55ccc7b1f4dca9",
+        "bytes": 392757
+      },
+      "hosted": {
+        "sha256": "0b0ccf5a789f9b45a57d61e54f571f39694a67589931e9461a55ccc7b1f4dca9",
+        "bytes": 392757,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003332_000",
@@ -1523,8 +2851,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "eb2f09a2eeea1484e2ebfce947c73717cb12c7f8d479c948f8f2eb8f697e3762",
+        "bytes": 366336
+      },
+      "hosted": {
+        "sha256": "eb2f09a2eeea1484e2ebfce947c73717cb12c7f8d479c948f8f2eb8f697e3762",
+        "bytes": 366336,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003333_001",
@@ -1532,8 +2868,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "4ca1a452351a98c117def3b39f8385cd92ea39e3e211f4beeec9a527e6b2ce45",
+        "bytes": 358729
+      },
+      "hosted": {
+        "sha256": "4ca1a452351a98c117def3b39f8385cd92ea39e3e211f4beeec9a527e6b2ce45",
+        "bytes": 358729,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003335_001",
@@ -1541,8 +2885,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "b2bb401d6906416248b8702afa7b0a10f14735ac505af6ee3c452200d6780e46",
+        "bytes": 386895
+      },
+      "hosted": {
+        "sha256": "b2bb401d6906416248b8702afa7b0a10f14735ac505af6ee3c452200d6780e46",
+        "bytes": 386895,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003343_003",
@@ -1550,8 +2902,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "070760e2a066c771b869e305bc601f70f1e1a4bb3a0f01c88095d6d8a81b4f74",
+        "bytes": 399597
+      },
+      "hosted": {
+        "sha256": "070760e2a066c771b869e305bc601f70f1e1a4bb3a0f01c88095d6d8a81b4f74",
+        "bytes": 399597,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003351_001",
@@ -1559,8 +2919,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "9f6be724c0545bff167d97b7e080158aee4319f349dbb71e26a7d4e14c9db5f3",
+        "bytes": 452778
+      },
+      "hosted": {
+        "sha256": "9f6be724c0545bff167d97b7e080158aee4319f349dbb71e26a7d4e14c9db5f3",
+        "bytes": 452778,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003378_000",
@@ -1568,8 +2936,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "884d6772f0e702693c9b45a413279b678c0eb7d43ec485d76beb146843d7a75f",
+        "bytes": 448613
+      },
+      "hosted": {
+        "sha256": "884d6772f0e702693c9b45a413279b678c0eb7d43ec485d76beb146843d7a75f",
+        "bytes": 448613,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003381_002",
@@ -1577,8 +2953,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "9450c38530f6e73f46ef15ec1a9da0e471fe37e6d3b330a82e80ee7c643eafea",
+        "bytes": 405781
+      },
+      "hosted": {
+        "sha256": "9450c38530f6e73f46ef15ec1a9da0e471fe37e6d3b330a82e80ee7c643eafea",
+        "bytes": 405781,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003407_004",
@@ -1586,8 +2970,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "b935549c7b224fbc0c328bfcd9e1fa0624f34b6c2f7c4931208958816c8005a7",
+        "bytes": 427362
+      },
+      "hosted": {
+        "sha256": "b935549c7b224fbc0c328bfcd9e1fa0624f34b6c2f7c4931208958816c8005a7",
+        "bytes": 427362,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003423_015",
@@ -1595,8 +2987,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "d234045f53ed80bf602fd55bcd5f5dae5d3f12d60b24b8483dca714b73fa1889",
+        "bytes": 454558
+      },
+      "hosted": {
+        "sha256": "d234045f53ed80bf602fd55bcd5f5dae5d3f12d60b24b8483dca714b73fa1889",
+        "bytes": 454558,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003436_004",
@@ -1604,8 +3004,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "807734a28888b71b96afd1174fb0922d5d5778075a8ac91e639216adb00b9c13",
+        "bytes": 414282
+      },
+      "hosted": {
+        "sha256": "807734a28888b71b96afd1174fb0922d5d5778075a8ac91e639216adb00b9c13",
+        "bytes": 414282,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003462_001",
@@ -1613,8 +3021,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "de0c5109a2fa530fb1f1e34b47ae32f9f7cfeb7f26a9e3e5b1bc59c3245e1f8d",
+        "bytes": 407819
+      },
+      "hosted": {
+        "sha256": "de0c5109a2fa530fb1f1e34b47ae32f9f7cfeb7f26a9e3e5b1bc59c3245e1f8d",
+        "bytes": 407819,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003491_000",
@@ -1622,8 +3038,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "04a42f8d1b957c003185f4b0fbaf03cd73ff7f92992c2e36f3e95fdcbcdefedc",
+        "bytes": 388749
+      },
+      "hosted": {
+        "sha256": "04a42f8d1b957c003185f4b0fbaf03cd73ff7f92992c2e36f3e95fdcbcdefedc",
+        "bytes": 388749,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003510_016",
@@ -1631,8 +3055,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "1c7d902b9ecdaf6063fc99a36b8d6ae048a42cfbd486a13303e55b54a836d5ae",
+        "bytes": 418087
+      },
+      "hosted": {
+        "sha256": "1c7d902b9ecdaf6063fc99a36b8d6ae048a42cfbd486a13303e55b54a836d5ae",
+        "bytes": 418087,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003610_022",
@@ -1640,8 +3072,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "e0cb5f3c8d3e7ce4e8d8870d37cd3ab9e2ebfa3af16a294be4fdf05be1548d3a",
+        "bytes": 421771
+      },
+      "hosted": {
+        "sha256": "e0cb5f3c8d3e7ce4e8d8870d37cd3ab9e2ebfa3af16a294be4fdf05be1548d3a",
+        "bytes": 421771,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003621_000",
@@ -1649,8 +3089,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "e2810031ab5ca7a64d502110770e55b93187e15b2c85755d5590ef808ecc6976",
+        "bytes": 444807
+      },
+      "hosted": {
+        "sha256": "e2810031ab5ca7a64d502110770e55b93187e15b2c85755d5590ef808ecc6976",
+        "bytes": 444807,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003628_000",
@@ -1658,8 +3106,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "aa41f2abd9bb41085c3646b2f3a7f825ea6a954c73834572511ac89a42a96d86",
+        "bytes": 351404
+      },
+      "hosted": {
+        "sha256": "aa41f2abd9bb41085c3646b2f3a7f825ea6a954c73834572511ac89a42a96d86",
+        "bytes": 351404,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003629_000",
@@ -1667,8 +3123,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "4cb0ba67d7e310ce5c466c4ea9bff24b93e636154890ff4671a03889449db2a5",
+        "bytes": 404874
+      },
+      "hosted": {
+        "sha256": "4cb0ba67d7e310ce5c466c4ea9bff24b93e636154890ff4671a03889449db2a5",
+        "bytes": 404874,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003635_005",
@@ -1676,8 +3140,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "6280ddf065036fc904cd66a8433612a7a2ee58c01d5009206efba4dd28011d8d",
+        "bytes": 330598
+      },
+      "hosted": {
+        "sha256": "6280ddf065036fc904cd66a8433612a7a2ee58c01d5009206efba4dd28011d8d",
+        "bytes": 330598,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003683_001",
@@ -1685,8 +3157,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "09969189e20125b9b4a4678ebf324c5f0ea5424ba11f7e0c65e4c542e32cd46d",
+        "bytes": 405845
+      },
+      "hosted": {
+        "sha256": "09969189e20125b9b4a4678ebf324c5f0ea5424ba11f7e0c65e4c542e32cd46d",
+        "bytes": 405845,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003693_004",
@@ -1694,8 +3174,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "ac50e6db1a730a9e4b7b6d80000e834da5b419feae4eb9da44d73e56accbe9b9",
+        "bytes": 391666
+      },
+      "hosted": {
+        "sha256": "ac50e6db1a730a9e4b7b6d80000e834da5b419feae4eb9da44d73e56accbe9b9",
+        "bytes": 391666,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003705_000",
@@ -1703,8 +3191,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "db678c8027a0ea7e25a8e7901701aa15cc4731d9510fff477a704fe77579dd3f",
+        "bytes": 368627
+      },
+      "hosted": {
+        "sha256": "db678c8027a0ea7e25a8e7901701aa15cc4731d9510fff477a704fe77579dd3f",
+        "bytes": 368627,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003719_008",
@@ -1712,8 +3208,16 @@
       "sex": "F",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "abbeaebd57c6e05523b6ba4cc848549eb12bee1eaf5ef8beb7e7e3e020b0abc3",
+        "bytes": 439397
+      },
+      "hosted": {
+        "sha256": "abbeaebd57c6e05523b6ba4cc848549eb12bee1eaf5ef8beb7e7e3e020b0abc3",
+        "bytes": 439397,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003722_016",
@@ -1721,8 +3225,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "4736e88754563f8c5e2540acfd9573f3da76c6503e30c773c76badc13eae65c2",
+        "bytes": 446622
+      },
+      "hosted": {
+        "sha256": "4736e88754563f8c5e2540acfd9573f3da76c6503e30c773c76badc13eae65c2",
+        "bytes": 446622,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003733_000",
@@ -1730,8 +3242,16 @@
       "sex": "M",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "1593dd579f570e6eb93680e701487d4cb754da66bccc0526874beb35fdee8732",
+        "bytes": 380633
+      },
+      "hosted": {
+        "sha256": "1593dd579f570e6eb93680e701487d4cb754da66bccc0526874beb35fdee8732",
+        "bytes": 380633,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003743_003",
@@ -1739,8 +3259,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "18d02332b2e2a66be4173590e7b524e997b5e8c3f3a546140407c0f954624257",
+        "bytes": 365117
+      },
+      "hosted": {
+        "sha256": "18d02332b2e2a66be4173590e7b524e997b5e8c3f3a546140407c0f954624257",
+        "bytes": 365117,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003761_001",
@@ -1748,8 +3276,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "6336eb1948d25a47b7888d6480a338c948bcd33cfca588528b0e421a717a68e9",
+        "bytes": 367000
+      },
+      "hosted": {
+        "sha256": "6336eb1948d25a47b7888d6480a338c948bcd33cfca588528b0e421a717a68e9",
+        "bytes": 367000,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003771_002",
@@ -1757,8 +3293,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "fd7390ffed5b9545368384a2da46f0a03d19c35d9998af5ed729224e5763aa9d",
+        "bytes": 403336
+      },
+      "hosted": {
+        "sha256": "fd7390ffed5b9545368384a2da46f0a03d19c35d9998af5ed729224e5763aa9d",
+        "bytes": 403336,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003830_000",
@@ -1766,8 +3310,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "e1ed36f7e00a933297e3f714ca8a26ac6f4723c5e6481cad4ef809c97f8b8d3a",
+        "bytes": 396108
+      },
+      "hosted": {
+        "sha256": "e1ed36f7e00a933297e3f714ca8a26ac6f4723c5e6481cad4ef809c97f8b8d3a",
+        "bytes": 396108,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003867_019",
@@ -1775,8 +3327,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "0416543eb113ccf9659bab6287ff182a0522ff3946096b972efec85019298f8f",
+        "bytes": 404589
+      },
+      "hosted": {
+        "sha256": "0416543eb113ccf9659bab6287ff182a0522ff3946096b972efec85019298f8f",
+        "bytes": 404589,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003876_003",
@@ -1784,8 +3344,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "c29579b6781f047cd9d4b3bb5fdd32a81e3976f936f4ac93fb4c3923388a1831",
+        "bytes": 435144
+      },
+      "hosted": {
+        "sha256": "c29579b6781f047cd9d4b3bb5fdd32a81e3976f936f4ac93fb4c3923388a1831",
+        "bytes": 435144,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003887_004",
@@ -1793,8 +3361,16 @@
       "sex": "F",
       "ageBand": "18-39",
       "campaign": true,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "94317c79f750b1daca6f23a4223828fe6611da3b348b2d113720a4897032e151",
+        "bytes": 436185
+      },
+      "hosted": {
+        "sha256": "94317c79f750b1daca6f23a4223828fe6611da3b348b2d113720a4897032e151",
+        "bytes": 436185,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003893_000",
@@ -1802,8 +3378,16 @@
       "sex": "F",
       "ageBand": "60+",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "e6ce1ad173d408eded4f3d9d910b2d3bbfa42136db6ef78f340bc3ab44e142e6",
+        "bytes": 418599
+      },
+      "hosted": {
+        "sha256": "e6ce1ad173d408eded4f3d9d910b2d3bbfa42136db6ef78f340bc3ab44e142e6",
+        "bytes": 418599,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003910_002",
@@ -1811,8 +3395,16 @@
       "sex": "M",
       "ageBand": "40-59",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "df366964d806c6357109b7bd8b4271c6f46cb4a544739b7bf3eed4366a80f6b9",
+        "bytes": 390444
+      },
+      "hosted": {
+        "sha256": "df366964d806c6357109b7bd8b4271c6f46cb4a544739b7bf3eed4366a80f6b9",
+        "bytes": 390444,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "imageId": "00003916_001",
@@ -1820,8 +3412,16 @@
       "sex": "M",
       "ageBand": "18-39",
       "campaign": false,
-      "upstream": null,
-      "hosted": null
+      "upstream": {
+        "sha256": "29979e0d9d789d744d5f8d136c3fc9195813928a262482400c8c5c624576168a",
+        "bytes": 349880
+      },
+      "hosted": {
+        "sha256": "29979e0d9d789d744d5f8d136c3fc9195813928a262482400c8c5c624576168a",
+        "bytes": 349880,
+        "width": 1024,
+        "height": 1024
+      }
     }
   ]
 }
