@@ -144,22 +144,23 @@ test.describe('ui/ux diagnostic', () => {
     sections.push({ label: 'catalog-list', runs });
   });
 
+  // Pinned to the small seeded demo slice rather than the first link on
+  // /catalog: whichever dataset sorts first varies with the seed profile,
+  // and the radiology-workshop one puts a large dataset there whose
+  // detail page outgrows the test timeout in `next dev` (page weight is
+  // tracked in #849).
   test('catalog detail (anonymous)', async ({ browser }) => {
     const runs = await runMatrix(browser, 'catalog-detail', async (page) => {
-      await page.goto('/catalog');
-      const firstLink = page.locator('a[href^="/catalog/"]').first();
-      await firstLink.click();
+      await page.goto('/catalog/idrid-grading-demo');
       await page.waitForLoadState('networkidle');
       return page.url();
     });
     sections.push({ label: 'catalog-detail', runs });
   });
 
-  // The generic catalog-detail capture lands on whichever dataset sorts
-  // first, which may have no files at all. This one targets the seeded
-  // 30-image demo slice so the Files card's new controls — "Download
-  // all" + the per-file preview dialog — are actually in frame, with
-  // the dialog open (axe then sees the modal, not just the trigger).
+  // Same dataset as above, but with the Files card's controls in use —
+  // "Download all" + the per-file preview dialog — and the dialog open
+  // (axe then sees the modal, not just the trigger).
   test('catalog detail — files card + image preview (anonymous)', async ({ browser }) => {
     const runs = await runMatrix(browser, 'catalog-detail-files', async (page) => {
       await page.goto('/catalog/idrid-grading-demo');
