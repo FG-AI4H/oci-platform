@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 import {
   ArrowLeftIcon,
   Badge,
@@ -14,37 +15,26 @@ import {
 } from '@oci/ui';
 import { type AdminUserDetail, type PlatformGroup, PlatformGroupSchema } from '@oci/shared-types';
 import { auth } from '../../../../auth';
+import { getFormatters } from '../../../../i18n/server';
 import { apiFetch } from '../../../../lib/api';
 import { requireAdmin, userSub } from '../../../../lib/groups';
 import { GroupToggleForm } from './group-toggle-form';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = {
-  title: 'User detail — OCI Admin',
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const t = await getTranslations('AdminUsers');
+  return {
+    title: t('detail.metaTitle'),
+    robots: { index: false, follow: false },
+  };
+}
 
 interface PageProps {
   params: Promise<{ username: string }>;
 }
 
 const ALL_GROUPS: ReadonlyArray<PlatformGroup> = PlatformGroupSchema.options;
-
-const GROUP_HINT: Record<PlatformGroup, string> = {
-  admin: 'Operator override — full access; assign sparingly.',
-  host: 'Can publish datasets and approve access requests.',
-  'campaign-manager': 'Can create + manage annotation campaigns (ADR-0006).',
-  'task-supervisor': 'Reviews annotation rejections (ADR-0011).',
-  reviewer: 'Performs gate-2 review during annotation.',
-  'arbitration-annotator': 'Resolves disagreements during arbitration (ADR-0009).',
-  'expert-reviewer': 'Gate-3 expert review (ADR-0006).',
-  'evaluation-reviewer': 'Reviews evaluation routes and publishes model cards.',
-  annotator: 'Performs gate-1 annotation work.',
-  supervisor: 'Regulatory supervisor — read-only audit access.',
-  regulator: 'Regulator portal access (Phase D).',
-  participant: 'Default authenticated viewer; no special permissions.',
-};
 
 export default async function AdminUserDetailPage({ params }: PageProps) {
   const { username } = await params;
@@ -57,10 +47,7 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
   );
   if (!detail) notFound();
 
-  const dateFmt = new Intl.DateTimeFormat('en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
+  const [t, fmt] = await Promise.all([getTranslations('AdminUsers'), getFormatters()]);
 
   const currentGroups = new Set<PlatformGroup>(detail.groups);
   // `userSub()` returns the JWT `sub` in prod and the dev sentinel's
@@ -78,15 +65,15 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
             className="inline-flex items-center gap-1.5 text-sm text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] rounded"
           >
             <ArrowLeftIcon size={14} />
-            <span>Users</span>
+            <span>{t('detail.back')}</span>
           </Link>
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-muted-foreground)]">
-            User detail
+            {t('detail.eyebrow')}
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">{detail.username}</h1>
             <Badge tone={detail.status === 'CONFIRMED' ? 'success' : 'warning'}>
-              {detail.status.toLowerCase()}
+              {t(`status.${detail.status}`)}
             </Badge>
           </div>
           {detail.email ? (
@@ -97,26 +84,22 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
         <div className="grid gap-4 md:grid-cols-2">
           <Card>
             <CardHeader>
-              <CardTitle>Principal</CardTitle>
+              <CardTitle>{t('detail.principal')}</CardTitle>
             </CardHeader>
             <CardContent>
               <DefinitionList>
-                <DefinitionItem term="Subject" mono>
+                <DefinitionItem term={t('detail.subject')} mono>
                   {detail.sub}
                 </DefinitionItem>
-                <DefinitionItem term="Email verified">
-                  {detail.emailVerified ? 'yes' : 'no'}
+                <DefinitionItem term={t('detail.emailVerified')}>
+                  {detail.emailVerified ? t('detail.yes') : t('detail.no')}
                 </DefinitionItem>
-                <DefinitionItem term="Created">
-                  <time dateTime={detail.createdAt}>
-                    {dateFmt.format(new Date(detail.createdAt))}
-                  </time>
+                <DefinitionItem term={t('detail.created')}>
+                  <time dateTime={detail.createdAt}>{fmt.dateTime(detail.createdAt)}</time>
                 </DefinitionItem>
-                <DefinitionItem term="Last seen">
+                <DefinitionItem term={t('detail.lastSeen')}>
                   {detail.lastSeen ? (
-                    <time dateTime={detail.lastSeen}>
-                      {dateFmt.format(new Date(detail.lastSeen))}
-                    </time>
+                    <time dateTime={detail.lastSeen}>{fmt.dateTime(detail.lastSeen)}</time>
                   ) : (
                     <span className="italic text-[var(--color-muted-foreground)]">—</span>
                   )}
@@ -127,11 +110,13 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Current groups</CardTitle>
+              <CardTitle>{t('detail.currentGroups')}</CardTitle>
             </CardHeader>
             <CardContent>
               {detail.groups.length === 0 ? (
-                <p className="text-sm text-[var(--color-muted-foreground)]">No groups assigned.</p>
+                <p className="text-sm text-[var(--color-muted-foreground)]">
+                  {t('detail.noGroups')}
+                </p>
               ) : (
                 <ul className="flex flex-wrap gap-1.5">
                   {detail.groups.map((g) => (
@@ -147,11 +132,11 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
 
         <Card className="mt-4">
           <CardHeader>
-            <CardTitle>Group membership</CardTitle>
+            <CardTitle>{t('detail.membership')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="mb-4 text-sm text-[var(--color-muted-foreground)]">
-              Toggle to grant or revoke. Each change writes an audit row.
+              {t('detail.membershipIntro')}
             </p>
             <ul className="divide-y divide-[var(--color-border)]">
               {ALL_GROUPS.map((g) => {
@@ -164,15 +149,10 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
                         group={g}
                         initiallyChecked={currentGroups.has(g)}
                         disabled={selfDemotingAdmin}
-                        disabledReason={
-                          selfDemotingAdmin
-                            ? 'You cannot revoke your own admin group; have another admin do it.'
-                            : undefined
-                        }
+                        disabledReason={selfDemotingAdmin ? t('detail.selfAdmin') : undefined}
                       />
                       <p className="text-xs text-[var(--color-muted-foreground)] pl-7">
-                        {/* eslint-disable-next-line security/detect-object-injection -- typed enum keys */}
-                        {GROUP_HINT[g]}
+                        {t(`groupHint.${g}`)}
                       </p>
                     </div>
                   </li>
@@ -184,28 +164,30 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
 
         <Card className="mt-4">
           <CardHeader>
-            <CardTitle>Recent group changes</CardTitle>
+            <CardTitle>{t('detail.recentChanges')}</CardTitle>
           </CardHeader>
           <CardContent>
             {detail.recentAuditEvents.length === 0 ? (
               <p className="text-sm text-[var(--color-muted-foreground)]">
-                No group-change history for this user yet.
+                {t('detail.noHistory')}
               </p>
             ) : (
               <ul className="divide-y divide-[var(--color-border)] text-sm">
                 {detail.recentAuditEvents.map((e) => (
                   <li key={e.id} className="flex items-baseline justify-between gap-3 py-2">
                     <span>
-                      <Badge tone={e.action === 'grant' ? 'success' : 'warning'}>{e.action}</Badge>{' '}
+                      <Badge tone={e.action === 'grant' ? 'success' : 'warning'}>
+                        {t(`detail.change.${e.action}`)}
+                      </Badge>{' '}
                       <code className="text-xs">{e.group}</code>{' '}
-                      <span className="text-[var(--color-muted-foreground)]">by</span>{' '}
+                      <span className="text-[var(--color-muted-foreground)]">{t('detail.by')}</span>{' '}
                       <span className="font-medium">{e.actorUsername}</span>
                     </span>
                     <time
                       dateTime={e.timestamp}
                       className="text-xs text-[var(--color-muted-foreground)] tabular-nums"
                     >
-                      {dateFmt.format(new Date(e.timestamp))}
+                      {fmt.dateTime(e.timestamp)}
                     </time>
                   </li>
                 ))}

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import {
   Alert,
   AlertDescription,
@@ -15,10 +16,15 @@ import { auth } from '../../../auth';
 import { apiFetch } from '../../../lib/api';
 import { requireAdmin } from '../../../lib/groups';
 
-export const metadata = {
-  title: 'Users — OCI Admin',
-  robots: { index: false, follow: false },
-};
+type Translator = Awaited<ReturnType<typeof getTranslations<'AdminUsers'>>>;
+
+export async function generateMetadata() {
+  const t = await getTranslations('AdminUsers');
+  return {
+    title: t('list.metaTitle'),
+    robots: { index: false, follow: false },
+  };
+}
 
 interface SearchParams {
   q?: string;
@@ -49,6 +55,7 @@ export default async function AdminUsersPage({
   const session = await auth();
   requireAdmin(session);
   const params = await searchParams;
+  const t = await getTranslations('AdminUsers');
 
   const qs = new URLSearchParams();
   qs.set('limit', '50');
@@ -62,7 +69,7 @@ export default async function AdminUsersPage({
       revalidate: 0,
     });
   } catch (err) {
-    error = err instanceof Error ? err.message : 'Unable to reach the admin API';
+    error = err instanceof Error ? err.message : t('list.unreachable');
   }
 
   return (
@@ -74,16 +81,13 @@ export default async function AdminUsersPage({
             className="inline-flex items-center gap-1.5 text-sm text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] rounded"
           >
             <ArrowLeftIcon size={14} />
-            <span>Admin</span>
+            <span>{t('back')}</span>
           </Link>
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-muted-foreground)]">
-            User &amp; group management
+            {t('list.eyebrow')}
           </p>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Users</h1>
-          <p className="max-w-prose text-[var(--color-muted-foreground)]">
-            Cognito principals in this user pool. Click a row to view detail and adjust group
-            membership.
-          </p>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">{t('list.title')}</h1>
+          <p className="max-w-prose text-[var(--color-muted-foreground)]">{t('list.intro')}</p>
         </header>
 
         <form
@@ -93,14 +97,14 @@ export default async function AdminUsersPage({
           className="mb-4 flex flex-wrap gap-2"
         >
           <label htmlFor="admin-user-search" className="sr-only">
-            Search users
+            {t('list.searchLabel')}
           </label>
           <Input
             id="admin-user-search"
             type="search"
             name="q"
             defaultValue={params.q ?? ''}
-            placeholder="Username or email prefix (e.g. alice, bob@)"
+            placeholder={t('list.searchPlaceholder')}
             leadingIcon={<SearchIcon size={16} />}
             wrapperClassName="min-w-0 flex-1"
           />
@@ -108,35 +112,35 @@ export default async function AdminUsersPage({
 
         {error ? (
           <Alert tone="danger">
-            <AlertTitle>Users unavailable</AlertTitle>
+            <AlertTitle>{t('list.unavailable')}</AlertTitle>
             <AlertDescription>
               <pre className="mt-1 whitespace-pre-wrap break-words text-xs font-mono">{error}</pre>
             </AlertDescription>
           </Alert>
         ) : !response || response.items.length === 0 ? (
-          <EmptyState />
+          <EmptyState t={t} />
         ) : (
           <div className="overflow-x-auto rounded-lg border border-[var(--color-border)]">
             <table className="min-w-full text-sm">
               <thead className="bg-[var(--color-subtle)] text-left text-xs uppercase tracking-wider text-[var(--color-muted-foreground)]">
                 <tr>
                   <th scope="col" className="px-4 py-2 font-medium">
-                    Username
+                    {t('list.colUsername')}
                   </th>
                   <th scope="col" className="px-4 py-2 font-medium">
-                    Email
+                    {t('list.colEmail')}
                   </th>
                   <th scope="col" className="px-4 py-2 font-medium">
-                    Groups
+                    {t('list.colGroups')}
                   </th>
                   <th scope="col" className="px-4 py-2 font-medium">
-                    Status
+                    {t('list.colStatus')}
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {response.items.map((u) => (
-                  <UserRow key={u.sub} u={u} />
+                  <UserRow key={u.sub} u={u} t={t} />
                 ))}
               </tbody>
             </table>
@@ -147,7 +151,7 @@ export default async function AdminUsersPage({
   );
 }
 
-function UserRow({ u }: { u: AdminUserSummary }) {
+function UserRow({ u, t }: { u: AdminUserSummary; t: Translator }) {
   return (
     <tr className="border-t border-[var(--color-border)] hover:bg-[var(--color-subtle)]/60 transition-colors">
       <td className="px-4 py-2">
@@ -163,7 +167,7 @@ function UserRow({ u }: { u: AdminUserSummary }) {
       </td>
       <td className="px-4 py-2">
         {u.groups.length === 0 ? (
-          <span className="text-xs text-[var(--color-muted-foreground)]">None</span>
+          <span className="text-xs text-[var(--color-muted-foreground)]">{t('list.noGroups')}</span>
         ) : (
           <span className="flex flex-wrap gap-1">
             {u.groups.map((g) => (
@@ -179,7 +183,7 @@ function UserRow({ u }: { u: AdminUserSummary }) {
         )}
       </td>
       <td className="px-4 py-2">
-        <Badge tone={statusTone(u.status)}>{u.status.toLowerCase()}</Badge>
+        <Badge tone={statusTone(u.status)}>{t(`status.${u.status}`)}</Badge>
       </td>
     </tr>
   );
@@ -200,13 +204,12 @@ function statusTone(s: AdminUserSummary['status']): 'success' | 'warning' | 'dan
   }
 }
 
-function EmptyState() {
+function EmptyState({ t }: { t: Translator }) {
   return (
     <div className="rounded-xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-subtle)] p-12 text-center">
-      <h2 className="text-lg font-semibold">No users match</h2>
+      <h2 className="text-lg font-semibold">{t('list.emptyTitle')}</h2>
       <p className="mx-auto mt-2 max-w-md text-sm text-[var(--color-muted-foreground)]">
-        Cognito returns an empty page for the current filter. Adjust the search to broaden the
-        result set.
+        {t('list.emptyBody')}
       </p>
     </div>
   );

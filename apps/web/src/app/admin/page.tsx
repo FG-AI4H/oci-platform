@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import {
   Card,
   CardContent,
@@ -16,83 +17,92 @@ import {
 import { auth } from '../../auth';
 import { requireAdmin } from '../../lib/groups';
 
-export const metadata = {
-  title: 'Admin — OCI Platform',
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const t = await getTranslations('Admin');
+  return {
+    title: t('metaTitle'),
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function AdminIndexPage() {
   const session = await auth();
   requireAdmin(session);
+  const t = await getTranslations('Admin');
+  const open = t('open');
 
   return (
     <Container>
       <Section spacing="md">
         <header className="mb-6 space-y-3">
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-muted-foreground)]">
-            Operator workflow
+            {t('eyebrow')}
           </p>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Admin</h1>
-          <p className="max-w-2xl text-[var(--color-muted-foreground)]">
-            Operator surfaces for managing platform principals, federation peers, and platform
-            parameters. Admin-only.
-          </p>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">{t('title')}</h1>
+          <p className="max-w-2xl text-[var(--color-muted-foreground)]">{t('intro')}</p>
         </header>
 
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <li>
             <AdminTile
               href="/admin/users"
-              title="User & group management"
-              description="Browse Cognito users, view group membership, grant or revoke roles."
+              title={t('tiles.users.title')}
+              description={t('tiles.users.description')}
+              open={open}
               icon={<UserIcon size={20} />}
             />
           </li>
           <li>
             <AdminTile
               href="/admin/settings"
-              title="Platform settings"
-              description="Site-wide parameters. Currently: maintenance banner. Tool registry (#214) + license defaults (#235) land here next."
+              title={t('tiles.settings.title')}
+              description={t('tiles.settings.description')}
+              open={open}
               icon={<FlowIcon size={20} />}
             />
           </li>
           <li>
             <AdminTile
               href="/admin/dicom"
-              title="Held images"
-              description="DICOM images held because of what their header carries. Review the findings and release what identifies nobody."
+              title={t('tiles.dicom.title')}
+              description={t('tiles.dicom.description')}
+              open={open}
               icon={<ShieldIcon size={20} />}
             />
           </li>
           <li>
             <AdminTile
               href="/admin/audit"
-              title="Audit trail"
-              description="Every recorded event, with its hash chain. Filter, follow one object, verify the chain, export."
+              title={t('tiles.audit.title')}
+              description={t('tiles.audit.description')}
+              open={open}
               icon={<ShieldIcon size={20} />}
             />
           </li>
           <li>
             <AdminTile
               href="/admin/reports"
-              title="Activity report"
-              description="One calendar month of this deployment: datasets, access requests, evaluations, models, annotation and the audit chain. Prints on A4."
+              title={t('tiles.reports.title')}
+              description={t('tiles.reports.description')}
+              open={open}
               icon={<CheckIcon size={20} />}
             />
           </li>
           <li>
             <AdminTile
               href="/evaluation/routes/reviews"
-              title="Review queue"
-              description="Evaluation-method versions waiting for a review decision. Approve or reject, with a published rationale."
+              title={t('tiles.reviews.title')}
+              description={t('tiles.reviews.description')}
+              open={open}
               icon={<CheckIcon size={20} />}
             />
           </li>
           <li>
             <AdminTile
               href="/catalog/remotes"
-              title="Federation peers"
-              description="Remote catalogue mirrors harvested into this platform. Soft-deprecated path: this tile will move to /admin/federation."
+              title={t('tiles.federation.title')}
+              description={t('tiles.federation.description')}
+              open={open}
               icon={<GlobeIcon size={20} />}
             />
           </li>
@@ -106,11 +116,14 @@ function AdminTile({
   href,
   title,
   description,
+  open,
   icon,
 }: {
   href: string;
   title: string;
   description: string;
+  /** The "Open →" cue under the description, in the interface language. */
+  open: string;
   icon: React.ReactNode;
 }) {
   return (
@@ -136,7 +149,7 @@ function AdminTile({
           </div>
         </CardHeader>
         <CardContent className="border-t border-[var(--color-border)] pt-4 text-xs text-[var(--color-muted-foreground)]">
-          Open →
+          {open}
         </CardContent>
       </Card>
     </Link>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Alert, AlertDescription, AlertTitle, Button } from '@oci/ui';
 import type { PlatformGroup } from '@oci/shared-types';
 import { toggleGroupAction, type GroupActionResult } from './actions';
@@ -28,6 +29,7 @@ export function GroupToggleForm({
   disabled,
   disabledReason,
 }: GroupToggleFormProps) {
+  const t = useTranslations('AdminUsers.form');
   const [state, action, pending] = useActionState(toggleGroupAction, initial);
 
   return (
@@ -46,22 +48,25 @@ export function GroupToggleForm({
           defaultChecked={initiallyChecked}
           disabled={disabled || pending}
           className="h-4 w-4 accent-[var(--color-primary)] cursor-pointer"
-          aria-label={`Toggle ${group}`}
+          aria-label={t('toggle', { group })}
         />
         <span className="flex flex-col">
-          <span className="font-mono text-sm">{group}</span>
+          {/* The group name is an identifier: never translated. */}
+          <span className="font-mono text-sm" translate="no">
+            {group}
+          </span>
           {disabled && disabledReason ? (
             <span className="text-xs text-[var(--color-muted-foreground)]">{disabledReason}</span>
           ) : null}
         </span>
       </label>
       <Button type="submit" size="sm" variant="outline" disabled={disabled || pending}>
-        {pending ? 'Saving…' : 'Apply'}
+        {pending ? t('saving') : t('apply')}
       </Button>
 
       {state.status === 'error' ? (
         <Alert tone="danger" className="basis-full">
-          <AlertTitle>Could not update {group}</AlertTitle>
+          <AlertTitle>{t('failed', { group })}</AlertTitle>
           <AlertDescription>{state.message}</AlertDescription>
         </Alert>
       ) : null}
