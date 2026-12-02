@@ -22,6 +22,21 @@ export const NIH_COLUMNS = {
   view: 'View Position',
 } as const;
 
+/**
+ * The 2020 re-release of the metadata file (`Data_Entry_2017_v2020.csv`, read
+ * from the NIH download on 2 December 2026) names the sex column
+ * `Patient Sex`; the 2017 file and the README call it `Patient Gender`.
+ * Either is accepted, whichever the file's header has.
+ */
+export const NIH_SEX_COLUMN_2020 = 'Patient Sex';
+
+function sexColumnOf(csvText: string): string {
+  const header = csvText.slice(0, csvText.search(/\r?\n|$/)).split(',');
+  return header.includes(NIH_COLUMNS.sex) || !header.includes(NIH_SEX_COLUMN_2020)
+    ? NIH_COLUMNS.sex
+    : NIH_SEX_COLUMN_2020;
+}
+
 /** The value NIH writes in `Finding Labels` when the report named no finding. */
 export const NIH_NO_FINDING = 'No Finding';
 
@@ -58,14 +73,16 @@ function ageInYears(raw: string): number | null {
 }
 
 export function readNihMetadata(csvText: string): MetadataReadResult {
-  const records = parseCsvRecords(csvText, Object.values(NIH_COLUMNS), 'NIH metadata file');
+  const sexColumn = sexColumnOf(csvText);
+  const columns = Object.values(NIH_COLUMNS).map((c) => (c === NIH_COLUMNS.sex ? sexColumn : c));
+  const records = parseCsvRecords(csvText, columns, 'NIH metadata file');
   const images: UpstreamImage[] = [];
   const excluded = new Map<string, number>();
   const exclude = (reason: string) => excluded.set(reason, (excluded.get(reason) ?? 0) + 1);
 
   for (const record of records) {
     const file = record.get(NIH_COLUMNS.image) ?? '';
-    const sexRaw = (record.get(NIH_COLUMNS.sex) ?? '').toUpperCase();
+    const sexRaw = (record.get(sexColumn) ?? '').toUpperCase();
     const years = ageInYears(record.get(NIH_COLUMNS.age) ?? '');
     const band = years === null ? null : ageBandOf(years);
     const patientId = record.get(NIH_COLUMNS.patient) ?? '';
