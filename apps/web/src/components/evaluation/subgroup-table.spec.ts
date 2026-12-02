@@ -208,3 +208,71 @@ describe('compareTables', () => {
     expect(rows[3]?.difference).toBe('-16,4 pts');
   });
 });
+
+describe('field and group labels in the interface language (#880)', () => {
+  const FR: Record<string, string> = {
+    '18-39': '18 à 39 ans',
+    '40-59': '40 à 59 ans',
+    '60+': '60 ans et plus',
+  };
+  /** `byBand` as scored for a task whose declaration gives French labels. */
+  const translated = (sixtyPlus: number): SubgroupResults => {
+    const results = byBand(sixtyPlus);
+    return {
+      ...results,
+      fields: results.fields.map((field) => ({
+        ...field,
+        translations: { fr: 'Tranche d’âge' },
+        cells: field.cells.map((cell) => ({ ...cell, translations: { fr: FR[cell.value]! } })),
+      })),
+    };
+  };
+
+  it('shows the task’s French labels on a French page, the withheld group included', () => {
+    const [table] = subgroupTables(fr, translated(0.7313), classification(0.9));
+    expect(table?.label).toBe('Tranche d’âge');
+    expect(table?.rows.map((r) => [r.kind, r.label])).toEqual([
+      ['overall', 'Tous les éléments notés'],
+      ['group', '18 à 39 ans'],
+      ['suppressed', '40 à 59 ans'],
+      ['group', '60 ans et plus'],
+    ]);
+  });
+
+  it('leaves the English page as it was', () => {
+    const [table] = subgroupTables(en, translated(0.7313), classification(0.9));
+    expect([table?.label, ...(table?.rows.map((r) => r.label) ?? [])]).toEqual([
+      'Age band',
+      'All scored items',
+      '18 to 39',
+      '40 to 59',
+      '60 and over',
+    ]);
+  });
+
+  it('shows the declared labels on a French page when the result carries no translation', () => {
+    const [table] = subgroupTables(fr, byBand(0.7313), classification(0.9));
+    expect([table?.label, ...(table?.rows.slice(1).map((r) => r.label) ?? [])]).toEqual([
+      'Age band',
+      '18 to 39',
+      '40 to 59',
+      '60 and over',
+    ]);
+  });
+
+  it('names the groups in French on the comparison too', () => {
+    const [table] = compareTables(
+      fr,
+      'accuracy',
+      { scores: classification(0.9), subgroups: translated(0.8955) },
+      { scores: classification(0.9), subgroups: translated(0.7313) },
+    );
+    expect(table?.label).toBe('Tranche d’âge');
+    expect(table?.rows.map((r) => r.label)).toEqual([
+      'Tous les éléments notés',
+      '18 à 39 ans',
+      '40 à 59 ans',
+      '60 ans et plus',
+    ]);
+  });
+});

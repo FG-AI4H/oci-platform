@@ -9,6 +9,7 @@ import type {
 } from '@oci/shared-types';
 import type { EvaluationI18n } from './i18n';
 import { formatQwk, formatRate } from './metrics';
+import { subgroupLabel } from './subgroup-label';
 
 /**
  * Results by subgroup as tables (#410): which columns a task kind shows, and
@@ -20,7 +21,8 @@ import { formatQwk, formatRate } from './metrics';
  * decides what to hide. It only says, in words, that something was withheld.
  *
  * The field and group labels (`Sex`, `Female`) come from the task's
- * declaration through the API and are shown as declared.
+ * declaration through the API, in the interface language when the task
+ * gives one (`Sexe`, `Femme`; #880) and as declared otherwise.
  */
 
 /* eslint-disable security/detect-object-injection --
@@ -260,6 +262,7 @@ export function subgroupTable(
   scores: TaskKindScores,
 ): SubgroupTable {
   const keys = SUBGROUP_COLUMNS[scores.kind];
+  const { locale } = i18n.f;
   const rows: SubgroupRow[] = [
     {
       key: '__overall',
@@ -271,10 +274,16 @@ export function subgroupTable(
     ...field.cells.map(
       (cell): SubgroupRow =>
         cell.status === 'SUPPRESSED'
-          ? { key: cell.value, label: cell.label, kind: 'suppressed', cells: [], items: null }
+          ? {
+              key: cell.value,
+              label: subgroupLabel(cell, locale),
+              kind: 'suppressed',
+              cells: [],
+              items: null,
+            }
           : {
               key: cell.value,
-              label: cell.label,
+              label: subgroupLabel(cell, locale),
               kind: 'group',
               cells: keys.map((k) => groupFigure(i18n, cell.metrics, k)),
               items: groupItems(i18n, cell),
@@ -283,7 +292,7 @@ export function subgroupTable(
   ];
   return {
     key: field.key,
-    label: field.label,
+    label: subgroupLabel(field, locale),
     columns: keys.map((k) => ({ key: k, label: metricLabel(i18n, k) })),
     rows,
   };
@@ -363,6 +372,7 @@ export function compareTables(
   a: { scores: TaskKindScores; subgroups: SubgroupResults },
   b: { scores: TaskKindScores; subgroups: SubgroupResults },
 ): CompareTable[] {
+  const { locale } = i18n.f;
   return a.subgroups.fields.map((fa) => {
     const fb = b.subgroups.fields.find((f) => f.key === fa.key);
     const rows: CompareRow[] = [
@@ -379,13 +389,15 @@ export function compareTables(
     for (const ca of fa.cells) {
       const cb = fb?.cells.find((c) => c.value === ca.value);
       if (ca.status !== 'REPORTED' || cb?.status !== 'REPORTED') {
-        rows.push(compareRow(i18n, ca.value, ca.label, 'suppressed', metric, null, null));
+        rows.push(
+          compareRow(i18n, ca.value, subgroupLabel(ca, locale), 'suppressed', metric, null, null),
+        );
       } else {
         rows.push(
           compareRow(
             i18n,
             ca.value,
-            ca.label,
+            subgroupLabel(ca, locale),
             'group',
             metric,
             groupFigure(i18n, ca.metrics, metric),
@@ -394,6 +406,6 @@ export function compareTables(
         );
       }
     }
-    return { key: fa.key, label: fa.label, rows };
+    return { key: fa.key, label: subgroupLabel(fa, locale), rows };
   });
 }

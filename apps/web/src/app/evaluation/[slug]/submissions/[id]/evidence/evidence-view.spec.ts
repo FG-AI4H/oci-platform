@@ -203,6 +203,40 @@ describe('subgroupViews', () => {
       figures: [],
     });
   });
+
+  describe('labels in the interface language (#880)', () => {
+    const translated: SubgroupResults = {
+      ...results,
+      fields: results.fields.map((field) => ({
+        ...field,
+        translations: { fr: 'Tranche d’âge' },
+        cells: field.cells.map((cell) => ({
+          ...cell,
+          translations: { fr: cell.value === '60+' ? '60 ans et plus' : '18 à 39 ans' },
+        })),
+      })),
+    };
+    const labels = (views: ReturnType<typeof subgroupViews>) =>
+      views.map((t) => [t.label, ...t.rows.map((r) => r.label)]);
+
+    it('names the field and every group, withheld or not, in French on a French summary', () => {
+      expect(labels(subgroupViews(translated, BINARY, FR, 'Tous les éléments notés'))).toEqual([
+        ['Tranche d’âge', 'Tous les éléments notés', '18 à 39 ans', '60 ans et plus'],
+      ]);
+    });
+
+    it('leaves the English summary as it was', () => {
+      expect(labels(subgroupViews(translated, BINARY, EN, 'All scored items'))).toEqual([
+        ['Age band', 'All scored items', '18 to 39', '60 and over'],
+      ]);
+    });
+
+    it('shows the declared labels when the result carries no translation', () => {
+      expect(labels(subgroupViews(results, BINARY, FR, 'Tous les éléments notés'))).toEqual([
+        ['Age band', 'Tous les éléments notés', '18 to 39', '60 and over'],
+      ]);
+    });
+  });
 });
 
 describe('gaps', () => {

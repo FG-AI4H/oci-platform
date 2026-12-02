@@ -15,7 +15,9 @@ import AxeBuilder from '@axe-core/playwright';
  *   2. File B's page shows the drop in the 60-and-over band against the
  *      whole-set row, and withholds the small site and its complement.
  *   3. The comparison page puts A and B side by side with the difference.
- *   4. axe-core on the submission and comparison pages, at 375 px and at
+ *   4. A French reader sees the age band in the task's own French words,
+ *      and the fields the task gives no French for as declared (#880).
+ *   5. axe-core on the submission and comparison pages, at 375 px and at
  *      1280 px: no violations. Nothing overflows the page at 375 px.
  *
  * Pre-conditions: Postgres + API + web running. Run with PW_NO_RESET=1 when
@@ -89,9 +91,11 @@ test.describe('results by subgroup (#410)', () => {
             {
               key: 'ageBand',
               label: 'Age band',
+              // French labels (#880); sex and site have none, so French shows them as declared.
+              translations: { fr: 'Tranche d’âge' },
               values: [
-                { value: '<60', label: 'Under 60' },
-                { value: '60+', label: '60 and over' },
+                { value: '<60', label: 'Under 60', translations: { fr: 'Moins de 60 ans' } },
+                { value: '60+', label: '60 and over', translations: { fr: '60 ans et plus' } },
               ],
             },
             {
@@ -217,6 +221,41 @@ test.describe('results by subgroup (#410)', () => {
         .getByRole('row')
         .filter({ hasText: 'Site C' }),
     ).toContainText('Not reported');
+  });
+
+  test('a French reader sees the task’s French labels, and the declared ones where it gives none (#880)', async ({
+    page,
+  }) => {
+    await page.context().addCookies([
+      {
+        name: 'oci-locale',
+        value: 'fr',
+        url: process.env.PW_BASE_URL ?? 'http://localhost:3001',
+      },
+    ]);
+    await page.goto(`/evaluation/${TASK}`);
+    await expect(
+      page.getByText(/Les résultats sont aussi présentés par tranche d’âge, sex, site\./),
+    ).toBeVisible();
+
+    await page.goto(`/evaluation/${TASK}/submissions/${submissionB}`);
+    await expect(page.getByRole('heading', { name: 'Par tranche d’âge', level: 3 })).toBeVisible();
+    const band = page.getByRole('region', { name: 'Résultats par tranche d’âge' });
+    const row = (name: string) =>
+      band.getByRole('row').filter({ has: page.getByRole('rowheader', { name }) });
+    await expect(row('Moins de 60 ans').getByRole('cell').nth(1)).toHaveText(/^100\s%$/);
+    await expect(row('60 ans et plus').getByRole('cell').nth(1)).toHaveText(/^70\s%$/);
+    await expect(band).not.toContainText('60 and over');
+    await expect(page.getByRole('region', { name: 'Résultats par sex' })).toContainText('Female');
+
+    await page.goto(
+      `/evaluation/${TASK}/compare?a=${submissionA}&b=${submissionB}&metric=accuracy`,
+    );
+    await expect(
+      page
+        .getByRole('region', { name: /^Résultats par tranche d’âge\s:/ })
+        .getByRole('rowheader', { name: '60 ans et plus' }),
+    ).toBeVisible();
   });
 
   for (const viewport of [

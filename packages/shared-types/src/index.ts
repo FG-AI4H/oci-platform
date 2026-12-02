@@ -21,6 +21,7 @@ import {
   SubgroupDeclarationSchema,
   SubgroupFieldKeySchema,
   SubgroupFieldSchema,
+  SubgroupLabelTranslationsSchema as SubgroupLabelTranslationsSchemaLocal,
   SubgroupValueCodeSchema,
   subgroupDeclarationIssues,
 } from './evaluation-subgroups.js';
@@ -28,6 +29,7 @@ import {
 // Subgroup fields of an evaluation task and their validation (#410, ADR-0030).
 export {
   MAX_SUBGROUP_FIELDS,
+  MAX_SUBGROUP_LABEL_TRANSLATIONS,
   MAX_SUBGROUP_VALUES,
   MIN_SUBGROUP_CELL_SIZE,
   SubgroupDeclarationSchema,
@@ -35,6 +37,7 @@ export {
   SubgroupFieldSchema,
   SubgroupFieldsSchema,
   SubgroupItemValuesSchema,
+  SubgroupLabelTranslationsSchema,
   SubgroupValueCodeSchema,
   SubgroupValueSchema,
   subgroupDeclarationIssues,
@@ -43,6 +46,7 @@ export type {
   SubgroupDeclaration,
   SubgroupField,
   SubgroupItemValues,
+  SubgroupLabelTranslations,
   SubgroupValue,
 } from './evaluation-subgroups.js';
 
@@ -4425,6 +4429,8 @@ export const SubgroupCellSchema = z.discriminatedUnion('status', [
       status: z.literal('REPORTED'),
       value: SubgroupValueCodeSchema,
       label: z.string(),
+      /** The label in other languages, copied from the declaration (#880). */
+      translations: SubgroupLabelTranslationsSchemaLocal.optional(),
       /** Items of the task in this group. */
       itemCount: z.number().int().nonnegative(),
       /** Of those, the items this submission gave a label for: what the figures rest on. */
@@ -4437,6 +4443,7 @@ export const SubgroupCellSchema = z.discriminatedUnion('status', [
       status: z.literal('SUPPRESSED'),
       value: SubgroupValueCodeSchema,
       label: z.string(),
+      translations: SubgroupLabelTranslationsSchemaLocal.optional(),
     })
     .strict(),
 ]);
@@ -4446,6 +4453,8 @@ export const SubgroupFieldResultSchema = z
   .object({
     key: SubgroupFieldKeySchema,
     label: z.string(),
+    /** The label in other languages, copied from the declaration (#880). */
+    translations: SubgroupLabelTranslationsSchemaLocal.optional(),
     /** One per declared value, in the declared order. */
     cells: z.array(SubgroupCellSchema),
   })

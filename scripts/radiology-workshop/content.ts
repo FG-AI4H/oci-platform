@@ -166,29 +166,43 @@ export function campaignDescription(selection: Selection): string {
 
 /**
  * The subgroup fields the evaluation task reports results by (#410): the two
- * public fields of the selection, with the words the result page shows. The
- * value codes are the ones in the selection and the metadata file.
+ * public fields of the selection, with the words the result page shows, in
+ * English and, for the French interface of the workshop, in French (#880).
+ * The value codes are the ones in the selection and the metadata file.
  */
 export function subgroupFields() {
   return [
     {
       key: 'sex',
       label: 'Sex',
+      translations: { fr: 'Sexe' },
       values: [
-        { value: 'F', label: 'Female' },
-        { value: 'M', label: 'Male' },
+        { value: 'F', label: 'Female', translations: { fr: 'Femme' } },
+        { value: 'M', label: 'Male', translations: { fr: 'Homme' } },
       ],
     },
     {
       key: 'ageBand',
       label: 'Age band',
+      translations: { fr: 'Tranche d’âge' },
       values: [
-        { value: '18-39', label: '18 to 39' },
-        { value: '40-59', label: '40 to 59' },
-        { value: '60+', label: '60 and over' },
+        { value: '18-39', label: '18 to 39', translations: { fr: '18 à 39 ans' } },
+        { value: '40-59', label: '40 to 59', translations: { fr: '40 à 59 ans' } },
+        { value: '60+', label: '60 and over', translations: { fr: '60 ans et plus' } },
       ],
     },
   ];
+}
+
+/**
+ * The same fields as first seeded, before they had translations (#880): a
+ * task seeded with exactly these gets the translations once.
+ */
+export function subgroupFieldsBeforeTranslations() {
+  return subgroupFields().map(({ translations: _field, values, ...field }) => ({
+    ...field,
+    values: values.map(({ translations: _value, ...value }) => value),
+  }));
 }
 
 export function evaluationTaskName(selection: Selection): string {

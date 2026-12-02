@@ -48,11 +48,29 @@ export const SubgroupValueCodeSchema = z
 
 const LabelSchema = z.string().trim().min(1).max(80);
 
+/** At most this many translations per label. */
+export const MAX_SUBGROUP_LABEL_TRANSLATIONS = 10;
+
+/**
+ * A label in other interface languages (#880), keyed by a two-letter
+ * language code: `{ fr: 'Femme' }`. The task's author supplies them, as they
+ * supply `label`; the platform never translates a task's own words. A page in
+ * a language not listed shows `label`.
+ */
+export const SubgroupLabelTranslationsSchema = z
+  .record(z.string().regex(/^[a-z]{2}$/, 'a language code is two lowercase letters'), LabelSchema)
+  .refine((t) => Object.keys(t).length <= MAX_SUBGROUP_LABEL_TRANSLATIONS, {
+    message: `at most ${MAX_SUBGROUP_LABEL_TRANSLATIONS} translations per label`,
+  });
+export type SubgroupLabelTranslations = z.infer<typeof SubgroupLabelTranslationsSchema>;
+
 export const SubgroupValueSchema = z
   .object({
     value: SubgroupValueCodeSchema,
     /** How the value is shown: "60 and over" for `60+`. */
     label: LabelSchema,
+    /** The label in other languages: `{ fr: '60 ans et plus' }`. */
+    translations: SubgroupLabelTranslationsSchema.optional(),
   })
   .strict();
 export type SubgroupValue = z.infer<typeof SubgroupValueSchema>;
@@ -62,6 +80,8 @@ export const SubgroupFieldSchema = z
     key: SubgroupFieldKeySchema,
     /** How the field is shown: "Age band" for `ageBand`. */
     label: LabelSchema,
+    /** The label in other languages: `{ fr: 'Tranche d’âge' }`. */
+    translations: SubgroupLabelTranslationsSchema.optional(),
     values: z.array(SubgroupValueSchema).min(2).max(MAX_SUBGROUP_VALUES),
   })
   .strict()
