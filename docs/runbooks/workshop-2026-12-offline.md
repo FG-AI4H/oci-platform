@@ -12,7 +12,7 @@ The disconnection is built into the stack, so it is the same whether or not the 
 - One small container, `gateway` (`infra/local/offline/gateway.mjs`), is on that network and on an ordinary one. It forwards three fixed ports from `127.0.0.1` on the laptop to three fixed containers, and nothing else: web on 3655, API on 3656, S3 on 9655. It is how the browser reaches the stack, never a way out of it.
 - In the recorded walk, the browser itself refuses every request that is not for `localhost`, `127.0.0.1` or a `*.localhost` name, and lists it in `blocked-requests.json`. A session fails if the list grows.
 
-S3 answers as `minio.localhost:9655` on both sides. The API signs each download address for the host it talks to, so the containers and the browser must use the same host and port; Chrome resolves every `*.localhost` name to `127.0.0.1`, which is the gateway.
+S3 answers as `minio.localhost:9655` on both sides. The API signs each download address for the host it talks to, so the containers and the browser must use the same host and port (#878); Chrome resolves every `*.localhost` name to `127.0.0.1`, which is the gateway.
 
 ## What you need
 
@@ -30,21 +30,21 @@ Ports 3655, 3656 and 9655 must be free on the laptop (`lsof -nP -iTCP:3655 -sTCP
 
 ## Start and seed
 
-From the repository root. `COMPOSE` saves typing:
+From the repository root, in one terminal. `COMPOSE_FILE` points every `docker compose` command of that terminal at the offline stack (in any shell, zsh included):
 
 ```bash
-COMPOSE="docker compose -f infra/local/docker-compose.offline.yml"
+export COMPOSE_FILE=infra/local/docker-compose.offline.yml
 ```
 
 | #   | Do                                                                                                                                                                                                                                                                                         | Expect                                                                                                                                 |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| S1  | `$COMPOSE up -d postgres redis minio minio-bucket gateway`                                                                                                                                                                                                                                 | `docker logs oci-offline-minio-bucket-1` says the bucket `oci-datasets-local` was created (or exists).                                 |
+| S1  | `docker compose up -d postgres redis minio minio-bucket gateway`                                                                                                                                                                                                                           | `docker logs oci-offline-minio-bucket-1` says the bucket `oci-datasets-local` was created (or exists).                                 |
 | S2  | Upload the images: `AWS_ACCESS_KEY_ID=minioadmin AWS_SECRET_ACCESS_KEY=minioadmin pnpm radiology-workshop upload --work-dir <work directory> --bucket oci-datasets-local --endpoint http://localhost:9655`                                                                                 | `Verified 200 image file(s)`, then `uploaded=204` (`skipped=204` on a second run). It refuses files that differ from `selection.json`. |
-| S3  | `$COMPOSE up -d`: the migrate task applies the migrations, the demo seed and the `radiology-workshop` profile, then the API and the web app start.                                                                                                                                         | `docker logs oci-offline-migrate-1` ends with `seed-profile: radiology-workshop: done`. **`SKIPPED`** means S2 did not finish.         |
+| S3  | `docker compose up -d`: the migrate task applies the migrations, the demo seed and the `radiology-workshop` profile, then the API and the web app start.                                                                                                                                   | `docker logs oci-offline-migrate-1` ends with `seed-profile: radiology-workshop: done`. **`SKIPPED`** means S2 did not finish.         |
 | S4  | Smoke check: `scripts/workshop-smoke.sh --base-url http://localhost:3655 --api-url http://localhost:3656 --dataset nih-chestxray14-workshop --task nih-chestxray14-finding --predictions packages/database/seed/profiles/radiology-workshop/fixtures/nih-chestxray14-workshop/model-a.csv` | `6 passed, 0 failed, 1 skipped`.                                                                                                       |
 | S5  | Proof of no egress (below).                                                                                                                                                                                                                                                                | Every line `BLOCKED` for `api` and `web`.                                                                                              |
 
-S1 to S3 take under a minute on a recent laptop. The images stay in the MinIO volume: after a `$COMPOSE down` (without `-v`), `$COMPOSE up -d` starts again without S2.
+S1 to S3 take under a minute on a recent laptop. The images stay in the MinIO volume: after a `docker compose down` (without `-v`), `docker compose up -d` starts again without S2.
 
 **Proof of no egress.** Each application container tries a name lookup and three HTTPS addresses, among them Cognito and the font host:
 
@@ -106,14 +106,14 @@ The folder also receives `blocked-requests.json` (the browser's refused requests
 
 ## Reset
 
-| What                               | How                                                                                                                                                                                                                                                                                                     |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Everything, back to freshly seeded | `$COMPOSE down -v`, then S1 to S3. Under a minute. Needed before a second recorded walk: the room's card, dataset, method review and published card are not touched by the profile reset.                                                                                                               |
-| Only readings and submissions      | The profile reset, as on `dev` but local: `$COMPOSE run --rm --no-deps -e OCI_SEED_RESET=radiology-workshop migrate` (dry run), then the same with `-e OCI_SEED_RESET_CONFIRM=radiology-workshop@local`. On 2 December it removed 2 submissions and 200 assignments and put the campaign back to READY. |
+| What                               | How                                                                                                                                                                                                                                                                                                           |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Everything, back to freshly seeded | `docker compose down -v`, then S1 to S3. Under a minute. Needed before a second recorded walk: the room's card, dataset, method review and published card are not touched by the profile reset.                                                                                                               |
+| Only readings and submissions      | The profile reset, as on `dev` but local: `docker compose run --rm --no-deps -e OCI_SEED_RESET=radiology-workshop migrate` (dry run), then the same with `-e OCI_SEED_RESET_CONFIRM=radiology-workshop@local`. On 2 December it removed 2 submissions and 200 assignments and put the campaign back to READY. |
 
 ## Stop
 
-`$COMPOSE down` stops and removes the containers and keeps the two volumes (database and images). `$COMPOSE down -v` also deletes the volumes. Nothing is left listening on the laptop either way.
+`docker compose down` stops and removes the containers and keeps the two volumes (database and images). `docker compose down -v` also deletes the volumes. Nothing is left listening on the laptop either way.
 
 ## What does not work offline
 
@@ -137,4 +137,4 @@ On 2 December 2026, on the stack above, built from `main`:
 - sessions 1 to 4b ran end to end in French with the run sheet's roles: 180 readings, 20 arbitrations, Fleiss' kappa shown, both exports, model A and B scored with the same overall figures (accuracy 90 %), B's accuracy at 73,1 % in **60 and over** against 98,5 % in the other bands, the method version approved, the result published, the audit chain « Intacte »;
 - the browser made no request outside the laptop, and no container logged an attempt to reach one.
 
-Observed on the way, for the run sheet's [Not verified](./workshop-2026-12.md#not-verified-check-at-the-rehearsal) list (on the local stack, not on `dev`): the publish wizard accepts a PRIVATE version with no distribution and one DUO term (item 3); `model-c.csv` is refused by the format check (item 7); the audit trail page is in French (« Piste d’audit », « Vérifier la chaîne », « Appliquer les filtres »), not English (item 8); the subgroup labels on the result page are English ("Female", "60 and over"), as written in the dataset's metadata.
+Observed on the way, for the run sheet's [Not verified](./workshop-2026-12.md#not-verified-check-at-the-rehearsal) list (on the local stack, not on `dev`): the publish wizard accepts a PRIVATE version with no distribution and one DUO term (item 3); `model-c.csv` is refused by the format check (item 7); the audit trail page is in French (« Piste d’audit », « Vérifier la chaîne », « Appliquer les filtres »), not English (item 8); the subgroup labels on the result page are English ("Female", "60 and over"), as written in the dataset's metadata (item 6: the 60+ gap shows, no band is masked); B's result is linked to the pair's draft card, but its result page shows no card, for the pair as for the read-only role (« aucune n’est liée, ou la fiche liée n’est pas encore publiée »), and the evidence summary read by the read-only role says « Aucune fiche de modèle n’est liée à cette soumission » rather than that the card is a draft (item 5, and step 4.7 of the run sheet).
