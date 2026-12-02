@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc" font-family="Helvetica Neue, Arial, sans-serif">
+  <title id="title">Projet pilote : le modèle va vers les données</title>
+  <desc id="desc">Schéma de principe. Le modèle d'IA, en conteneur scellé, est envoyé sur le site de l'hôte. Il s'exécute à côté des examens, qui ne quittent pas le site. Seul le résultat revient à la plateforme OCI, qui produit la revue de la méthode, la synthèse des preuves et la piste d'audit pour l'autorité.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="#ffffff"/>
+
+  <text x="640" y="52" text-anchor="middle" font-size="30" font-weight="700" fill="#111827">Projet pilote : le modèle va vers les données</text>
+  <text x="640" y="84" text-anchor="middle" font-size="17" fill="#4b5563">Schéma de principe. Les examens restent sur le site de l'hôte ; seul le résultat en sort.</text>
+
+  <!-- Developer -->
+  <rect x="40" y="150" width="270" height="330" rx="14" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+  <text x="175" y="188" text-anchor="middle" font-size="20" font-weight="700" fill="#111827">Développeur</text>
+  <text x="175" y="212" text-anchor="middle" font-size="20" font-weight="700" fill="#111827">de la solution d'IA</text>
+  <rect x="70" y="245" width="210" height="90" rx="10" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="175" y="280" text-anchor="middle" font-size="17" fill="#111827">Modèle dans un</text>
+  <text x="175" y="304" text-anchor="middle" font-size="17" fill="#111827">conteneur scellé</text>
+  <rect x="70" y="355" width="210" height="90" rx="10" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="175" y="390" text-anchor="middle" font-size="17" fill="#111827">Carte du modèle :</text>
+  <text x="175" y="414" text-anchor="middle" font-size="17" fill="#111827">usage prévu, risque</text>
+
+  <!-- Host site -->
+  <rect x="380" y="120" width="500" height="470" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="3"/>
+  <text x="630" y="158" text-anchor="middle" font-size="20" font-weight="700" fill="#065f46">Site de l'hôte</text>
+  <text x="630" y="182" text-anchor="middle" font-size="16" fill="#065f46">établissement, ou déploiement qu'il contrôle</text>
+
+  <rect x="410" y="215" width="200" height="120" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <text x="510" y="255" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">Examens</text>
+  <text x="510" y="280" text-anchor="middle" font-size="16" fill="#111827">de l'établissement</text>
+  <text x="510" y="310" text-anchor="middle" font-size="15" fill="#065f46">ne quittent pas le site</text>
+
+  <rect x="650" y="215" width="200" height="120" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <text x="750" y="250" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">Exécution scellée</text>
+  <text x="750" y="276" text-anchor="middle" font-size="16" fill="#111827">du modèle, à côté</text>
+  <text x="750" y="298" text-anchor="middle" font-size="16" fill="#111827">des images,</text>
+  <text x="750" y="320" text-anchor="middle" font-size="16" fill="#111827">sans accès réseau</text>
+  <line x1="610" y1="275" x2="645" y2="275" stroke="#1f2937" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <rect x="530" y="385" width="320" height="100" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <text x="690" y="420" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">Résultat seulement</text>
+  <text x="690" y="446" text-anchor="middle" font-size="16" fill="#111827">scores + empreintes qui les lient</text>
+  <text x="690" y="468" text-anchor="middle" font-size="16" fill="#111827">aux prédictions et à la méthode</text>
+  <line x1="750" y1="335" x2="750" y2="380" stroke="#1f2937" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <text x="630" y="525" text-anchor="middle" font-size="15" fill="#374151">Site sans liaison permanente : paquets transportés</text>
+  <text x="630" y="547" text-anchor="middle" font-size="15" fill="#374151">et fichier de résultat signé</text>
+
+  <!-- Arrow developer -> site -->
+  <line x1="310" y1="250" x2="372" y2="250" stroke="#1f2937" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="341" y="236" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">1</text>
+
+  <!-- OCI -->
+  <rect x="950" y="150" width="290" height="330" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="1095" y="188" text-anchor="middle" font-size="20" font-weight="700" fill="#1e3a8a">Plateforme OCI</text>
+  <text x="1095" y="232" text-anchor="middle" font-size="17" fill="#111827">Revue de la méthode</text>
+  <text x="1095" y="268" text-anchor="middle" font-size="17" fill="#111827">Synthèse des preuves</text>
+  <text x="1095" y="304" text-anchor="middle" font-size="17" fill="#111827">Piste d'audit</text>
+  <line x1="975" y1="330" x2="1215" y2="330" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="1095" y="365" text-anchor="middle" font-size="17" font-weight="700" fill="#1e3a8a">L'autorité décide</text>
+  <text x="1095" y="391" text-anchor="middle" font-size="16" fill="#111827">d'autoriser ou non</text>
+  <text x="1095" y="413" text-anchor="middle" font-size="16" fill="#111827">la solution d'IA</text>
+  <text x="1095" y="452" text-anchor="middle" font-size="14" fill="#374151">comme le jeudi, sur la plateforme</text>
+
+  <!-- Arrow result -> OCI -->
+  <line x1="850" y1="435" x2="944" y2="435" stroke="#1f2937" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="897" y="422" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">3</text>
+  <text x="768" y="364" text-anchor="start" font-size="14" font-weight="700" fill="#111827">2</text>
+
+  <!-- Legend -->
+  <g font-size="16" fill="#111827">
+    <text x="40" y="630"><tspan font-weight="700">1</tspan>  Le modèle est envoyé vers les données, pas l'inverse.</text>
+    <text x="40" y="656"><tspan font-weight="700">2</tspan>  Il s'exécute à côté des images, isolé, sans réseau.</text>
+    <text x="40" y="682"><tspan font-weight="700">3</tspan>  Seul le résultat revient ; l'accès est vérifié selon la juridiction où les données peuvent être utilisées.</text>
+  </g>
+</svg>
