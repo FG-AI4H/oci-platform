@@ -64,6 +64,12 @@ uv run pytest -q -rs          # tests; -rs shows which controls were skipped and
 uv run pytest -m requires_docker   # just the sealed-execution controls (needs a daemon)
 ```
 
+`tests/test_croissant_loads.py` is not about the runner: it checks that the
+platform's Croissant manifests load with `mlcroissant` (#826). It lives here
+because this is the only Python in the repository. `mlcroissant` is a dev
+dependency: installing the runner package does not pull it in. Its fixtures are written by the
+TypeScript: `pnpm --filter @oci/croissant fixtures:loader`.
+
 To run the worker itself against local AWS emulation:
 
 ```bash

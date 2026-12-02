@@ -25,6 +25,7 @@ import {
 import type { CognitoAccessTokenPayload } from 'aws-jwt-verify/jwt-model';
 import { CognitoJwtGuard, CurrentUser } from '../../auth/cognito-jwt.guard.js';
 import { OptionalCognitoJwtGuard } from '../../auth/optional-cognito-jwt.guard.js';
+import { requestBaseUrl } from '../../common/http/request-base-url.js';
 import { ZodPipe } from '../catalog/dto/zod-pipe.js';
 import { BulkDownloadManifestFlagSchema } from './bulk-download-query.js';
 import { BulkDownloadService } from './bulk-download.service.js';
@@ -45,6 +46,9 @@ interface FastifyLikeStreamReply {
 }
 interface FastifyLikeRequest {
   user?: CognitoAccessTokenPayload;
+  protocol?: string;
+  hostname?: string;
+  headers: Record<string, string | string[] | undefined>;
 }
 
 /**
@@ -186,7 +190,12 @@ export class StorageController {
   ): Promise<void> {
     // `plan` throws every 4xx before we touch the reply, so the status
     // line is never committed ahead of a failure.
-    const plan = await this.bulk.plan({ slug, includeManifest: manifest, user: req.user });
+    const plan = await this.bulk.plan({
+      slug,
+      includeManifest: manifest,
+      user: req.user,
+      origin: requestBaseUrl(req),
+    });
     const zip = this.bulk.buildZip(plan);
 
     reply.header('Content-Type', 'application/zip');

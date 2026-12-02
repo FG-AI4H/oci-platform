@@ -874,6 +874,24 @@ function DistributionsStep({ input, issues, patch }: StepProps) {
                 />
               </Field>
             </div>
+            <Field
+              label={t('distributions.sha256')}
+              htmlFor={`wiz-dist-${i}-sha256`}
+              hint={t('distributions.sha256Hint')}
+              error={issues.byField.get(`distributions.${i}.sha256`)}
+            >
+              <Input
+                id={`wiz-dist-${i}-sha256`}
+                className="font-mono"
+                spellCheck={false}
+                autoComplete="off"
+                value={d.sha256 ?? ''}
+                onChange={(e) => {
+                  const v = e.target.value.trim();
+                  update(i, { sha256: v === '' ? undefined : v });
+                }}
+              />
+            </Field>
             <div className="flex justify-end">
               <Button
                 type="button"

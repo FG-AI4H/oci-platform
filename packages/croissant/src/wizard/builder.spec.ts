@@ -83,6 +83,25 @@ describe('manifestWizardInputToCroissant', () => {
     ]);
   });
 
+  it('writes a file checksum in lower case when given (#826)', () => {
+    const out = manifestWizardInputToCroissant(
+      baseInput({
+        distributions: [
+          {
+            croissantId: 'a',
+            name: 'a.csv',
+            encodingFormat: 'text/csv',
+            contentUrl: 'https://example.org/a.csv',
+            sha256: 'AB'.repeat(32),
+          },
+        ],
+      }),
+    );
+    const [file] = out.distribution as Array<Record<string, unknown>>;
+    expect(file?.sha256).toBe('ab'.repeat(32));
+    expect(validate(out).ok).toBe(true);
+  });
+
   it('encodes distributions as FileObjects', () => {
     const out = manifestWizardInputToCroissant(
       baseInput({
@@ -98,7 +117,7 @@ describe('manifestWizardInputToCroissant', () => {
     );
     expect(out.distribution).toEqual([
       {
-        '@type': 'sc:FileObject',
+        '@type': 'cr:FileObject',
         '@id': 'images-zip',
         name: 'images.zip',
         encodingFormat: 'application/zip',

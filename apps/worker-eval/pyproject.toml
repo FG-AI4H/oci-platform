@@ -21,7 +21,11 @@ dependencies = [
 oci-worker-eval = "worker_eval.__main__:main"
 
 [dependency-groups]
-dev = ["pytest>=9.1.1,<10", "ruff>=0.16.1,<0.17"]
+dev = [
+    "mlcroissant>=1.1.1,<2",
+    "pytest>=9.1.1,<10",
+    "ruff>=0.16.1,<0.17",
+]
 
 [build-system]
 requires = ["hatchling>=1.28.0"]

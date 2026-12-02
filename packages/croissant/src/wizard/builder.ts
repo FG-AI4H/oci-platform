@@ -20,24 +20,17 @@
  */
 
 import type { ManifestWizardInput, ManifestWizardProvenance } from '@oci/shared-types';
-import { NS } from '../namespaces/index.js';
+import { CROISSANT_CONTEXT } from '../loadable/index.js';
 import {
   DPV_AI_DATA_COLLECTION,
   DPV_AI_DATA_LABELLING,
   PROVENANCE_CONFORMANCE_TARGET,
 } from '../provenance/schema.js';
 
-const STANDARD_CONTEXT: Record<string, string> = {
-  '@language': 'en',
-  '@vocab': NS.schema,
-  sc: NS.schema,
-  cr: NS.cr,
-  rai: NS.rai,
-  prov: NS.prov,
-  odrl: NS.odrl,
-  dct: NS.dct,
-  bio: NS.bio,
-};
+// The Croissant 1.1 context, terms included (#826): without the term
+// mappings a loader reads the unprefixed Croissant names as schema.org
+// properties. See `loadable/index.ts`.
+const STANDARD_CONTEXT: Record<string, unknown> = { ...CROISSANT_CONTEXT };
 
 /**
  * Build a Croissant 1.1 (or 1.0) JSON-LD document from the wizard's
@@ -112,11 +105,12 @@ export function manifestWizardInputToCroissant(
   // (globs over many files) use the paste-form escape hatch.
   if (input.distributions.length > 0) {
     out.distribution = input.distributions.map((d) => ({
-      '@type': 'sc:FileObject',
+      '@type': 'cr:FileObject',
       '@id': d.croissantId,
       name: d.name,
       encodingFormat: d.encodingFormat,
       contentUrl: d.contentUrl,
+      ...(d.sha256 ? { sha256: d.sha256.toLowerCase() } : {}),
     }));
   }
 

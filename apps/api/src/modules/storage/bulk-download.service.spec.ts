@@ -325,6 +325,54 @@ describe('BulkDownloadService.plan — eligibility filtering', () => {
   });
 });
 
+describe('BulkDownloadService.plan — manifest loadable from the folder (#826)', () => {
+  it('names each shipped file by its archive name, with its checksum', async () => {
+    prisma.client.datasetVersion.findFirst.mockResolvedValue({
+      id: LATEST_VERSION_ID,
+      version: '1.0.0',
+      croissant: {
+        ...CROISSANT,
+        '@context': { '@vocab': 'https://schema.org/', cr: 'http://mlcommons.org/croissant/' },
+        distribution: [
+          {
+            '@type': 'sc:FileObject',
+            '@id': 'IDRiD_001.jpg',
+            contentUrl: '/v2/catalog/datasets/idrid/distributions/a/download',
+          },
+          {
+            '@type': 'cr:FileObject',
+            '@id': 'gated.jpg',
+            contentUrl: '/v2/catalog/datasets/idrid/distributions/b/download',
+          },
+        ],
+      },
+    });
+    prisma.client.distribution.findMany.mockResolvedValue([row({ contentHash: 'AB'.repeat(32) })]);
+
+    const result = await svc.plan({
+      slug: 'idrid',
+      includeManifest: true,
+      user: user(REQUESTER_SUB, 'participant'),
+      origin: 'https://oci.example',
+    });
+
+    const m = result.croissant as {
+      '@context': Record<string, unknown>;
+      distribution: Array<Record<string, unknown>>;
+    };
+    expect(m['@context'].recordSet).toBe('cr:recordSet');
+    expect(m.distribution[0]).toMatchObject({
+      '@type': 'cr:FileObject',
+      contentUrl: result.entries[0]?.filename,
+      sha256: 'ab'.repeat(32),
+    });
+    // Not in the archive: still addressed on the platform.
+    expect(m.distribution[1]?.contentUrl).toBe(
+      'https://oci.example/v2/catalog/datasets/idrid/distributions/b/download',
+    );
+  });
+});
+
 describe('BulkDownloadService.plan — size cap', () => {
   it('proceeds under the cap', async () => {
     process.env.OCI_BULK_DOWNLOAD_MAX_BYTES = '4096';
