@@ -84,7 +84,11 @@
     "download": "download",
     "downloadAria": "Download {file} from platform storage",
     "open": "open",
-    "openAria": "Open {file} on upstream host (opens in new tab)"
+    "openAria": "Open {file} on upstream host (opens in new tab)",
+    "showing": "Showing the first {shown, number} of {total, number} files.",
+    "showingAll": "Showing all {total, number} files.",
+    "showAll": "Show all {total, number} files",
+    "showFirst": "Show only the first {shown, number} files"
   },
   "versions": {
     "title": "Version history",

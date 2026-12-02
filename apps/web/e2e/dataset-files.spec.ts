@@ -92,6 +92,53 @@ test.describe('dataset files card', () => {
     await expect(trigger).toBeFocused();
   });
 
+  test('anonymous: a long list shows its first files, and the rest on request', async ({
+    page,
+  }) => {
+    await gotoDataset(page);
+
+    const rows = page.locator('a[href*="/distributions/"][href$="/download"]');
+    const previews = page.getByRole('button', { name: /^Preview / });
+    const toggle = page.getByRole('button', { name: 'Show all 30 files' });
+
+    // Collapsed: the first 20 of the 30 files, said in words. The
+    // collapsed list is server-rendered, so it is there before any
+    // script runs.
+    await expect(rows).toHaveCount(20);
+    await expect(page.getByText('Showing the first 20 of 30 files.')).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    const firstLabels = await rows.evaluateAll((links) =>
+      links.map((a) => a.getAttribute('aria-label')),
+    );
+
+    // The toggle names the list it controls.
+    const listId = await toggle.getAttribute('aria-controls');
+    expect(listId).toBeTruthy();
+    await expect(page.locator(`[id="${listId}"]`)).toHaveCount(1);
+
+    // Keyboard: Enter expands, and focus stays on the same button.
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    const collapse = page.getByRole('button', { name: 'Show only the first 20 files' });
+    await expect(collapse).toBeFocused();
+    await expect(collapse).toHaveAttribute('aria-expanded', 'true');
+    await expect(rows).toHaveCount(30);
+    await expect(page.getByText('Showing all 30 files.')).toBeVisible();
+
+    // The first rows stay first, and the rows added on request work
+    // like them: a download link and a preview each.
+    const allLabels = await rows.evaluateAll((links) =>
+      links.map((a) => a.getAttribute('aria-label')),
+    );
+    expect(allLabels.slice(0, 20)).toEqual(firstLabels);
+    await expect(previews).toHaveCount(30);
+
+    // And back.
+    await page.keyboard.press('Space');
+    await expect(toggle).toBeFocused();
+    await expect(rows).toHaveCount(20);
+  });
+
   test('anonymous: preview closes on the close button and on backdrop click', async ({ page }) => {
     await gotoDataset(page);
 

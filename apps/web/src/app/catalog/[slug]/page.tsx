@@ -38,12 +38,7 @@ import {
 import { lookupDuoTerm } from '@oci/croissant';
 import { auth } from '../../../auth';
 import { apiFetch } from '../../../lib/api';
-import {
-  isPlatformHosted,
-  isPreviewableImage,
-  summariseBulkDownload,
-  filesWithoutChecksum,
-} from '../../../lib/dataset-files';
+import { fileRows, filesWithoutChecksum, summariseBulkDownload } from '../../../lib/dataset-files';
 import { datasetJsonLd } from '../../../lib/dataset-jsonld';
 import { heldImageCount, seriesRows, type SeriesWords } from '../../../lib/dicom-series';
 import { getFormatters } from '../../../i18n/server';
@@ -55,7 +50,7 @@ import { BulkDownload } from './bulk-download';
 import { CreateCampaignCta } from './create-campaign-cta';
 import { ToolsetsCard } from '../../toolsets/toolsets-card';
 import { DatasetModelsCard } from './dataset-models-card';
-import { ImagePreviewButton } from './image-preview';
+import { FileList } from './file-list';
 import { JsonTree } from './json-tree';
 import { ManifestFullView } from './manifest-full-view';
 import { ManifestTabs } from './manifest-tabs';
@@ -633,90 +628,12 @@ export default async function DatasetDetailPage({
                   unknownSizeCount={bulk.unknownSizeCount}
                 />
 
-                <div className="space-y-2">
-                  {detail.distributions.map((d, i) => {
-                    const platformHosted = isPlatformHosted(d.contentUrl);
-                    // `filename` is derived server-side from the storage
-                    // key (or the upstream URL); `croissantId` is a bare
-                    // UUID for anything uploaded through the platform, so
-                    // it's the fallback, never the headline.
-                    const label = d.filename ?? d.croissantId;
-                    const meta = [
-                      d.contentType,
-                      d.contentSizeBytes !== null ? f.bytes(d.contentSizeBytes) : null,
-                    ]
-                      .filter((part): part is string => part !== null)
-                      .join(' · ');
-                    return (
-                      <div
-                        key={d.id}
-                        className={
-                          'flex flex-col gap-3 rounded-md p-3 sm:flex-row sm:items-center sm:justify-between' +
-                          (i % 2 === 0 ? ' bg-[var(--color-subtle)]' : '')
-                        }
-                      >
-                        <div className="min-w-0 space-y-1">
-                          <p className="font-mono text-sm font-medium break-all text-[var(--color-foreground)]">
-                            {label}
-                          </p>
-                          <p className="text-xs text-[var(--color-muted-foreground)]">
-                            {d.contentType}
-                            {d.contentSizeBytes !== null
-                              ? ` · ${f.bytes(d.contentSizeBytes)}`
-                              : null}
-                            {d.contentHash ? (
-                              <>
-                                {' · '}
-                                <span className="font-mono">
-                                  sha256:{d.contentHash.slice(0, 12)}…
-                                </span>
-                              </>
-                            ) : null}
-                          </p>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-2">
-                          {d.requiresAccess ? (
-                            <Badge tone="warning">{t('files.requiresAccess')}</Badge>
-                          ) : platformHosted ? (
-                            <>
-                              <Badge tone="success">{t('files.hosted')}</Badge>
-                              {isPreviewableImage(d) ? (
-                                <ImagePreviewButton
-                                  filename={label}
-                                  src={`/catalog/${detail.slug}/distributions/${d.id}/download`}
-                                  meta={meta}
-                                />
-                              ) : null}
-                              <a
-                                href={`/catalog/${detail.slug}/distributions/${d.id}/download`}
-                                aria-label={t('files.downloadAria', { file: label })}
-                                className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-sm font-medium text-[var(--color-primary)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] sm:min-h-0"
-                              >
-                                <span>{t('files.download')}</span>
-                              </a>
-                            </>
-                          ) : d.contentUrl ? (
-                            <>
-                              <Badge tone="neutral">{t('files.upstream')}</Badge>
-                              <a
-                                href={d.contentUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                aria-label={t('files.openAria', { file: label })}
-                                className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-sm font-medium text-[var(--color-primary)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] sm:min-h-0"
-                              >
-                                <span>{t('files.open')}</span>
-                                <ExternalLinkIcon size={14} />
-                              </a>
-                            </>
-                          ) : (
-                            <Badge tone="neutral">{t('files.noUrl')}</Badge>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                {/* The rows go to the client list once, as plain data;
+                    it shows the first ones and the rest on request. */}
+                <FileList
+                  slug={detail.slug}
+                  rows={fileRows(detail.distributions, (n) => f.bytes(n))}
+                />
               </CardContent>
             </Card>
           ) : null}

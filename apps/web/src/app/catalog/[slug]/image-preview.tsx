@@ -22,8 +22,8 @@ interface Props {
  * inline in a modal instead of making the researcher download 30 JPEGs
  * to find out which one they wanted.
  *
- * Only the trigger + dialog state live on the client; the row itself
- * stays in the server component. The dialog is mounted only while it's
+ * Only the trigger + dialog state live here; the row around it is
+ * `FileList`'s. The dialog is mounted only while it's
  * open: a closed `<dialog>` is `display: none`, but the browser fetches
  * its `<img>` anyway, so keeping 30 of them mounted would mean 30
  * presigned-URL round trips on page load — and 30 copies of the
