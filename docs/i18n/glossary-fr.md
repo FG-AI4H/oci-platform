@@ -346,7 +346,7 @@ clinical usage a radiologist reads in a diagnostic-accuracy study.
 
 ## Guides and help
 
-Added with the French guides for participants and reviewers
+Added with the French guides for participants, reviewers, hosts, readers and administrators
 ([#655](https://github.com/FG-AI4H/oci-platform/issues/655)). Every row is a draft.
 
 | English                                      | French (draft)                                                                       | Source | Reviewer |
@@ -362,6 +362,12 @@ Added with the French guides for participants and reviewers
 | Hash chain / verify the chain                | Chaînage des empreintes / vérifier la chaîne                                         | new    |          |
 | Small group not shown (subgroup suppression) | Petit groupe non communiqué                                                          | new    |          |
 | IMDRF                                        | IMDRF (forum international des autorités de réglementation des dispositifs médicaux) | new    |          |
+| Task supervisor (`task-supervisor`)          | Superviseur de la lecture                                                            | new    |          |
+| Administrator / operator                     | Administrateur                                                                       | new    |          |
+| Demo seed (seed profile)                     | Jeu de démonstration                                                                 | new    |          |
+| Reset (of the workshop seed)                 | Remise à zéro                                                                        | new    |          |
+| Smoke check                                  | Contrôle (avant une séance)                                                          | new    |          |
+| Dataset record (catalogue entry)             | Fiche de jeu de données                                                              | new    |          |
 
 ## Open points for the reviewer
 

@@ -51,7 +51,7 @@ export default async function HelpPage() {
                     <CardHeader>
                       <CardTitle as="h3">
                         <a
-                          href={guideUrl(guide.path, locale)}
+                          href={guideUrl(guide, locale)}
                           target="_blank"
                           rel="noreferrer"
                           className={LINK}

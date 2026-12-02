@@ -1,5 +1,7 @@
 # Working on tasks
 
+Version française, for reading single images, with the French keyboard and the campaign manager's agreement card and export: [reading-images.fr.md](./reading-images.fr.md).
+
 The per-task lifecycle from your point of view. The diagrams below are simplified — see [the 3-gate workflow](./3-gate-workflow.md) for the full state machine.
 
 ## Lifecycle

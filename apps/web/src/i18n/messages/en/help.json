@@ -1,13 +1,28 @@
 {
   "metaTitle": "Help — OCI Platform",
-  "metaDescription": "Guides for evaluation participants, reviewers and regulators: submitting predictions, declaring a model, reading an evidence summary.",
+  "metaDescription": "Guides for each role: publishing a dataset, reading images, submitting predictions, declaring a model, reviewing an evaluation method, reading an evidence summary, running the platform.",
   "heading": "Help",
   "lead": "Short guides to the platform, each one about five minutes to read. They open on GitHub, where the platform’s documentation is kept.",
   "sections": {
+    "data": "Publishing data",
+    "reading": "Reading images",
     "participants": "Taking part in an evaluation",
-    "reviewers": "Reading the evidence"
+    "reviewers": "Reviewing a method, reading the evidence",
+    "operators": "Running the platform"
   },
   "guides": {
+    "publishing": {
+      "title": "Publishing a dataset",
+      "description": "Creating the draft, writing the manifest with its provenance and access conditions, and what publishing a version does."
+    },
+    "reading": {
+      "title": "Working on reading tasks",
+      "description": "For readers and arbiters: the queue, starting and skipping, answering from the keyboard, and arbitration."
+    },
+    "readingCt": {
+      "title": "Reading a CT series",
+      "description": "Moving through the images of an exam, setting the window, and what your answer records."
+    },
     "submitting": {
       "title": "Submitting predictions to an evaluation",
       "description": "The template, the format check, choosing your model card, and what each measure on the result page means."
@@ -16,9 +31,17 @@
       "title": "Declaring a model",
       "description": "The five steps of the model card form, the intended-use statement, and why the risk tier is derived."
     },
+    "reviewing": {
+      "title": "Reviewing an evaluation method",
+      "description": "For evaluation reviewers: the review queue, what to check, approving or rejecting with a rationale, and why results stay provisional until then."
+    },
     "evidence": {
       "title": "Reading an evidence summary",
       "description": "For reviewers, regulators and decision-makers: the seven sections, the gaps, the small groups that are not shown, and what the trace proves."
+    },
+    "operating": {
+      "title": "Running the platform",
+      "description": "For administrators: the operator guides, from accounts and roles to held DICOM images, the audit trail and the demo seed."
     }
   },
   "opensOnGitHub": "opens on GitHub",
