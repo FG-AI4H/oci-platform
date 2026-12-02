@@ -134,9 +134,14 @@ describe('EvaluationController Croissant Tasks routes (#803)', () => {
     );
   });
 
-  it('serves the results as a JSON-LD graph, empty when nothing is published', async () => {
-    const { c } = withDetail();
+  it('serves the results from the service, on the public origin of the request', async () => {
+    const getTaskResultsExport = vi.fn(async () => ({ '@graph': [] }));
+    const c = new EvaluationController({ getTaskResultsExport } as unknown as EvaluationService);
     const doc = await c.croissantResults('idrid-dr-grading' as never, fwdReq);
+    expect(getTaskResultsExport).toHaveBeenCalledWith(
+      'idrid-dr-grading',
+      'https://dev.oci.ai4h.net',
+    );
     expect(doc['@graph']).toEqual([]);
   });
 });
