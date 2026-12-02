@@ -1,6 +1,6 @@
 # Runbook: a stable `dev` for the radiology workshop, 17 and 18 December 2026
 
-The December 2026 radiology workshop runs hands-on on `dev` (`https://dev.oci.ai4h.net`), the only deployed environment (#640, #641). This runbook covers what keeps `dev` still for those two days: the deploy freeze, a database snapshot and how to restore one, the extra API task, and the check to run each morning.
+The December 2026 radiology workshop runs hands-on on `dev` (`https://dev.oci.ai4h.net`), the only deployed environment (#640, #641). This runbook covers what keeps `dev` still for those two days: the deploy freeze, a database snapshot and how to restore one, the extra API task, and the check to run each morning. What happens in the room, session by session, is in the [run sheet](./workshop-2026-12.md).
 
 | When                  | What                                                                               | Section                                         |
 | --------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------- |

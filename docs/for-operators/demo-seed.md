@@ -81,7 +81,7 @@ Rules: the same as for `demo.sql` (replayable, a second run changes no row, slug
 
 ## The `radiology-workshop` profile
 
-Content for the December 2026 radiology workshop ([#644](https://github.com/FG-AI4H/oci-platform/issues/644)). Off on every environment until the real images have been prepared.
+Content for the December 2026 radiology workshop ([#644](https://github.com/FG-AI4H/oci-platform/issues/644)). Off on every environment until the real images have been prepared. How the room uses it, session by session, and when the reset runs: [the facilitator's run sheet](../runbooks/workshop-2026-12.md).
 
 | Object          | Slug                         | What it is                                                                                                                                   |
 | --------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -97,7 +97,7 @@ Content for the December 2026 radiology workshop ([#644](https://github.com/FG-A
 - **Pinned** to version 1.0.0 of the slice.
 - **Labels**, the answers a reader can give (`workflowConfig.classificationLabels`, [#646](https://github.com/FG-AI4H/oci-platform/issues/646)): « Absent » on key 1 and « Présent » on key 2, stored as `0` and `1`, the classes of the evaluation task, and « Non interprétable » on key 0, stored as `cannot-assess`. Readers may add a comment. A campaign seeded before the labels existed gets them on the next replay; a declared set is never overwritten.
 - **Tasks.** The seed creates one task per image flagged `"campaign": true` in `selection.json`, 60 in all. Creating them from the campaign page is not possible here: `tasks/from-dataset` selects by file-name prefix and a count, and the reading subset is a balanced draw spread over the whole slice. Each task points at `file:<distribution id>`, the hosted image in the pinned version. The SQL finds that id from the file's name and sha256, so it holds when the real images replace the stand-in, and it fails the seed if an image of the subset is not hosted in the pinned version. A replay never adds a task twice.
-- **Status READY.** Readers are served only while the campaign is RUNNING. The facilitator presses **Start** on the campaign page in the room (a campaign manager account); until then a reader's queue says the campaign is not running yet.
+- **Status READY.** Readers are served only while the campaign is RUNNING. A campaign manager presses **Start campaign** (« Lancer la campagne ») on the campaign page in the room; until then a reader's queue says the campaign is not running yet.
 
 **Not created by the seed:**
 
@@ -147,7 +147,7 @@ Nothing below downloads anything by itself except `fetch --base-url`. Each downl
 
 ### Reset
 
-Removes what people created **on the workshop objects**, between the rehearsal and the first day, or between two days: evaluation submissions on the task, and on the campaign every assignment (readers' answers, arbitration answers, images still open, expired and skipped ones) and the calibration flags. The 60 tasks are put back at the first reading, and a running or completed campaign goes back to READY, as seeded: the facilitator presses **Start** again for the next session. **Kept:** accounts, the dataset and its files, the answer key, the campaign with its pinned version, labels, 60 tasks and instructions, the model cards, everything on every other dataset, task and campaign, and the audit trail.
+Removes what people created **on the workshop objects**, between the rehearsal and the first day, or between two days: evaluation submissions on the task, and on the campaign every assignment (readers' answers, arbitration answers, images still open, expired and skipped ones) and the calibration flags. The 60 tasks are put back at the first reading, and a running or completed campaign goes back to READY, as seeded: a campaign manager presses **Start campaign** again for the next session. **Kept:** accounts, the dataset and its files, the answer key, the campaign with its pinned version, labels, 60 tasks and instructions, the model cards, everything on every other dataset, task and campaign, and the audit trail.
 
 **Not reset: the method review.** A decision recorded on `oci-predictions-scoring` during the rehearsal stays: a decision is published with its reason and is not undone. To run the review exercise again, an administrator declares a new version of the method with the same declarations and the next number. New submissions are pinned to it, and are provisional until a reviewer approves it, on every predictions task of the environment. Results already scored keep the version they were pinned to.
 
