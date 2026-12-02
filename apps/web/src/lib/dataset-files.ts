@@ -96,3 +96,34 @@ export function summariseBulkDownload(distributions: Distribution[]): BulkDownlo
     unknownSizeCount,
   };
 }
+
+/**
+ * Files of the manifest that the Croissant loaders will refuse for want of
+ * a checksum (#826): FileObjects with neither `sha256` nor `md5`, not inside
+ * an archive (`containedIn`), and not hosted here with a checksum the API
+ * adds when it serves the manifest. Returned by name, `@id` when unnamed.
+ */
+export function filesWithoutChecksum(manifest: unknown, distributions: Distribution[]): string[] {
+  if (typeof manifest !== 'object' || manifest === null) return [];
+  const m = new Map(Object.entries(manifest));
+  const files = [m.get('distribution'), m.get('cr:distribution')].flatMap((v) =>
+    Array.isArray(v) ? v : v === undefined ? [] : [v],
+  );
+  const hashed = new Set(
+    distributions.filter((d) => d.contentHash !== null).map((d) => d.croissantId),
+  );
+  const out: string[] = [];
+  for (const raw of files) {
+    if (typeof raw !== 'object' || raw === null) continue;
+    const f = new Map(Object.entries(raw));
+    const types = [f.get('@type')].flat();
+    if (!types.some((t) => typeof t === 'string' && /(^|:|\/)FileObject$/.test(t))) continue;
+    if (f.get('containedIn') !== undefined || f.get('cr:containedIn') !== undefined) continue;
+    if (f.get('sha256') !== undefined || f.get('md5') !== undefined) continue;
+    const id = f.get('@id');
+    if (typeof id === 'string' && hashed.has(id)) continue;
+    const name = f.get('name');
+    out.push(typeof name === 'string' ? name : typeof id === 'string' ? id : '?');
+  }
+  return out;
+}

@@ -17,12 +17,13 @@ const hrefOf = (s: Session | null, key: string) =>
 
 describe('primaryHeaderLinks', () => {
   it('shows a visitor the public links only', () => {
-    expect(keys(null)).toEqual(['catalog', 'models', 'evaluation']);
+    expect(keys(null)).toEqual(['catalog', 'models', 'toolsets', 'evaluation']);
   });
 
   it('shows a plain user neither the review queue nor the audit trail', () => {
-    expect(keys(session())).toEqual(['catalog', 'models', 'evaluation', 'annotation']);
-    expect(keys(session('participant'))).toEqual(['catalog', 'models', 'evaluation', 'annotation']);
+    const plain = ['catalog', 'models', 'toolsets', 'evaluation', 'annotation'];
+    expect(keys(session())).toEqual(plain);
+    expect(keys(session('participant'))).toEqual(plain);
   });
 
   it('takes an evaluation reviewer to the review queue (#776)', () => {
@@ -41,7 +42,7 @@ describe('primaryHeaderLinks', () => {
   });
 
   it('leaves an admin header as it was: both pages are on the /admin page', () => {
-    const before = ['catalog', 'models', 'evaluation', 'annotation', 'inbox', 'admin'];
+    const before = ['catalog', 'models', 'toolsets', 'evaluation', 'annotation', 'inbox', 'admin'];
     expect(keys(session('admin'))).toEqual(before);
     expect(keys(session('host', 'admin'))).toEqual(before);
     // Holding the roles too adds nothing for an admin.
@@ -70,6 +71,7 @@ describe('primaryHeaderLinks', () => {
     expect(keys(session('host', 'evaluation-reviewer', 'regulator'))).toEqual([
       'catalog',
       'models',
+      'toolsets',
       'evaluation',
       'annotation',
       'inbox',
@@ -85,51 +87,59 @@ describe('rowBreakpoint', () => {
   const combinations = Array.from({ length: 2 ** ROLES.length }, (_, mask) =>
     ROLES.filter((_, i) => mask & (2 ** i)),
   );
+  const count = (...roles: string[]) => keys(session(...roles)).length;
 
-  it('keeps the row from xl up to six links', () => {
-    for (const count of [3, 4, 5, 6]) expect(rowBreakpoint(count)).toBe('xl');
+  it('links to the toolsets catalogue for everyone (#840)', () => {
+    expect(hrefOf(null, 'toolsets')).toBe('/toolsets');
   });
 
-  it('holds the menu up to 2xl for seven links', () => {
+  it('French: the row from xl up to six links, from 2xl up to eight', () => {
+    for (const n of [4, 5, 6]) expect(rowBreakpoint(n, 'fr')).toBe('xl');
+    for (const n of [7, 8]) expect(rowBreakpoint(n, 'fr')).toBe('2xl');
+    expect(rowBreakpoint(9, 'fr')).toBe('never');
+  });
+
+  it('English: the row from xl up to eight links', () => {
+    for (const n of [4, 5, 6, 7, 8]) expect(rowBreakpoint(n, 'en')).toBe('xl');
+    expect(rowBreakpoint(9, 'en')).toBe('never');
+    expect(rowBreakpoint(8, 'en-GB')).toBe('xl');
+  });
+
+  it('takes the French rule for a language it has no measurement for', () => {
+    expect(rowBreakpoint(7, 'de')).toBe('2xl');
     expect(rowBreakpoint(7)).toBe('2xl');
   });
 
-  it('keeps the menu at every width beyond seven', () => {
-    expect(rowBreakpoint(8)).toBe('never');
-  });
-
-  it('shows every role combination a row by 2xl', () => {
+  it('shows every role combination a row by 2xl, in both languages', () => {
     for (const roles of combinations) {
-      expect(rowBreakpoint(primaryHeaderLinks(session(...roles)).length)).not.toBe('never');
+      for (const locale of ['en', 'fr']) {
+        expect(rowBreakpoint(count(...roles), locale)).not.toBe('never');
+      }
     }
   });
 
   it('keeps a visitor, a plain user and every single non-admin role on the xl row', () => {
-    expect(rowBreakpoint(keys(null).length)).toBe('xl');
-    for (const roles of [[], ['host'], ['regulator'], ['evaluation-reviewer']]) {
-      expect(rowBreakpoint(keys(session(...roles)).length)).toBe('xl');
+    for (const locale of ['en', 'fr']) {
+      expect(rowBreakpoint(keys(null).length, locale)).toBe('xl');
+      for (const roles of [[], ['host'], ['regulator'], ['evaluation-reviewer']]) {
+        expect(rowBreakpoint(count(...roles), locale)).toBe('xl');
+      }
     }
   });
 
-  it('keeps every six-link set on the xl row, an admin as before', () => {
+  it('holds the French menu up to 2xl for the seven-link sets, an admin included', () => {
     for (const roles of [
       ['admin'],
       ['host', 'admin'],
-      ['admin', 'evaluation-reviewer', 'regulator'],
       ['host', 'evaluation-reviewer'],
       ['evaluation-reviewer', 'regulator'],
       ['host', 'regulator'],
     ]) {
-      const count = keys(session(...roles)).length;
-      expect(count).toBe(6);
-      expect(rowBreakpoint(count)).toBe('xl');
+      expect(count(...roles)).toBe(7);
+      expect(rowBreakpoint(count(...roles), 'fr')).toBe('2xl');
+      expect(rowBreakpoint(count(...roles), 'en')).toBe('xl');
     }
-  });
-
-  it('holds the menu up to 2xl for the one seven-link set', () => {
-    const count = keys(session('host', 'evaluation-reviewer', 'regulator')).length;
-    expect(count).toBe(7);
-    expect(rowBreakpoint(count)).toBe('2xl');
+    expect(count('host', 'evaluation-reviewer', 'regulator')).toBe(8);
   });
 });
 

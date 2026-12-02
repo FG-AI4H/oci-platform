@@ -196,6 +196,8 @@
     "codeLabel": "Python code to load this dataset",
     "copy": "Copy code",
     "copied": "Copied",
-    "install": "Install with <code>pip install mlcroissant</code>."
+    "install": "Install with <code>pip install mlcroissant</code>.",
+    "missingChecksums": "Croissant loaders such as mlcroissant need a checksum (SHA-256 or MD5) for each file, and {count, plural, one {this file has} other {these # files have}} none in the manifest:",
+    "missingChecksumsFix": "Until the host adds the checksums in a new version, the files can be downloaded from their links in the Files card."
   }
 }

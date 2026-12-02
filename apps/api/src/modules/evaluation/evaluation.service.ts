@@ -78,6 +78,7 @@ import { ScoringError } from './scoring.js';
 import { primaryMetricOf, scoreByKind } from './scoring-registry.js';
 import { parseSubgroupResults } from './subgroup-config.js';
 import { scoreSubgroups } from './subgroup-scoring.js';
+import { isExportableResult, toEvaluationResults } from './croissant-tasks.js';
 import { deriveTwoClassDiagnostic } from './two-class-diagnostic.js';
 
 /**
@@ -210,6 +211,20 @@ export class EvaluationService {
       taskKind: r.taskKind,
       submissionCount: r.submissionCount,
     }));
+  }
+
+  /**
+   * The task's published results as Croissant Tasks (#803), each solution
+   * linked to its published model card when it has one (#805).
+   */
+  async getTaskResultsExport(slug: string, baseUrl: string): Promise<Record<string, unknown>> {
+    const detail = await this.getTaskDetail(slug);
+    const ids = detail.submissions.filter(isExportableResult).map((s) => s.id);
+    const cards = await this.repo.findPublishedModelCardsForSubmissions(ids);
+    const modelCards = new Map(
+      cards.map((c) => [c.submissionId, { slug: c.slug, version: c.version }] as const),
+    );
+    return toEvaluationResults(detail, { baseUrl, modelCards });
   }
 
   async getTaskDetail(slug: string): Promise<EvaluationTaskDetail> {

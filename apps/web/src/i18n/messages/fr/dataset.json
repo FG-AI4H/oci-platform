@@ -196,6 +196,8 @@
     "codeLabel": "Code Python pour charger ce jeu de données",
     "copy": "Copier le code",
     "copied": "Copié",
-    "install": "Installation : <code>pip install mlcroissant</code>."
+    "install": "Installation : <code>pip install mlcroissant</code>.",
+    "missingChecksums": "Les chargeurs Croissant comme mlcroissant demandent une somme de contrôle (SHA-256 ou MD5) pour chaque fichier, et {count, plural, one {ce fichier n’en a pas} other {ces # fichiers n’en ont pas}} dans le manifeste :",
+    "missingChecksumsFix": "Tant que l’hébergeur ne les a pas ajoutées dans une nouvelle version, les fichiers se téléchargent par leurs liens dans la carte Fichiers."
   }
 }
