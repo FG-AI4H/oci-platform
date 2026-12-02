@@ -37,7 +37,7 @@ import {
   type SubmitRequestBody,
 } from './dto/submission-body.pipe.js';
 import { requestBaseUrl, type RequestLike } from '../../common/http/request-base-url.js';
-import { toEvaluationResults, toTaskProblem } from './croissant-tasks.js';
+import { toTaskProblem } from './croissant-tasks.js';
 import { ZodPipe } from './dto/zod-pipe.js';
 import { EvaluationService } from './evaluation.service.js';
 
@@ -117,8 +117,7 @@ export class EvaluationController {
     @Param('slug', new ZodPipe(EvaluationTaskSlugSchema)) slug: EvaluationTaskSlug,
     @Req() req: RequestLike,
   ) {
-    const detail = await this.evaluation.getTaskDetail(slug);
-    return toEvaluationResults(detail, { baseUrl: requestBaseUrl(req) });
+    return this.evaluation.getTaskResultsExport(slug, requestBaseUrl(req));
   }
 
   @Get('tasks/:slug/quota')

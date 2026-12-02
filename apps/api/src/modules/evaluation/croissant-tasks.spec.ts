@@ -182,6 +182,33 @@ describe('toEvaluationResults', () => {
     expect(solution['@id']).toBe(`${BASE}/evaluation/idrid-dr-grading/submissions/${kept.id}`);
   });
 
+  it('names the method as the implementation when no model card is linked', () => {
+    const solution = graph[0]?.['croissant:evaluatedSolution'] as Record<string, unknown>;
+    expect(solution['croissant:implementation']).toEqual({
+      '@type': 'schema:SoftwareApplication',
+      '@id': `${BASE}/evaluation/idrid-dr-grading/submissions/${kept.id}#method`,
+      'schema:name': kept.methodName,
+    });
+  });
+
+  it('points the implementation at the published model card when linked (#805)', () => {
+    const linked = toEvaluationResults(grading({ submissions: [kept] }), {
+      baseUrl: BASE,
+      modelCards: new Map([[kept.id, { slug: 'dr-grader', version: '1.2.0' }]]),
+    });
+    const [task] = linked['@graph'] as Record<string, unknown>[];
+    const solution = task?.['croissant:evaluatedSolution'] as Record<string, unknown>;
+    expect(solution['schema:name']).toBe(kept.methodName);
+    expect(solution['croissant:implementation']).toEqual({
+      '@type': 'schema:SoftwareApplication',
+      // The same @id as the card in the model-card index (#860).
+      '@id': `${BASE}/v2/prediction/model-cards/dr-grader`,
+      'schema:name': 'dr-grader',
+      'schema:version': '1.2.0',
+      'schema:url': `${BASE}/models/dr-grader`,
+    });
+  });
+
   it('reports each metric against the MetricSpec of the problem', () => {
     const results = graph[0]?.['croissant:evaluationResults'] as Record<string, unknown>[];
     expect(results[0]).toEqual({
