@@ -51,8 +51,6 @@ import { CreateCampaignCta } from './create-campaign-cta';
 import { ToolsetsCard } from '../../toolsets/toolsets-card';
 import { DatasetModelsCard } from './dataset-models-card';
 import { FileList } from './file-list';
-import { JsonTree } from './json-tree';
-import { ManifestFullView } from './manifest-full-view';
 import { ManifestTabs } from './manifest-tabs';
 import { ProvenanceCard } from './provenance-card';
 import { SeriesViewButton } from './series-viewer';
@@ -516,8 +514,7 @@ export default async function DatasetDetailPage({
                     <ProvenanceCard manifest={detail.croissant} />
                   </div>
                 }
-                full={<ManifestFullView manifest={detail.croissant} />}
-                raw={<JsonTree value={detail.croissant} />}
+                manifest={detail.croissant}
               />
             </CardContent>
           </Card>

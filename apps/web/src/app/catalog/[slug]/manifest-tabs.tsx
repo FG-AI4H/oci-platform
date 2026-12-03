@@ -2,14 +2,20 @@
 
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { JsonTree } from './json-tree';
+import { ManifestFullView } from './manifest-full-view';
 
 /**
  * Three-tab switcher for the manifest section (PR L.2). Inline state,
  * no URL routing — the tab choice is ephemeral; users pick the view
  * they need for the current scroll session, no value to share.
  *
- * Server-component children are passed through verbatim; the client
- * boundary is just the tab list + visibility toggle.
+ * The Summary is server-rendered and passed through verbatim. The Full
+ * and Raw views are rendered here, from the one `manifest` prop, and
+ * only for the tab that is open (#849): passing them in as pre-rendered
+ * server elements put both element trees in the page's RSC payload —
+ * about a megabyte for a manifest with a few hundred files — even
+ * though neither is on screen until its tab is clicked.
  */
 
 type TabId = 'summary' | 'full' | 'raw';
@@ -19,11 +25,11 @@ const TABS: ReadonlyArray<TabId> = ['summary', 'full', 'raw'];
 
 interface Props {
   summary: ReactNode;
-  full: ReactNode;
-  raw: ReactNode;
+  /** The Croissant manifest as stored; sent to the browser once. */
+  manifest: unknown;
 }
 
-export function ManifestTabs({ summary, full, raw }: Props) {
+export function ManifestTabs({ summary, manifest }: Props) {
   const t = useTranslations('Dataset');
   const [active, setActive] = useState<TabId>('summary');
 
@@ -55,8 +61,8 @@ export function ManifestTabs({ summary, full, raw }: Props) {
 
       <div role="tabpanel">
         {active === 'summary' ? summary : null}
-        {active === 'full' ? full : null}
-        {active === 'raw' ? raw : null}
+        {active === 'full' ? <ManifestFullView manifest={manifest} /> : null}
+        {active === 'raw' ? <JsonTree value={manifest} /> : null}
       </div>
     </div>
   );
