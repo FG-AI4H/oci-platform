@@ -8,185 +8,67 @@ import type { DicomUndecidedFinding } from '@oci/shared-types';
  * plain words, and needs to know what kind of finding it is: a value
  * to look at, or something about the file as a whole that has no value
  * to show.
+ *
+ * The plain words are in the message catalogue (#654), under
+ * `HeldImages.kinds.<keyword>.label` and `.hint`, in the interface
+ * language; this table says which keywords have them and which have a
+ * value to show.
  */
+const KNOWN_KINDS = {
+  PatientName: { hasValue: true },
+  PatientID: { hasValue: true },
+  OtherPatientIDs: { hasValue: true },
+  OtherPatientNames: { hasValue: true },
+  PatientBirthDate: { hasValue: true },
+  PatientAddress: { hasValue: true },
+  PatientTelephoneNumbers: { hasValue: true },
+  AccessionNumber: { hasValue: true },
+  InstitutionName: { hasValue: true },
+  InstitutionAddress: { hasValue: true },
+  ReferringPhysicianName: { hasValue: true },
+  PerformingPhysicianName: { hasValue: true },
+  OperatorsName: { hasValue: true },
+  StudyDate: { hasValue: true },
+  SeriesDate: { hasValue: true },
+  AcquisitionDate: { hasValue: true },
+  ContentDate: { hasValue: true },
+  AcquisitionDateTime: { hasValue: true },
+  InstanceCreationDate: { hasValue: true },
+  DeviceSerialNumber: { hasValue: true },
+  StationName: { hasValue: true },
+  PrivateTags: { hasValue: true },
+  BurnedInAnnotation: { hasValue: false },
+  DataAfterPixelData: { hasValue: false },
+  SequenceDepthExceeded: { hasValue: false },
+} as const satisfies Record<string, { hasValue: boolean }>;
+
+/** A DICOM keyword this screen names in plain words. */
+export type KnownFindingAttribute = keyof typeof KNOWN_KINDS;
+
+/** Every keyword named in plain words, for the message catalogue's tests. */
+export const KNOWN_FINDING_ATTRIBUTES = Object.keys(KNOWN_KINDS) as KnownFindingAttribute[];
+
 export interface FindingKind {
-  label: string;
-  /** What the operator has to consider before accepting it. */
-  hint: string;
+  /**
+   * The keyword when its plain words are in the catalogue; null for a
+   * keyword this screen does not know yet, which is shown as it is.
+   */
+  known: KnownFindingAttribute | null;
   /** False for findings about the file as a whole. */
   hasValue: boolean;
 }
 
-const KINDS: ReadonlyMap<string, FindingKind> = new Map([
-  [
-    'PatientName',
-    { label: 'Patient name', hint: 'A code is fine. A name is not.', hasValue: true },
-  ],
-  [
-    'PatientID',
-    {
-      label: 'Patient ID',
-      hint: 'A study code is fine. A hospital number is not.',
-      hasValue: true,
-    },
-  ],
-  [
-    'OtherPatientIDs',
-    {
-      label: 'Other patient IDs',
-      hint: 'A study code is fine. A hospital number is not.',
-      hasValue: true,
-    },
-  ],
-  [
-    'OtherPatientNames',
-    { label: 'Other patient names', hint: 'A code is fine. A name is not.', hasValue: true },
-  ],
-  [
-    'PatientBirthDate',
-    {
-      label: 'Patient birth date',
-      hint: 'A real birth date identifies. A shifted or truncated one may not.',
-      hasValue: true,
-    },
-  ],
-  ['PatientAddress', { label: 'Patient address', hint: 'Should be empty.', hasValue: true }],
-  [
-    'PatientTelephoneNumbers',
-    { label: 'Patient telephone', hint: 'Should be empty.', hasValue: true },
-  ],
-  [
-    'AccessionNumber',
-    {
-      label: 'Accession number',
-      hint: 'A hospital accession number links back to the record.',
-      hasValue: true,
-    },
-  ],
-  [
-    'InstitutionName',
-    {
-      label: 'Institution name',
-      hint: 'Acceptable only if the host agreed to be named.',
-      hasValue: true,
-    },
-  ],
-  [
-    'InstitutionAddress',
-    {
-      label: 'Institution address',
-      hint: 'Acceptable only if the host agreed to be named.',
-      hasValue: true,
-    },
-  ],
-  [
-    'ReferringPhysicianName',
-    {
-      label: 'Referring physician',
-      hint: 'A staff name. Should be empty or a code.',
-      hasValue: true,
-    },
-  ],
-  [
-    'PerformingPhysicianName',
-    {
-      label: 'Performing physician',
-      hint: 'A staff name. Should be empty or a code.',
-      hasValue: true,
-    },
-  ],
-  [
-    'OperatorsName',
-    { label: 'Operator', hint: 'A staff name. Should be empty or a code.', hasValue: true },
-  ],
-  [
-    'StudyDate',
-    { label: 'Study date', hint: 'A shifted date is fine. The real date is not.', hasValue: true },
-  ],
-  [
-    'SeriesDate',
-    { label: 'Series date', hint: 'A shifted date is fine. The real date is not.', hasValue: true },
-  ],
-  [
-    'AcquisitionDate',
-    {
-      label: 'Acquisition date',
-      hint: 'A shifted date is fine. The real date is not.',
-      hasValue: true,
-    },
-  ],
-  [
-    'ContentDate',
-    {
-      label: 'Content date',
-      hint: 'A shifted date is fine. The real date is not.',
-      hasValue: true,
-    },
-  ],
-  [
-    'AcquisitionDateTime',
-    {
-      label: 'Acquisition date and time',
-      hint: 'A shifted date is fine. The real date, or the real time with it, is not.',
-      hasValue: true,
-    },
-  ],
-  [
-    'InstanceCreationDate',
-    {
-      label: 'File creation date',
-      hint: 'A shifted date is fine. The real date is not.',
-      hasValue: true,
-    },
-  ],
-  [
-    'DeviceSerialNumber',
-    { label: 'Device serial number', hint: 'Names one scanner, and so one site.', hasValue: true },
-  ],
-  ['StationName', { label: 'Station name', hint: 'Often names a room or a site.', hasValue: true }],
-  [
-    'PrivateTags',
-    {
-      label: 'Private tags',
-      hint: 'Vendor fields the check cannot read. The value lists their groups.',
-      hasValue: true,
-    },
-  ],
-  [
-    'BurnedInAnnotation',
-    {
-      label: 'Burned-in annotation',
-      hint: 'The file says text is drawn into the picture. Look at the images.',
-      hasValue: false,
-    },
-  ],
-  [
-    'DataAfterPixelData',
-    {
-      label: 'Content after the picture',
-      hint: 'Something follows the pixel data that the check did not read.',
-      hasValue: false,
-    },
-  ],
-  [
-    'SequenceDepthExceeded',
-    {
-      label: 'Deeply nested content',
-      hint: 'Sequences nested deeper than the check goes.',
-      hasValue: false,
-    },
-  ],
-]);
+function isKnown(attribute: string): attribute is KnownFindingAttribute {
+  return Object.hasOwn(KNOWN_KINDS, attribute);
+}
 
 export function findingKind(attribute: string): FindingKind {
-  return (
-    KINDS.get(attribute) ?? {
-      // A keyword this screen does not know yet: show it as it is.
-      label: attribute,
-      hint: 'A populated attribute that de-identification normally removes.',
-      hasValue: true,
-    }
-  );
+  if (isKnown(attribute)) {
+    // eslint-disable-next-line security/detect-object-injection -- a key of the const table, checked above
+    return { known: attribute, hasValue: KNOWN_KINDS[attribute].hasValue };
+  }
+  // A keyword this screen does not know yet: show it as it is.
+  return { known: null, hasValue: true };
 }
 
 /** How a finding travels through a form: `attribute:digest`. */
@@ -225,9 +107,4 @@ export function groupFindings(findings: readonly DicomUndecidedFinding[]): Findi
     groups.set(finding.attribute, group);
   }
   return [...groups.values()];
-}
-
-/** "1 image" / "12 images". */
-export function countOf(n: number, one: string, many: string): string {
-  return `${n} ${n === 1 ? one : many}`;
 }

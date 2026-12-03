@@ -330,6 +330,43 @@ read by the `regulator` accounts. Every row is a draft. Event type identifiers
 | Export / download CSV                            | Export / télécharger le CSV                       | new    |          |
 | Admin (back link)                                | Administration                                    | new    |          |
 
+## Administration pages
+
+Added with the administration home, user and group management, the held DICOM images and the
+platform settings. Every row is a draft. Group names (`annotator`, `campaign-manager`…) are
+identifiers and stay as they are; the page shows a French description next to each. DICOM keywords
+(`PatientID`, `StudyDate`…) and the values read from a header are never translated; the plain-words
+name the review screen gives each keyword is.
+
+| English                                           | French (draft)                                                 | Source | Reviewer |
+| ------------------------------------------------- | -------------------------------------------------------------- | ------ | -------- |
+| Operator workflow (page eyebrow)                  | Espace opérateur                                               | repo   |          |
+| User & group management                           | Utilisateurs et groupes                                        | new    |          |
+| Group membership / current groups                 | Appartenance aux groupes / groupes actuels                     | new    |          |
+| Grant / revoke (a group)                          | Attribuer / retirer; the change → « attribution », « retrait » | new    |          |
+| Apply (one group’s row)                           | Appliquer                                                      | new    |          |
+| Recent group changes                              | Modifications récentes des groupes                             | new    |          |
+| Principal / subject (`sub`)                       | Compte / identifiant (sub)                                     | new    |          |
+| User pool (Cognito)                               | Annuaire Cognito                                               | new    |          |
+| Last seen                                         | Dernière activité                                              | new    |          |
+| Account status: confirmed / force change password | Confirmé / mot de passe à changer                              | new    |          |
+| Held images / datasets to review                  | Images retenues / jeux de données à examiner                   | repo   |          |
+| Findings to decide / decisions recorded           | Constats à décider / décisions enregistrées                    | new    |          |
+| Release (a held image) / still held               | Libérer / reste retenue                                        | new    |          |
+| Reason (for accepting findings)                   | Justification                                                  | new    |          |
+| Accept the selected findings                      | Accepter les constats sélectionnés                             | new    |          |
+| Burned-in annotation                              | Annotation incrustée                                           | new    |          |
+| Private tags (DICOM)                              | Balises privées                                                | new    |          |
+| Accession number                                  | Numéro d’accession                                             | new    |          |
+| Referring / performing physician                  | Médecin prescripteur / médecin ayant réalisé l’examen          | new    |          |
+| Operator (DICOM `OperatorsName`)                  | Manipulateur                                                   | new    |          |
+| Platform settings / settings (admin)              | Paramètres de la plateforme / paramètres                       | new    |          |
+| Maintenance banner                                | Bandeau de maintenance                                         | new    |          |
+| Visible from / visible until                      | Visible à partir du / visible jusqu’au                         | new    |          |
+| Tone (of the banner): info / warning / danger     | Niveau : information / avertissement / danger                  | new    |          |
+| Federation peers                                  | Catalogues fédérés                                             | new    |          |
+| Review queue (admin tile)                         | Revues                                                         | new    |          |
+
 ## Models
 
 | English                                                                               | French (draft)                                                                                      | Source | Reviewer |
@@ -435,3 +472,11 @@ Added with the French guides for participants, reviewers, hosts, readers and adm
 - **Flag types.** « Compétence » (skill) and « dérive » (drift) translate the two kinds of
   calibration flag literally; the legend under the table explains them.
 - **Payload.** « Contenu » for an audit event's payload, rather than the technical « charge utile ».
+- **DICOM attribute names.** The held-images screen names each keyword in plain French (« Nom du
+  patient », « Numéro d’accession », « Manipulateur » for `OperatorsName`). A radiologist or PACS
+  administrator may prefer the names of the French edition of the DICOM standard, or the keyword
+  itself next to the plain words.
+- **User pool.** « Annuaire Cognito » rather than AWS’s own French « groupe d’utilisateurs », which
+  would clash with the platform’s groups.
+- **Banner tone.** « Niveau » for the maintenance banner’s tone (information, avertissement,
+  danger); « ton » is literal but reads oddly.

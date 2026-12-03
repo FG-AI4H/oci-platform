@@ -1,0 +1,43 @@
+{
+  "metaTitle": "Settings — OCI Admin",
+  "back": "Admin",
+  "eyebrow": "Platform parameters",
+  "title": "Settings",
+  "intro": "Operator-managed parameters that apply across the whole instance. First-cut: a site-wide maintenance banner. Tool-integration registry (#214) and tier-aware license defaults (#235 phase 2) land here as those issues close.",
+  "bannerTitle": "Maintenance banner",
+  "bannerDescription": "Renders above the site header for every visitor (anonymous and authenticated) while `now` is between visible-from and visible-until.",
+  "lastUpdated": "Last updated <when>{time}</when>.",
+  "lastUpdatedBy": "Last updated <when>{time}</when> by <who>{user}</who>.",
+  "form": {
+    "tone": {
+      "info": "Info — normal-priority notice",
+      "warning": "Warning — degraded service / scheduled maintenance",
+      "danger": "Danger — incident / outage"
+    },
+    "failed": "Could not save settings",
+    "show": "Show site-wide maintenance banner",
+    "message": "Message",
+    "messageHint": "Plain text shown above the site header. <= 280 characters.",
+    "messagePlaceholder": "e.g. Scheduled maintenance 02:00–03:00 UTC; uploads may briefly fail.",
+    "toneLegend": "Tone",
+    "visibleFrom": "Visible from",
+    "visibleFromHint": "UTC. The banner only shows after this time.",
+    "visibleUntil": "Visible until",
+    "visibleUntilHint": "UTC. The banner disappears at this time.",
+    "saving": "Saving…",
+    "save": "Save settings"
+  },
+  "actions": {
+    "onlyAdmins": "Only admins can update settings.",
+    "required": "required",
+    "tooLong": "too long (max 280)",
+    "invalid": "invalid",
+    "invalidDatetime": "invalid datetime",
+    "untilAfterFrom": "must be after \"visible from\"",
+    "correctErrors": "Please correct the errors below.",
+    "apiBaseUrlMissing": "NEXT_PUBLIC_API_BASE_URL not set in web env.",
+    "apiError": "API {status} {statusText}: {body}",
+    "saved": "Banner saved.",
+    "cleared": "Banner cleared."
+  }
+}

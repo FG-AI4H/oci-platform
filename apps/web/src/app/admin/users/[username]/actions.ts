@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { getTranslations } from 'next-intl/server';
 import { PlatformGroupSchema, type PlatformGroup } from '@oci/shared-types';
 import { fetchAsUser } from '../../../../lib/api-action';
 import { isAdmin } from '../../../../lib/groups';
@@ -27,17 +28,18 @@ export async function toggleGroupAction(
   formData: FormData,
 ): Promise<GroupActionResult> {
   const session = await sessionForAction();
+  const t = await getTranslations('AdminUsers.actions');
   if (!session?.user || !isAdmin(session)) {
-    return { status: 'error', message: 'Only admins can change group memberships.' };
+    return { status: 'error', message: t('onlyAdmins') };
   }
 
   const username = String(formData.get('username') ?? '');
-  if (!username) return { status: 'error', message: 'Missing target username.' };
+  if (!username) return { status: 'error', message: t('missingUsername') };
 
   const groupRaw = String(formData.get('group') ?? '');
   const groupParse = PlatformGroupSchema.safeParse(groupRaw);
   if (!groupParse.success) {
-    return { status: 'error', message: `Unknown group: ${groupRaw}` };
+    return { status: 'error', message: t('unknownGroup', { group: groupRaw }) };
   }
   const group: PlatformGroup = groupParse.data;
 
@@ -45,7 +47,7 @@ export async function toggleGroupAction(
 
   const base = process.env.NEXT_PUBLIC_API_BASE_URL;
   if (!base) {
-    return { status: 'error', message: 'NEXT_PUBLIC_API_BASE_URL not set in web env.' };
+    return { status: 'error', message: t('apiBaseUrlMissing') };
   }
 
   const url =
@@ -66,16 +68,18 @@ export async function toggleGroupAction(
     const body = await res.text().catch(() => '');
     return {
       status: 'error',
-      message: body.includes('admin')
-        ? 'You cannot remove your own admin group. Have another admin do it.'
-        : 'Forbidden — admin role required.',
+      message: body.includes('admin') ? t('selfAdmin') : t('forbidden'),
     };
   }
   if (!res.ok) {
     const body = await res.text().catch(() => '');
     return {
       status: 'error',
-      message: `API ${res.status} ${res.statusText}: ${body.slice(0, 200)}`,
+      message: t('apiError', {
+        status: String(res.status),
+        statusText: res.statusText,
+        body: body.slice(0, 200),
+      }),
     };
   }
 
@@ -86,6 +90,6 @@ export async function toggleGroupAction(
 
   return {
     status: 'success',
-    message: desired === 'grant' ? `Granted ${group}.` : `Revoked ${group}.`,
+    message: desired === 'grant' ? t('granted', { group }) : t('revoked', { group }),
   };
 }

@@ -10,6 +10,9 @@
 import type { Messages } from './en';
 import accessRequest from './fr/accessRequest.json';
 import activityReport from './fr/activityReport.json';
+import admin from './fr/admin.json';
+import adminSettings from './fr/adminSettings.json';
+import adminUsers from './fr/adminUsers.json';
 import annotate from './fr/annotate.json';
 import auditTrail from './fr/auditTrail.json';
 import campaign from './fr/campaign.json';
@@ -29,6 +32,7 @@ import evaluationTasks from './fr/evaluationTasks.json';
 import evidenceSummary from './fr/evidenceSummary.json';
 import footer from './fr/footer.json';
 import header from './fr/header.json';
+import heldImages from './fr/heldImages.json';
 import help from './fr/help.json';
 import home from './fr/home.json';
 import languageSwitch from './fr/languageSwitch.json';
@@ -45,6 +49,9 @@ import useCase from './fr/useCase.json';
 const fr = {
   AccessRequest: accessRequest,
   ActivityReport: activityReport,
+  Admin: admin,
+  AdminSettings: adminSettings,
+  AdminUsers: adminUsers,
   Annotate: annotate,
   AuditTrail: auditTrail,
   Campaign: campaign,
@@ -64,6 +71,7 @@ const fr = {
   EvidenceSummary: evidenceSummary,
   Footer: footer,
   Header: header,
+  HeldImages: heldImages,
   Help: help,
   Home: home,
   LanguageSwitch: languageSwitch,

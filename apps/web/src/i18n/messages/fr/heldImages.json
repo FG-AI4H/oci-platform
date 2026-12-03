@@ -1,0 +1,168 @@
+{
+  "metaTitle": "Images retenues — Administration OCI",
+  "back": "Administration",
+  "list": {
+    "eyebrow": "Espace opérateur",
+    "title": "Images retenues",
+    "intro": "Quand un fichier DICOM est téléversé, la plateforme lit son en-tête. Un fichier qui contient une valeur que la dé-identification retire normalement est retenu : seuls son hôte et les opérateurs le voient. Examinez ce qui a été trouvé, jeu de données par jeu de données, et libérez ce qui n’identifie personne.",
+    "unavailableTitle": "File indisponible",
+    "unavailableBody": "La liste des images retenues n’a pas pu être chargée.",
+    "empty": "Aucune image n’est retenue. Il n’y a rien à examiner.",
+    "heading": "Jeux de données à examiner",
+    "heldForFindings": "{count, plural, one {# image retenue} other {# images retenues}} pour des constats",
+    "unreadable": "{count, plural, one {# fichier n’a pas pu être vérifié} other {# fichiers n’ont pas pu être vérifiés}}",
+    "review": "Examiner",
+    "reviewLabel": "Examiner {name}"
+  },
+  "review": {
+    "back": "Images retenues",
+    "unavailableTitle": "Examen indisponible",
+    "loadFailed": "Les constats n’ont pas pu être chargés.",
+    "held": "{images, plural, one {# image est retenue} other {# images sont retenues}} pour {findings, plural, one {# constat} other {# constats}}.",
+    "noneHeld": "Aucune image de ce jeu de données n’est retenue pour des constats.",
+    "openDataset": "<link>Ouvrir le jeu de données pour regarder les images</link>.",
+    "unreadableTitle": "{count, plural, one {# fichier n’a pas pu être vérifié} other {# fichiers n’ont pas pu être vérifiés}}",
+    "unreadableBody": "Leur en-tête n’a pas pu être lu : on ne sait donc rien de ce qu’ils contiennent. Aucune décision ne les libère : l’hôte doit les téléverser à nouveau sous une forme lisible.",
+    "findingsHeading": "Constats à décider",
+    "findingsIntro": "Chaque ligne est une valeur trouvée dans l’en-tête d’images retenues, là où la dé-identification ne laisse normalement rien. Un constat est un avertissement, pas un verdict : un code ou une date décalée sont attendus. Cochez ce qui n’identifie personne et dites pourquoi.",
+    "showingFirst": "Affichage des {shown} premiers sur {total}. Les suivants apparaissent une fois ceux-ci décidés.",
+    "decisionsHeading": "Décisions enregistrées",
+    "accepted": "{count, plural, one {# constat accepté} other {# constats acceptés}}"
+  },
+  "form": {
+    "notRecorded": "Non enregistré",
+    "nothingWaiting": "Rien n’attend de décision pour ce jeu de données.",
+    "wholeFile": "L’accepter couvre les images retenues aujourd’hui. Une image téléversée plus tard avec le même constat est de nouveau retenue.",
+    "allValues": "Les {count} valeurs",
+    "noValue": "Aucune valeur à afficher",
+    "unreadableValue": "La valeur n’a pas pu être relue dans le fichier : elle ne peut donc pas être acceptée.",
+    "truncated": "Seul le début est affiché : la valeur est trop longue pour être affichée en entier, elle ne peut donc pas être acceptée. L’hôte doit corriger le fichier.",
+    "images": "{count, plural, one {# image} other {# images}}",
+    "series": "{count, plural, one {# série} other {# séries}}",
+    "reason": "Justification",
+    "reasonHint": "Pourquoi ces valeurs n’identifient personne. Elle est versée à la piste d’audit : n’y répétez aucune valeur.",
+    "nothingSelected": "Aucune sélection.",
+    "selected": "{count, plural, one {# constat sélectionné} other {# constats sélectionnés}} sur {total}.",
+    "recording": "Enregistrement…",
+    "accept": "Accepter les constats sélectionnés",
+    "footnote": "Une image est libérée lorsque tous ses constats sont acceptés. Une décision ne peut pas être annulée ici. Une valeur acceptée l’est aussi dans les fichiers téléversés plus tard ; un constat sur un fichier entier ne l’est pas."
+  },
+  "actions": {
+    "onlyOperators": "Seuls les opérateurs de la plateforme peuvent décider des constats.",
+    "unknownDataset": "Jeu de données inconnu.",
+    "checkReason": "La décision n’a pas pu être enregistrée. Vérifiez la justification.",
+    "reasonTooShort": "indiquez une justification d’au moins 10 caractères",
+    "selectOne": "sélectionnez au moins un constat",
+    "apiBaseUrlMissing": "NEXT_PUBLIC_API_BASE_URL n’est pas défini.",
+    "unreachable": "La plateforme n’a pas pu être jointe. Réessayez.",
+    "conflict": "Aucun des constats sélectionnés n’attend plus de décision. La liste ci-dessous est à jour.",
+    "unacceptable": "Certains des constats sélectionnés ne peuvent pas être acceptés : leur valeur n’a pas pu être relue dans le fichier stocké, ou elle est trop longue pour être affichée en entier. Rien n’a été enregistré.",
+    "notAllowed": "Votre session ne le permet pas. Reconnectez-vous en tant qu’opérateur.",
+    "failed": "La décision n’a pas pu être enregistrée ({status}). Rien n’a été modifié.",
+    "recordedStillHeld": "Décision enregistrée. {released, plural, one {# image libérée} other {# images libérées}} ; {held, plural, one {# image reste retenue} other {# images restent retenues}} pour d’autres constats.",
+    "recordedAllReleased": "Décision enregistrée. {released, plural, one {# image libérée} other {# images libérées}} ; plus rien dans ce jeu de données n’est retenu pour des constats."
+  },
+  "unknownKindHint": "Un attribut renseigné que la dé-identification retire normalement.",
+  "kinds": {
+    "PatientName": {
+      "label": "Nom du patient",
+      "hint": "Un code convient. Un nom, non."
+    },
+    "PatientID": {
+      "label": "Identifiant du patient",
+      "hint": "Un code d’étude convient. Un numéro hospitalier, non."
+    },
+    "OtherPatientIDs": {
+      "label": "Autres identifiants du patient",
+      "hint": "Un code d’étude convient. Un numéro hospitalier, non."
+    },
+    "OtherPatientNames": {
+      "label": "Autres noms du patient",
+      "hint": "Un code convient. Un nom, non."
+    },
+    "PatientBirthDate": {
+      "label": "Date de naissance du patient",
+      "hint": "Une vraie date de naissance identifie. Une date décalée ou tronquée, peut-être pas."
+    },
+    "PatientAddress": {
+      "label": "Adresse du patient",
+      "hint": "Devrait être vide."
+    },
+    "PatientTelephoneNumbers": {
+      "label": "Téléphone du patient",
+      "hint": "Devrait être vide."
+    },
+    "AccessionNumber": {
+      "label": "Numéro d’accession",
+      "hint": "Un numéro d’accession de l’hôpital renvoie au dossier."
+    },
+    "InstitutionName": {
+      "label": "Nom de l’établissement",
+      "hint": "Acceptable seulement si l’hôte a accepté d’être nommé."
+    },
+    "InstitutionAddress": {
+      "label": "Adresse de l’établissement",
+      "hint": "Acceptable seulement si l’hôte a accepté d’être nommé."
+    },
+    "ReferringPhysicianName": {
+      "label": "Médecin prescripteur",
+      "hint": "Le nom d’un membre du personnel. Devrait être vide ou un code."
+    },
+    "PerformingPhysicianName": {
+      "label": "Médecin ayant réalisé l’examen",
+      "hint": "Le nom d’un membre du personnel. Devrait être vide ou un code."
+    },
+    "OperatorsName": {
+      "label": "Manipulateur",
+      "hint": "Le nom d’un membre du personnel. Devrait être vide ou un code."
+    },
+    "StudyDate": {
+      "label": "Date de l’examen",
+      "hint": "Une date décalée convient. La vraie date, non."
+    },
+    "SeriesDate": {
+      "label": "Date de la série",
+      "hint": "Une date décalée convient. La vraie date, non."
+    },
+    "AcquisitionDate": {
+      "label": "Date d’acquisition",
+      "hint": "Une date décalée convient. La vraie date, non."
+    },
+    "ContentDate": {
+      "label": "Date du contenu",
+      "hint": "Une date décalée convient. La vraie date, non."
+    },
+    "AcquisitionDateTime": {
+      "label": "Date et heure d’acquisition",
+      "hint": "Une date décalée convient. La vraie date, ou la vraie heure avec elle, non."
+    },
+    "InstanceCreationDate": {
+      "label": "Date de création du fichier",
+      "hint": "Une date décalée convient. La vraie date, non."
+    },
+    "DeviceSerialNumber": {
+      "label": "Numéro de série de l’appareil",
+      "hint": "Désigne un seul appareil, et donc un seul site."
+    },
+    "StationName": {
+      "label": "Nom de la station",
+      "hint": "Désigne souvent une salle ou un site."
+    },
+    "PrivateTags": {
+      "label": "Balises privées",
+      "hint": "Des champs propres au fabricant, que la vérification ne sait pas lire. La valeur indique leurs groupes."
+    },
+    "BurnedInAnnotation": {
+      "label": "Annotation incrustée",
+      "hint": "Le fichier indique que du texte est incrusté dans l’image. Regardez les images."
+    },
+    "DataAfterPixelData": {
+      "label": "Contenu après l’image",
+      "hint": "Quelque chose suit les données de pixels, que la vérification n’a pas lu."
+    },
+    "SequenceDepthExceeded": {
+      "label": "Contenu profondément imbriqué",
+      "hint": "Des séquences imbriquées plus profondément que la vérification ne descend."
+    }
+  }
+}
