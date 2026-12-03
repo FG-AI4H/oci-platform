@@ -84,7 +84,11 @@
     "download": "télécharger",
     "downloadAria": "Télécharger {file} depuis le stockage de la plateforme",
     "open": "ouvrir",
-    "openAria": "Ouvrir {file} chez l’hébergeur d’origine (nouvel onglet)"
+    "openAria": "Ouvrir {file} chez l’hébergeur d’origine (nouvel onglet)",
+    "showing": "Affichage des {shown, number} premiers fichiers sur {total, number}.",
+    "showingAll": "Affichage des {total, number} fichiers.",
+    "showAll": "Afficher les {total, number} fichiers",
+    "showFirst": "N’afficher que les {shown, number} premiers fichiers"
   },
   "versions": {
     "title": "Historique des versions",

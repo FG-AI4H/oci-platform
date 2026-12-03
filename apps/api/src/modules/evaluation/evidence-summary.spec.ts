@@ -16,7 +16,6 @@ import type { CatalogService } from '../catalog/catalog.service.js';
 import type { EvaluationRepository, LinkedModelCardEvidenceRow } from './evaluation.repository.js';
 import {
   assembleEvidence,
-  deriveTwoClassDiagnostic,
   positiveCasesOf,
   type EvidenceInput,
   type EvidenceModelCardRow,
@@ -28,6 +27,7 @@ import type {
 } from './evidence-summary.repository.js';
 import { EvidenceSummaryService } from './evidence-summary.service.js';
 import { scoreByKind } from './scoring-registry.js';
+import { deriveTwoClassDiagnostic } from './two-class-diagnostic.js';
 import { parseSubgroupResults } from './subgroup-config.js';
 import { scoreSubgroups } from './subgroup-scoring.js';
 

@@ -127,3 +127,77 @@ export function filesWithoutChecksum(manifest: unknown, distributions: Distribut
   }
   return out;
 }
+
+/**
+ * How many rows the Files card shows before its "Show all N files"
+ * control (#849). A dataset with a few hundred files used to render
+ * every row into the HTML and again into the RSC payload.
+ */
+export const FILES_SHOWN_FIRST = 20;
+
+/**
+ * The list is only collapsed when that hides a meaningful number of
+ * rows: a button that reveals two more files costs a click and saves
+ * nothing.
+ */
+export const FILES_COLLAPSE_ABOVE = 25;
+
+export function filesCollapsible(total: number): boolean {
+  return total > FILES_COLLAPSE_ABOVE;
+}
+
+/** Rows on screen for a list of `total` files, collapsed or expanded. */
+export function visibleFileCount(total: number, expanded: boolean): number {
+  return expanded || !filesCollapsible(total) ? total : FILES_SHOWN_FIRST;
+}
+
+/**
+ * One row of the Files card, as plain data. The list is a client
+ * component (it owns the "Show all" toggle), so the server hands it
+ * this compact shape rather than a rendered element tree per row: the
+ * element trees, with their class names, were most of the card's
+ * weight in the RSC payload.
+ */
+export interface FileRow {
+  id: string;
+  /** `filename`, else `croissantId` (a bare UUID for uploads). */
+  label: string;
+  contentType: string;
+  /** Formatted on the server, in the interface language. */
+  size: string | null;
+  /** First 12 hex digits of the SHA-256, or null. */
+  hashPrefix: string | null;
+  access: 'gated' | 'hosted' | 'upstream' | 'none';
+  /** Upstream URL, only for `access: 'upstream'`. */
+  upstreamUrl: string | null;
+  previewable: boolean;
+}
+
+export function fileRows(
+  distributions: Distribution[],
+  formatBytes: (bytes: number) => string,
+): FileRow[] {
+  return distributions.map((d) => {
+    const access: FileRow['access'] = d.requiresAccess
+      ? 'gated'
+      : isPlatformHosted(d.contentUrl)
+        ? 'hosted'
+        : d.contentUrl
+          ? 'upstream'
+          : 'none';
+    return {
+      id: d.id,
+      // `filename` is derived server-side from the storage key (or the
+      // upstream URL); `croissantId` is a bare UUID for anything
+      // uploaded through the platform, so it's the fallback, never the
+      // headline.
+      label: d.filename ?? d.croissantId,
+      contentType: d.contentType,
+      size: d.contentSizeBytes !== null ? formatBytes(d.contentSizeBytes) : null,
+      hashPrefix: d.contentHash ? d.contentHash.slice(0, 12) : null,
+      access,
+      upstreamUrl: access === 'upstream' ? d.contentUrl : null,
+      previewable: isPreviewableImage(d),
+    };
+  });
+}

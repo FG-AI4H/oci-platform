@@ -5014,6 +5014,34 @@ export const EvaluationSubmissionFailureSchema = z.object({
 export type EvaluationSubmissionFailure = z.infer<typeof EvaluationSubmissionFailureSchema>;
 
 /**
+ * Sensitivity, specificity and predictive values of a two-class
+ * classification result, with class 1 as the positive class (#652). The four
+ * counts are recovered exactly from the stored per-class support and recall,
+ * and checked against the stored precision and accuracy; the rates and their
+ * Wilson intervals come from the same function as `BINARY_DIAGNOSTIC`
+ * scoring. `NOT_RECOVERABLE` when the stored figures do not determine the
+ * counts uniquely: nothing is approximated.
+ */
+export const EvidenceDerivedDiagnosticSchema = z.discriminatedUnion('status', [
+  z
+    .object({
+      status: z.literal('DERIVED'),
+      positiveLabel: z.literal(1),
+      truePositives: z.number().int().nonnegative(),
+      falsePositives: z.number().int().nonnegative(),
+      trueNegatives: z.number().int().nonnegative(),
+      falseNegatives: z.number().int().nonnegative(),
+      sensitivity: ProportionEstimateSchema.nullable(),
+      specificity: ProportionEstimateSchema.nullable(),
+      positivePredictiveValue: ProportionEstimateSchema.nullable(),
+      negativePredictiveValue: ProportionEstimateSchema.nullable(),
+    })
+    .strict(),
+  z.object({ status: z.literal('NOT_RECOVERABLE') }).strict(),
+]);
+export type EvidenceDerivedDiagnostic = z.infer<typeof EvidenceDerivedDiagnosticSchema>;
+
+/**
  * `GET /v2/evaluation/tasks/:slug/submissions/:id` — one submission with its
  * full result (#645). NEVER carries predictions or ground truth.
  *
@@ -5064,6 +5092,13 @@ export const EvaluationSubmissionDetailSchema = z
      * SUBMITTED card is visible to its submitter and reviewers only).
      */
     modelCard: SubmissionModelCardSchema.nullable(),
+    /**
+     * Two-class classification with the classes 0 and 1 only (#650): the
+     * diagnostic measures derived from the stored per-class result, class 1
+     * positive, the same object the evidence summary carries. Null for any
+     * other task kind or class set, and while unscored.
+     */
+    derivedDiagnostic: EvidenceDerivedDiagnosticSchema.nullable(),
     viewerIsSubmitter: z.boolean(),
     createdAt: z.string(),
   })
@@ -5235,34 +5270,6 @@ export const EvidenceStandingSchema = z.enum([
   'NOT_SCORED',
 ]);
 export type EvidenceStanding = z.infer<typeof EvidenceStandingSchema>;
-
-/**
- * Sensitivity, specificity and predictive values of a two-class
- * classification result, with class 1 as the positive class (#652). The four
- * counts are recovered exactly from the stored per-class support and recall,
- * and checked against the stored precision and accuracy; the rates and their
- * Wilson intervals come from the same function as `BINARY_DIAGNOSTIC`
- * scoring. `NOT_RECOVERABLE` when the stored figures do not determine the
- * counts uniquely: nothing is approximated.
- */
-export const EvidenceDerivedDiagnosticSchema = z.discriminatedUnion('status', [
-  z
-    .object({
-      status: z.literal('DERIVED'),
-      positiveLabel: z.literal(1),
-      truePositives: z.number().int().nonnegative(),
-      falsePositives: z.number().int().nonnegative(),
-      trueNegatives: z.number().int().nonnegative(),
-      falseNegatives: z.number().int().nonnegative(),
-      sensitivity: ProportionEstimateSchema.nullable(),
-      specificity: ProportionEstimateSchema.nullable(),
-      positivePredictiveValue: ProportionEstimateSchema.nullable(),
-      negativePredictiveValue: ProportionEstimateSchema.nullable(),
-    })
-    .strict(),
-  z.object({ status: z.literal('NOT_RECOVERABLE') }).strict(),
-]);
-export type EvidenceDerivedDiagnostic = z.infer<typeof EvidenceDerivedDiagnosticSchema>;
 
 /** One event of the submission's audit trail: what happened, when, and its hashes. */
 export const EvidenceTraceEventSchema = z

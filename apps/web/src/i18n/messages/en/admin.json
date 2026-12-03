@@ -1,0 +1,37 @@
+{
+  "metaTitle": "Admin — OCI Platform",
+  "eyebrow": "Operator workflow",
+  "title": "Admin",
+  "intro": "Operator surfaces for managing platform principals, federation peers, and platform parameters. Admin-only.",
+  "open": "Open →",
+  "tiles": {
+    "users": {
+      "title": "User & group management",
+      "description": "Browse Cognito users, view group membership, grant or revoke roles."
+    },
+    "settings": {
+      "title": "Platform settings",
+      "description": "Site-wide parameters. Currently: maintenance banner. Tool registry (#214) + license defaults (#235) land here next."
+    },
+    "dicom": {
+      "title": "Held images",
+      "description": "DICOM images held because of what their header carries. Review the findings and release what identifies nobody."
+    },
+    "audit": {
+      "title": "Audit trail",
+      "description": "Every recorded event, with its hash chain. Filter, follow one object, verify the chain, export."
+    },
+    "reports": {
+      "title": "Activity report",
+      "description": "One calendar month of this deployment: datasets, access requests, evaluations, models, annotation and the audit chain. Prints on A4."
+    },
+    "reviews": {
+      "title": "Review queue",
+      "description": "Evaluation-method versions waiting for a review decision. Approve or reject, with a published rationale."
+    },
+    "federation": {
+      "title": "Federation peers",
+      "description": "Remote catalogue mirrors harvested into this platform. Soft-deprecated path: this tile will move to /admin/federation."
+    }
+  }
+}

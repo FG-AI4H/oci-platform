@@ -10,7 +10,8 @@ import { DUO_REGISTRY } from '@oci/croissant';
  * subgroup and the evaluation methods; the access-request form and the
  * participant's list of requests; the annotation campaign list, a
  * campaign's instructions and its calibration flags; the audit trail as
- * a regulator reads it.
+ * a regulator reads it; the administration home, the users and one
+ * user's groups, the platform settings and the held DICOM images.
  *
  * "English left" means an English word from the list below, in the
  * visible text or in an `aria-label`, `title`, `placeholder` or `alt`.
@@ -31,7 +32,9 @@ import { DUO_REGISTRY } from '@oci/croissant';
  * an evaluation method and the `demo-rsna-classification` campaign). The
  * evaluation test creates its own `e2e-eval-*` task, which `global-setup`
  * removes; with PW_NO_RESET=1 it stays. The annotation test creates an
- * `e2e-fr-campaign-*` draft campaign.
+ * `e2e-fr-campaign-*` draft campaign. The administration test reads the
+ * API's dev stub of the user directory (`alice`, `bob`, `cm`, `eve`, as
+ * `admin-users.spec.ts` does) and changes nothing.
  */
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3000';
@@ -521,6 +524,71 @@ test.describe('French interface — workshop path (#654)', () => {
     await page.getByRole('button', { name: 'Vérifier la chaîne' }).click();
     await expect(page.getByText(/^Intacte\s:\s\d+ événements? vérifiés?/)).toBeVisible();
     await expectFrench(page, events);
+  });
+
+  test('administration: the home page, users and groups, settings and held images', async ({
+    page,
+  }) => {
+    const user = `fr-admin-${Date.now()}`;
+    const admin = { Authorization: `Bearer dev:${user}:admin` };
+    await page.goto('/signin?callbackUrl=%2Fdashboard');
+    await page.getByLabel('Utilisateur').fill(user);
+    await page.getByLabel('Rôles').fill('admin');
+    await page.getByRole('button', { name: /se connecter.*développement local/i }).click();
+    await page.waitForURL(/\/dashboard/);
+
+    await page.goto('/admin');
+    await expect(page.getByRole('heading', { level: 1, name: 'Administration' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Utilisateurs et groupes/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Images retenues/ })).toBeVisible();
+    await expectFrench(page);
+
+    // Usernames, addresses and group names come from the API.
+    await page.goto('/admin/users');
+    await expect(page.getByRole('heading', { level: 1, name: 'Utilisateurs' })).toBeVisible();
+    await expect(page.getByLabel('Rechercher des utilisateurs')).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: 'Nom d’utilisateur' })).toBeVisible();
+    await expectFrench(page, await apiStrings(page, ['/v2/admin/users?limit=50'], admin));
+
+    // Group names are identifiers and stay as they are, each with a French description.
+    await page.goto('/admin/users/eve');
+    await expect(page.getByRole('heading', { name: 'Appartenance aux groupes' })).toBeVisible();
+    await expect(
+      page.getByRole('checkbox', { name: 'Attribuer ou retirer campaign-manager' }),
+    ).toBeVisible();
+    await expect(page.getByText(/^Responsable de campagne\s:\speut créer/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Appliquer' }).first()).toBeVisible();
+    await expectFrench(page, await apiStrings(page, ['/v2/admin/users/eve'], admin));
+
+    // The banner's own message, if one is set, comes from the API.
+    await page.goto('/admin/settings');
+    await expect(page.getByRole('heading', { level: 1, name: 'Paramètres' })).toBeVisible();
+    await expect(
+      page.getByRole('checkbox', { name: 'Afficher le bandeau de maintenance sur tout le site' }),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Enregistrer les paramètres' })).toBeVisible();
+    await expectFrench(page, await apiStrings(page, ['/v2/admin/settings'], admin));
+
+    // Dataset names come from the API; the queue may be empty.
+    await page.goto('/admin/dicom');
+    await expect(page.getByRole('heading', { level: 1, name: 'Images retenues' })).toBeVisible();
+    await expectFrench(page, await apiStrings(page, ['/v2/storage/dicom/held'], admin));
+
+    // One dataset's findings, when the queue has one (`dicom-review.spec.ts`
+    // leaves some): the values and the reasons recorded come from the API,
+    // the names of the attributes and everything around them do not.
+    const held = await page.request.get(`${API}/v2/storage/dicom/held`, { headers: admin });
+    const first = ((await held.json()) as { datasets: { slug: string }[] }).datasets.at(0);
+    if (first) {
+      const findings = await apiStrings(
+        page,
+        [`/v2/storage/datasets/${first.slug}/dicom/findings`],
+        admin,
+      );
+      await page.goto(`/admin/dicom/${first.slug}`);
+      await expect(page.getByRole('heading', { name: 'Constats à décider' })).toBeVisible();
+      await expectFrench(page, findings);
+    }
   });
 
   test('the header switch changes the language at once, on the same page', async ({ browser }) => {

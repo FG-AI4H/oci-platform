@@ -6,8 +6,10 @@ import {
   WHOLE_FILE_FINDING_ATTRIBUTES,
 } from '../../../../packages/dicom/src/findings';
 import { describe, expect, it } from 'vitest';
+import en from '../i18n/messages/en';
+import fr from '../i18n/messages/fr';
 import {
-  countOf,
+  KNOWN_FINDING_ATTRIBUTES,
   findingKind,
   findingToken,
   groupFindings,
@@ -28,8 +30,9 @@ const finding = (overrides: Partial<DicomUndecidedFinding>): DicomUndecidedFindi
 
 describe('findingKind', () => {
   it('names an attribute in plain words and says what to consider', () => {
-    expect(findingKind('PatientID')).toMatchObject({ label: 'Patient ID', hasValue: true });
-    expect(findingKind('StudyDate').hint).toContain('shifted');
+    expect(findingKind('PatientID')).toEqual({ known: 'PatientID', hasValue: true });
+    expect(en.HeldImages.kinds.PatientID.label).toBe('Patient ID');
+    expect(en.HeldImages.kinds.StudyDate.hint).toContain('shifted');
   });
 
   it('marks the findings about the whole file, which have no value to show', () => {
@@ -41,19 +44,29 @@ describe('findingKind', () => {
   it('names in plain words every attribute the header check looks for', () => {
     for (const { attribute } of IDENTIFYING_ATTRIBUTES) {
       // A keyword shown as itself means the label table fell behind the list.
-      expect(findingKind(attribute).label, attribute).not.toBe(attribute);
+      expect(findingKind(attribute).known, attribute).toBe(attribute);
       expect(findingKind(attribute).hasValue, attribute).toBe(true);
     }
     for (const attribute of WHOLE_FILE_FINDING_ATTRIBUTES) {
-      expect(findingKind(attribute).label, attribute).not.toBe(attribute);
+      expect(findingKind(attribute).known, attribute).toBe(attribute);
+    }
+  });
+
+  it('has the plain words of every known attribute in both languages', () => {
+    for (const attribute of KNOWN_FINDING_ATTRIBUTES) {
+      // eslint-disable-next-line security/detect-object-injection -- keys of the const table
+      const words = [en.HeldImages.kinds[attribute], fr.HeldImages.kinds[attribute]];
+      for (const { label, hint } of words) {
+        expect(label, attribute).not.toBe(attribute);
+        expect(hint.length, attribute).toBeGreaterThan(0);
+      }
     }
   });
 
   it('shows a keyword it does not know as it is, rather than hiding the finding', () => {
-    expect(findingKind('SomeNewAttribute')).toMatchObject({
-      label: 'SomeNewAttribute',
-      hasValue: true,
-    });
+    expect(findingKind('SomeNewAttribute')).toEqual({ known: null, hasValue: true });
+    // Not an own key of the table, though every object has one by that name.
+    expect(findingKind('toString')).toEqual({ known: null, hasValue: true });
   });
 });
 
@@ -79,22 +92,14 @@ describe('groupFindings', () => {
     ]);
 
     expect(
-      groups.map((g) => [g.attribute, g.kind.label, g.findings.length, g.instanceCount]),
+      groups.map((g) => [g.attribute, g.kind.known, g.findings.length, g.instanceCount]),
     ).toEqual([
-      ['PatientID', 'Patient ID', 2, 4],
-      ['StudyDate', 'Study date', 1, 4],
+      ['PatientID', 'PatientID', 2, 4],
+      ['StudyDate', 'StudyDate', 1, 4],
     ]);
   });
 
   it('is empty for nothing', () => {
     expect(groupFindings([])).toEqual([]);
-  });
-});
-
-describe('countOf', () => {
-  it('agrees in number', () => {
-    expect(countOf(1, 'image', 'images')).toBe('1 image');
-    expect(countOf(0, 'image', 'images')).toBe('0 images');
-    expect(countOf(12, 'image', 'images')).toBe('12 images');
   });
 });

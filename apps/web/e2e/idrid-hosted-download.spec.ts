@@ -62,6 +62,10 @@ test.describe('IDRiD demo dataset — hosted file download', () => {
     // The "Files" card title was softened from "Distributions" by #250.
     await expect(page.getByRole('heading', { name: /^Files$/ })).toBeVisible();
 
+    // The card shows the first files of a long list (#849); every row
+    // is one click away.
+    await page.getByRole('button', { name: `Show all ${distributions.length} files` }).click();
+
     // Each row carries a "hosted" badge (rendered when the
     // distribution is platform-hosted and the bytes are READY).
     const hostedBadges = page.getByText('hosted', { exact: true });

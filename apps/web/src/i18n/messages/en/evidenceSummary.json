@@ -130,6 +130,14 @@
     "class": "Class",
     "precision": "Precision (PPV)",
     "recall": "Recall (sensitivity)",
+    "precisionTwoClass": "Precision",
+    "recallTwoClass": "Recall",
+    "role": {
+      "sensitivity": "sensitivity",
+      "specificity": "specificity",
+      "positivePredictiveValue": "PPV",
+      "negativePredictiveValue": "NPV"
+    },
     "f1": "F1",
     "images": "Items",
     "notApplicable": "Not applicable: no item of this class",

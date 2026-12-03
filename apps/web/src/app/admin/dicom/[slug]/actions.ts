@@ -2,11 +2,13 @@
 
 import { revalidatePath } from 'next/cache';
 import { unstable_rethrow } from 'next/navigation';
+import { getLocale, getTranslations } from 'next-intl/server';
 import {
   DatasetSlugSchema,
   RecordDicomFindingDecisionRequestSchema,
   type DicomFindingDecisionResult,
 } from '@oci/shared-types';
+import { zodParseParams } from '../../../../i18n/zod';
 import { fetchAsUser } from '../../../../lib/api-action';
 import { parseFindingToken } from '../../../../lib/dicom-findings';
 import { isAdmin } from '../../../../lib/groups';
@@ -38,32 +40,43 @@ export async function recordDecisionAction(
   const reason = String(formData.get('reason') ?? '');
   const selected = formData.getAll('finding').map(String);
   const values = { reason, selected };
+  const [t, locale] = await Promise.all([getTranslations('HeldImages.actions'), getLocale()]);
 
   // Tokens stay on the server (ADR-0027): `fetchAsUser` attaches the
   // caller's, renewing it if it is due.
   const session = await sessionForAction();
   if (!session?.user || !isAdmin(session)) {
-    return { status: 'error', message: 'Only platform operators can decide on findings.', values };
+    return { status: 'error', message: t('onlyOperators'), values };
   }
   const slug = DatasetSlugSchema.safeParse(String(formData.get('slug') ?? ''));
-  if (!slug.success) return { status: 'error', message: 'Unknown dataset.', values };
+  if (!slug.success) return { status: 'error', message: t('unknownDataset'), values };
 
-  const parsed = RecordDicomFindingDecisionRequestSchema.safeParse({
-    reason,
-    findings: selected.map(parseFindingToken).filter((ref) => ref !== null),
-  });
+  const parsed = RecordDicomFindingDecisionRequestSchema.safeParse(
+    {
+      reason,
+      findings: selected.map(parseFindingToken).filter((ref) => ref !== null),
+    },
+    zodParseParams(locale),
+  );
   if (!parsed.success) {
-    const issue = (name: string) => parsed.error.issues.find((i) => i.path.at(0) === name)?.message;
+    // The schema states its own messages for a reason too short and for
+    // no finding ticked: those are put in the interface language here;
+    // Zod's own messages already are, through the parse options.
+    const issue = (name: 'reason' | 'findings', tooSmall: string) => {
+      const found = parsed.error.issues.find((i) => i.path.at(0) === name);
+      if (!found) return undefined;
+      return found.code === 'too_small' ? tooSmall : found.message;
+    };
     return {
       status: 'error',
-      message: issue('findings') ?? 'The decision could not be recorded. Check the reason.',
-      reasonError: issue('reason'),
+      message: issue('findings', t('selectOne')) ?? t('checkReason'),
+      reasonError: issue('reason', t('reasonTooShort')),
       values,
     };
   }
 
   const base = process.env.NEXT_PUBLIC_API_BASE_URL;
-  if (!base) return { status: 'error', message: 'NEXT_PUBLIC_API_BASE_URL not set.', values };
+  if (!base) return { status: 'error', message: t('apiBaseUrlMissing'), values };
 
   let res: Response;
   try {
@@ -80,7 +93,7 @@ export async function recordDecisionAction(
     // When the session is over, `fetchAsUser` sends the operator to sign
     // in by throwing a redirect: that one has to pass.
     unstable_rethrow(err);
-    return { status: 'error', message: 'The platform could not be reached. Try again.', values };
+    return { status: 'error', message: t('unreachable'), values };
   }
 
   if (res.status === 409) {
@@ -88,8 +101,7 @@ export async function recordDecisionAction(
     revalidatePath(`/admin/dicom/${slug.data}`);
     return {
       status: 'error',
-      message:
-        'None of the selected findings is waiting for a decision any more. The list below is up to date.',
+      message: t('conflict'),
       values: { reason, selected: [] },
     };
   }
@@ -98,8 +110,7 @@ export async function recordDecisionAction(
     revalidatePath(`/admin/dicom/${slug.data}`);
     return {
       status: 'error',
-      message:
-        'Some of the selected findings cannot be accepted: their value could not be read back from the stored file, or is too long to be shown whole. Nothing was recorded.',
+      message: t('unacceptable'),
       values: { reason, selected: [] },
     };
   }
@@ -108,8 +119,8 @@ export async function recordDecisionAction(
       status: 'error',
       message:
         res.status === 401 || res.status === 403
-          ? 'Your session does not allow this. Sign in again as an operator.'
-          : `The decision could not be recorded (${res.status}). Nothing was changed.`,
+          ? t('notAllowed')
+          : t('failed', { status: String(res.status) }),
       values,
     };
   }
@@ -118,13 +129,14 @@ export async function recordDecisionAction(
   revalidatePath(`/admin/dicom/${slug.data}`);
   revalidatePath('/admin/dicom');
   revalidatePath(`/catalog/${slug.data}`);
-  const images = (n: number) => `${n} ${n === 1 ? 'image' : 'images'}`;
   return {
     status: 'success',
     message:
-      `Decision recorded. ${images(result.releasedInstanceCount)} released` +
-      (result.stillHeldInstanceCount > 0
-        ? `; ${images(result.stillHeldInstanceCount)} still held for other findings.`
-        : '; nothing of this dataset is held for findings any more.'),
+      result.stillHeldInstanceCount > 0
+        ? t('recordedStillHeld', {
+            released: result.releasedInstanceCount,
+            held: result.stillHeldInstanceCount,
+          })
+        : t('recordedAllReleased', { released: result.releasedInstanceCount }),
   };
 }

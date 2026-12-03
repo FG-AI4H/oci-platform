@@ -1,0 +1,43 @@
+{
+  "metaTitle": "Paramètres — Administration OCI",
+  "back": "Administration",
+  "eyebrow": "Paramètres de la plateforme",
+  "title": "Paramètres",
+  "intro": "Les paramètres gérés par l’opérateur et valables pour toute l’installation. Pour commencer : un bandeau de maintenance sur tout le site. Le registre des intégrations d’outils (#214) et les licences par défaut selon le niveau (#235, phase 2) viendront ici à mesure que ces tickets seront clos.",
+  "bannerTitle": "Bandeau de maintenance",
+  "bannerDescription": "S’affiche au-dessus de l’en-tête du site pour chaque visiteur (anonyme ou connecté) tant que l’heure actuelle est comprise entre « Visible à partir du » et « Visible jusqu’au ».",
+  "lastUpdated": "Dernière modification le <when>{time}</when>.",
+  "lastUpdatedBy": "Dernière modification le <when>{time}</when> par <who>{user}</who>.",
+  "form": {
+    "tone": {
+      "info": "Information — avis de priorité normale",
+      "warning": "Avertissement — service dégradé / maintenance planifiée",
+      "danger": "Danger — incident / panne"
+    },
+    "failed": "Impossible d’enregistrer les paramètres",
+    "show": "Afficher le bandeau de maintenance sur tout le site",
+    "message": "Message",
+    "messageHint": "Texte brut affiché au-dessus de l’en-tête du site. 280 caractères au plus.",
+    "messagePlaceholder": "par ex. Maintenance prévue de 02:00 à 03:00 UTC ; les téléversements peuvent échouer brièvement.",
+    "toneLegend": "Niveau",
+    "visibleFrom": "Visible à partir du",
+    "visibleFromHint": "UTC. Le bandeau ne s’affiche qu’après cette heure.",
+    "visibleUntil": "Visible jusqu’au",
+    "visibleUntilHint": "UTC. Le bandeau disparaît à cette heure.",
+    "saving": "Enregistrement…",
+    "save": "Enregistrer les paramètres"
+  },
+  "actions": {
+    "onlyAdmins": "Seuls les administrateurs peuvent modifier les paramètres.",
+    "required": "obligatoire",
+    "tooLong": "trop long (280 caractères au plus)",
+    "invalid": "non valide",
+    "invalidDatetime": "date et heure non valides",
+    "untilAfterFrom": "doit être postérieure à « Visible à partir du »",
+    "correctErrors": "Veuillez corriger les erreurs ci-dessous.",
+    "apiBaseUrlMissing": "NEXT_PUBLIC_API_BASE_URL n’est pas défini dans l’environnement web.",
+    "apiError": "API {status} {statusText} : {body}",
+    "saved": "Bandeau enregistré.",
+    "cleared": "Bandeau retiré."
+  }
+}

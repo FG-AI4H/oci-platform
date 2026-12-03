@@ -1,0 +1,37 @@
+{
+  "metaTitle": "Administration — Plateforme OCI",
+  "eyebrow": "Espace opérateur",
+  "title": "Administration",
+  "intro": "Les outils de l’opérateur pour gérer les comptes de la plateforme, les catalogues fédérés et les paramètres de la plateforme. Réservé aux administrateurs.",
+  "open": "Ouvrir →",
+  "tiles": {
+    "users": {
+      "title": "Utilisateurs et groupes",
+      "description": "Parcourir les utilisateurs Cognito, voir leurs groupes, attribuer ou retirer des rôles."
+    },
+    "settings": {
+      "title": "Paramètres de la plateforme",
+      "description": "Les paramètres valables pour tout le site. Pour l’instant : le bandeau de maintenance. Le registre des outils (#214) et les licences par défaut (#235) viendront ici ensuite."
+    },
+    "dicom": {
+      "title": "Images retenues",
+      "description": "Les images DICOM retenues à cause de ce que contient leur en-tête. Examinez les constats et libérez ce qui n’identifie personne."
+    },
+    "audit": {
+      "title": "Piste d’audit",
+      "description": "Chaque événement enregistré, avec son chaînage d’empreintes. Filtrez, suivez un objet, vérifiez la chaîne, exportez."
+    },
+    "reports": {
+      "title": "Rapport d’activité",
+      "description": "Un mois civil de ce déploiement : jeux de données, demandes d’accès, évaluations, modèles, annotation et chaîne d’audit. S’imprime en A4."
+    },
+    "reviews": {
+      "title": "Revues",
+      "description": "Les versions de méthodes d’évaluation en attente d’une décision de revue. Approuvez ou rejetez, avec une justification publiée."
+    },
+    "federation": {
+      "title": "Catalogues fédérés",
+      "description": "Les miroirs de catalogues distants moissonnés dans cette plateforme. Adresse appelée à disparaître : cette tuile passera à /admin/federation."
+    }
+  }
+}

@@ -8,6 +8,9 @@
  */
 import accessRequest from './en/accessRequest.json';
 import activityReport from './en/activityReport.json';
+import admin from './en/admin.json';
+import adminSettings from './en/adminSettings.json';
+import adminUsers from './en/adminUsers.json';
 import annotate from './en/annotate.json';
 import auditTrail from './en/auditTrail.json';
 import campaign from './en/campaign.json';
@@ -27,6 +30,7 @@ import evaluationTasks from './en/evaluationTasks.json';
 import evidenceSummary from './en/evidenceSummary.json';
 import footer from './en/footer.json';
 import header from './en/header.json';
+import heldImages from './en/heldImages.json';
 import help from './en/help.json';
 import home from './en/home.json';
 import languageSwitch from './en/languageSwitch.json';
@@ -43,6 +47,9 @@ import useCase from './en/useCase.json';
 const en = {
   AccessRequest: accessRequest,
   ActivityReport: activityReport,
+  Admin: admin,
+  AdminSettings: adminSettings,
+  AdminUsers: adminUsers,
   Annotate: annotate,
   AuditTrail: auditTrail,
   Campaign: campaign,
@@ -62,6 +69,7 @@ const en = {
   EvidenceSummary: evidenceSummary,
   Footer: footer,
   Header: header,
+  HeldImages: heldImages,
   Help: help,
   Home: home,
   LanguageSwitch: languageSwitch,

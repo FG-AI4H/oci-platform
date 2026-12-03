@@ -9,6 +9,8 @@ import type { Messages } from './messages/en';
  */
 export const CLIENT_NAMESPACES = [
   'AccessRequest',
+  'AdminSettings',
+  'AdminUsers',
   'Annotate',
   'AuditTrail',
   'Campaign',
@@ -19,6 +21,7 @@ export const CLIENT_NAMESPACES = [
   'EvaluationDeclare',
   'EvaluationReview',
   'EvaluationSubmit',
+  'HeldImages',
   'ModelCardForm',
   'Provenance',
   'Publish',

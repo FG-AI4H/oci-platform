@@ -1,17 +1,21 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 import { Alert, AlertDescription, AlertTitle, ArrowLeftIcon, Container, Section } from '@oci/ui';
 import { DatasetSlugSchema, type DicomFindingsReview } from '@oci/shared-types';
 import { auth } from '../../../../auth';
+import { getFormatters } from '../../../../i18n/server';
 import { apiFetch } from '../../../../lib/api';
-import { countOf } from '../../../../lib/dicom-findings';
 import { requireAdmin } from '../../../../lib/groups';
 import { ReviewForm } from './review-form';
 
-export const metadata = {
-  title: 'Held images — OCI Admin',
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const t = await getTranslations('HeldImages');
+  return {
+    title: t('metaTitle'),
+    robots: { index: false, follow: false },
+  };
+}
 
 const LINK =
   'rounded font-medium text-[var(--color-primary)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]';
@@ -30,6 +34,7 @@ export default async function DicomReviewPage({ params }: { params: Promise<{ sl
   const { slug: rawSlug } = await params;
   const slug = DatasetSlugSchema.safeParse(rawSlug);
   if (!slug.success) notFound();
+  const [t, fmt] = await Promise.all([getTranslations('HeldImages.review'), getFormatters()]);
 
   let review: DicomFindingsReview | null = null;
   let error: string | null = null;
@@ -39,11 +44,9 @@ export default async function DicomReviewPage({ params }: { params: Promise<{ sl
       { session, revalidate: 0 },
     );
   } catch {
-    error = 'The findings could not be loaded.';
+    error = t('loadFailed');
   }
   if (!error && !review) notFound();
-
-  const dateFmt = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
   return (
     <Container size="md">
@@ -53,12 +56,12 @@ export default async function DicomReviewPage({ params }: { params: Promise<{ sl
           className={`mb-4 inline-flex min-h-11 items-center gap-1.5 text-sm sm:min-h-6 ${LINK}`}
         >
           <ArrowLeftIcon size={14} />
-          Held images
+          {t('back')}
         </Link>
 
         {error || !review ? (
           <Alert tone="danger">
-            <AlertTitle>Review unavailable</AlertTitle>
+            <AlertTitle>{t('unavailableTitle')}</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : (
@@ -72,24 +75,24 @@ export default async function DicomReviewPage({ params }: { params: Promise<{ sl
               </h1>
               <p className="text-[var(--color-muted-foreground)]">
                 {review.heldInstanceCount > 0
-                  ? `${countOf(review.heldInstanceCount, 'image is', 'images are')} held for ${countOf(review.totalFindings, 'finding', 'findings')}.`
-                  : 'No image of this dataset is held for findings.'}{' '}
-                <Link href={`/catalog/${review.datasetSlug}`} className={LINK}>
-                  Open the dataset to look at the images
-                </Link>
-                .
+                  ? t('held', { images: review.heldInstanceCount, findings: review.totalFindings })
+                  : t('noneHeld')}{' '}
+                {t.rich('openDataset', {
+                  link: (chunks) => (
+                    <Link href={`/catalog/${review.datasetSlug}`} className={LINK}>
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </p>
             </header>
 
             {review.unreadableInstanceCount > 0 ? (
               <Alert tone="warning" className="mb-6">
                 <AlertTitle as="h2">
-                  {countOf(review.unreadableInstanceCount, 'file', 'files')} could not be checked
+                  {t('unreadableTitle', { count: review.unreadableInstanceCount })}
                 </AlertTitle>
-                <AlertDescription>
-                  Their header could not be read, so nothing is known about what they contain. No
-                  decision releases them: the host has to upload them again in a readable form.
-                </AlertDescription>
+                <AlertDescription>{t('unreadableBody')}</AlertDescription>
               </Alert>
             ) : null}
 
@@ -99,19 +102,19 @@ export default async function DicomReviewPage({ params }: { params: Promise<{ sl
             <section aria-labelledby="findings-heading" className="space-y-4">
               <div className="space-y-1">
                 <h2 id="findings-heading" className="text-lg font-semibold">
-                  Findings to decide
+                  {t('findingsHeading')}
                 </h2>
                 {review.findings.length > 0 ? (
                   <p className="max-w-prose text-sm text-[var(--color-muted-foreground)]">
-                    Each line is a value found in the header of held images, where de-identification
-                    normally leaves nothing. A finding is a warning, not a verdict: a code or a
-                    shifted date is expected. Tick what identifies nobody and say why.
+                    {t('findingsIntro')}
                   </p>
                 ) : null}
                 {review.totalFindings > review.findings.length ? (
                   <p className="text-sm text-[var(--color-muted-foreground)]">
-                    Showing the first {review.findings.length} of {review.totalFindings}. The rest
-                    appears once these are decided.
+                    {t('showingFirst', {
+                      shown: review.findings.length,
+                      total: review.totalFindings,
+                    })}
                   </p>
                 ) : null}
               </div>
@@ -121,7 +124,7 @@ export default async function DicomReviewPage({ params }: { params: Promise<{ sl
             {review.decisions.length > 0 ? (
               <section aria-labelledby="decisions-heading" className="mt-10 space-y-3">
                 <h2 id="decisions-heading" className="text-lg font-semibold">
-                  Decisions recorded
+                  {t('decisionsHeading')}
                 </h2>
                 <ul className="space-y-3">
                   {review.decisions.map((decision) => (
@@ -131,10 +134,10 @@ export default async function DicomReviewPage({ params }: { params: Promise<{ sl
                     >
                       <p className="text-xs text-[var(--color-muted-foreground)]">
                         <time dateTime={decision.decidedAt}>
-                          {dateFmt.format(new Date(decision.decidedAt))}
+                          {fmt.dateTime(decision.decidedAt)}
                         </time>
                         {' · '}
-                        {countOf(decision.acceptedFindingCount, 'finding', 'findings')} accepted
+                        {t('accepted', { count: decision.acceptedFindingCount })}
                       </p>
                       <p className="mt-1 max-w-prose whitespace-pre-wrap break-words text-sm">
                         {decision.reason}

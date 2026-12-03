@@ -57,7 +57,9 @@ Le tableau donne chaque mesure, sa valeur, son « IC 95 % » et ses « Effectifs
 - **IC 95 %** : la plage dans laquelle se situe plausiblement la vraie valeur, compte tenu du nombre de cas. Une plage large veut dire un chiffre peu sûr.
 - **Effectifs** : le nombre de cas sur lequel repose chaque taux.
 
-Un tableau croise la « Vérité terrain » et la « Réponse du modèle » : vrais et faux positifs, vrais et faux négatifs. Ces chiffres ne se comparent qu’aux autres résultats de la même tâche.
+Pour une tâche de classification à deux classes, 0 et 1, le tableau « Mesures diagnostiques, classe 1 positive » vient en premier : « Sensibilité », « Spécificité », « Valeur prédictive positive (VPP) » et « Valeur prédictive négative (VPN) ». La sensibilité est le rappel de la classe 1, la spécificité celui de la classe 0, la VPP la précision de la classe 1, la VPN celle de la classe 0 : les mêmes chiffres que la carte « Sensibilité et spécificité » de la page du résultat. Suit « Résultat à deux classes tel qu’évalué » : les mesures de la classification. Si les effectifs ne peuvent pas être retrouvés exactement, ce premier tableau n’apparaît pas ; le tableau « Par classe » le remplace, avec « sensibilité » sous le « Rappel » de la classe 1 et « spécificité » sous celui de la classe 0.
+
+Un tableau croise la « Vérité terrain » et la « Réponse du modèle » : vrais et faux positifs, vrais et faux négatifs. Ces chiffres ne se comparent qu’aux autres résultats de la même tâche.
 
 ## 5. Résultats par sous-groupe
 

@@ -49,6 +49,13 @@ import {
 } from '../../../../../components/evaluation/model-card-choice';
 import { getEvaluationI18n } from '../../../../../components/evaluation/server-i18n';
 import { SubgroupResultsCard } from '../../../../../components/evaluation/subgroup-results';
+import {
+  twoClassRoles,
+  twoClassSummary,
+  twoClassSummaryCells,
+  type TwoClassDiagnostic,
+  type TwoClassRole,
+} from '../../../../../components/evaluation/two-class';
 import { ApiError, apiFetch, reauthUrl } from '../../../../../lib/api';
 import { canReadEvidenceSummary } from '../../../../../lib/groups';
 import { myModelCards } from '../../../../../lib/model-card-viewer';
@@ -188,6 +195,9 @@ export default async function SubmissionPage({
   const cells = metricCells(i18n, task, scores);
   const perClass = scores?.kind === 'CLASSIFICATION' ? scores.metrics.perClass : null;
   const binary = scores?.kind === 'BINARY_DIAGNOSTIC' ? scores.metrics : null;
+  // #650: a two-class (0 and 1) result also read as a diagnostic test.
+  const twoClass = twoClassSummary(scores, submission.derivedDiagnostic);
+  const roles = perClass ? twoClassRoles(perClass) : null;
   const num = (chunks: ReactNode) => <span className="tabular-nums">{chunks}</span>;
   const muted = (chunks: ReactNode) => (
     <span className="text-[var(--color-muted-foreground)]">{chunks}</span>
@@ -294,10 +304,18 @@ export default async function SubmissionPage({
             <SubgroupResultsCard subgroups={submission.subgroups} scores={scores} />
           ) : null}
 
-          {perClass ? <PerClassCard perClass={perClass} t={t} i18n={i18n} /> : null}
+          {twoClass ? <TwoClassCard diagnostic={twoClass} i18n={i18n} /> : null}
+
+          {perClass ? <PerClassCard perClass={perClass} roles={roles} t={t} i18n={i18n} /> : null}
 
           {binary ? (
-            <ConfusionCard metrics={binary} positive={positiveClassOf(i18n, task)} i18n={i18n} />
+            <ConfusionCard
+              metrics={binary}
+              positiveHeading={i18n.t('binary.confusion.positive', {
+                name: positiveClassOf(i18n, task),
+              })}
+              i18n={i18n}
+            />
           ) : null}
 
           {attribution ? <MethodCard attribution={attribution} t={t} i18n={i18n} /> : null}
@@ -460,13 +478,13 @@ function ModelCardSection({
  * follow in a grid. Every number has its sentence, because this page is where
  * someone reads a result for the first time.
  */
-function MetricList({ cells }: { cells: MetricCell[] }) {
+function MetricList({ cells, headline = true }: { cells: MetricCell[]; headline?: boolean }) {
   // One level of <div> between <dl> and its <dt>/<dd> pairs is all HTML allows,
   // so the headline and the others are siblings in one grid.
   return (
     <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
       {cells.map((cell, i) =>
-        i === 0 ? (
+        headline && i === 0 ? (
           <div key={cell.key} className="rounded-lg bg-[var(--color-subtle)] p-5 sm:col-span-2">
             <dt className="text-sm font-medium text-[var(--color-muted-foreground)]">
               {cell.label}
@@ -535,6 +553,12 @@ function MetricValue({ cell, size }: { cell: MetricCell; size: string }) {
   );
 }
 
+/** The four counts of a binary result: true and false positives and negatives. */
+type ConfusionCounts = Pick<
+  BinaryDiagnosticScores,
+  'truePositives' | 'falsePositives' | 'trueNegatives' | 'falseNegatives'
+>;
+
 /**
  * The four counts of a binary-finding result as a two-by-two table, reference
  * label down the side and the file's label across the top — the layout a
@@ -543,15 +567,48 @@ function MetricValue({ cell, size }: { cell: MetricCell; size: string }) {
  */
 function ConfusionCard({
   metrics,
-  positive,
+  positiveHeading,
   i18n,
 }: {
-  metrics: BinaryDiagnosticScores;
-  positive: string;
+  metrics: ConfusionCounts;
+  positiveHeading: string;
+  i18n: EvaluationI18n;
+}) {
+  const { t } = i18n;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle as="h2">{t('binary.confusion.title')}</CardTitle>
+        <CardDescription>{t('binary.confusion.description')}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ConfusionTable
+          counts={metrics}
+          positiveHeading={positiveHeading}
+          negativeHeading={t('binary.confusion.negative')}
+          label={t('binary.confusion.tableLabel')}
+          i18n={i18n}
+        />
+      </CardContent>
+    </Card>
+  );
+}
+
+/** The two-by-two table itself, shared by a binary finding and a two-class result. */
+function ConfusionTable({
+  counts,
+  positiveHeading,
+  negativeHeading,
+  label,
+  i18n,
+}: {
+  counts: ConfusionCounts;
+  positiveHeading: string;
+  negativeHeading: string;
+  label: string;
   i18n: EvaluationI18n;
 }) {
   const { t, f } = i18n;
-  const positiveHeading = t('binary.confusion.positive', { name: positive });
   const cell = (count: number, name: string) => (
     <td className="px-3 py-3 text-end sm:px-4">
       <span className="block text-xl font-semibold tabular-nums text-[var(--color-foreground)]">
@@ -561,48 +618,75 @@ function ConfusionCard({
     </td>
   );
   return (
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label={label}
+      className="overflow-x-auto rounded-lg border border-[var(--color-border)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]"
+    >
+      <table className="w-full border-collapse text-sm">
+        <thead className="bg-[var(--color-subtle)] text-[var(--color-muted-foreground)]">
+          <tr>
+            <td className="px-3 py-2.5 text-xs sm:px-4">{t('binary.confusion.corner')}</td>
+            <th scope="col" className="px-3 py-2.5 text-end font-medium sm:px-4">
+              {positiveHeading}
+            </th>
+            <th scope="col" className="px-3 py-2.5 text-end font-medium sm:px-4">
+              {negativeHeading}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr className="border-t border-[var(--color-border)]">
+            <th scope="row" className="px-3 py-3 text-start font-medium sm:px-4">
+              {positiveHeading}
+            </th>
+            {cell(counts.truePositives, t('binary.confusion.truePositive'))}
+            {cell(counts.falseNegatives, t('binary.confusion.falseNegative'))}
+          </tr>
+          <tr className="border-t border-[var(--color-border)]">
+            <th scope="row" className="px-3 py-3 text-start font-medium sm:px-4">
+              {negativeHeading}
+            </th>
+            {cell(counts.falsePositives, t('binary.confusion.falsePositive'))}
+            {cell(counts.trueNegatives, t('binary.confusion.trueNegative'))}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
+ * A two-class (0 and 1) classification result read as a diagnostic test
+ * (#650): sensitivity, specificity and both predictive values with their 95%
+ * intervals and counts, then the two-by-two table they come from. The figures
+ * are the API's, derived exactly from the per-class result the table below
+ * shows, so each one can be found there again.
+ */
+function TwoClassCard({
+  diagnostic,
+  i18n,
+}: {
+  diagnostic: TwoClassDiagnostic;
+  i18n: EvaluationI18n;
+}) {
+  const { t } = i18n;
+  return (
     <Card>
       <CardHeader>
-        <CardTitle as="h2">{t('binary.confusion.title')}</CardTitle>
-        <CardDescription>{t('binary.confusion.description')}</CardDescription>
+        <CardTitle as="h2">{t('binary.twoClass.title')}</CardTitle>
+        <CardDescription>{t('binary.twoClass.description')}</CardDescription>
       </CardHeader>
-      <CardContent>
-        <div
-          tabIndex={0}
-          role="region"
-          aria-label={t('binary.confusion.tableLabel')}
-          className="overflow-x-auto rounded-lg border border-[var(--color-border)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]"
-        >
-          <table className="w-full border-collapse text-sm">
-            <thead className="bg-[var(--color-subtle)] text-[var(--color-muted-foreground)]">
-              <tr>
-                <td className="px-3 py-2.5 text-xs sm:px-4">{t('binary.confusion.corner')}</td>
-                <th scope="col" className="px-3 py-2.5 text-end font-medium sm:px-4">
-                  {positiveHeading}
-                </th>
-                <th scope="col" className="px-3 py-2.5 text-end font-medium sm:px-4">
-                  {t('binary.confusion.negative')}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-t border-[var(--color-border)]">
-                <th scope="row" className="px-3 py-3 text-start font-medium sm:px-4">
-                  {positiveHeading}
-                </th>
-                {cell(metrics.truePositives, t('binary.confusion.truePositive'))}
-                {cell(metrics.falseNegatives, t('binary.confusion.falseNegative'))}
-              </tr>
-              <tr className="border-t border-[var(--color-border)]">
-                <th scope="row" className="px-3 py-3 text-start font-medium sm:px-4">
-                  {t('binary.confusion.negative')}
-                </th>
-                {cell(metrics.falsePositives, t('binary.confusion.falsePositive'))}
-                {cell(metrics.trueNegatives, t('binary.confusion.trueNegative'))}
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <CardContent className="space-y-6">
+        <MetricList cells={twoClassSummaryCells(i18n, diagnostic)} headline={false} />
+        <ConfusionTable
+          counts={diagnostic}
+          positiveHeading={t('binary.twoClass.positive')}
+          negativeHeading={t('binary.twoClass.negative')}
+          label={t('binary.twoClass.countsLabel')}
+          i18n={i18n}
+        />
       </CardContent>
     </Card>
   );
@@ -615,10 +699,13 @@ function ConfusionCard({
  */
 function PerClassCard({
   perClass,
+  roles,
   t,
   i18n,
 }: {
   perClass: ClassMetrics[];
+  /** Two classes 0 and 1 only: which diagnostic measure each precision and recall is (#650). */
+  roles: ReadonlyMap<number, TwoClassRole> | null;
   t: SubmissionT;
   i18n: EvaluationI18n;
 }) {
@@ -633,7 +720,10 @@ function PerClassCard({
     <Card>
       <CardHeader>
         <CardTitle as="h2">{t('perClass.title')}</CardTitle>
-        <CardDescription>{t('perClass.description')}</CardDescription>
+        <CardDescription>
+          {t('perClass.description')}
+          {roles ? ` ${t('perClass.twoClassNote')}` : null}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         {/* Fits a phone; focusable in case a very narrow screen still makes it scroll. */}
@@ -657,32 +747,47 @@ function PerClassCard({
               </tr>
             </thead>
             <tbody>
-              {perClass.map((c) => (
-                <tr key={c.label} className="border-t border-[var(--color-border)]">
-                  <th
-                    scope="row"
-                    className="px-1.5 py-2.5 text-start font-medium tabular-nums sm:px-4"
-                  >
-                    {c.label}
-                  </th>
-                  {/* With no item of a class, its rates are 0 by convention, not by merit. */}
-                  {[c.precision, c.recall, c.f1].map((value, i) => (
-                    <td key={i} className="px-1.5 py-2.5 text-end tabular-nums sm:px-4">
-                      {c.support === 0 && i > 0 ? (
-                        <>
-                          <span aria-hidden="true">—</span>
-                          <span className="sr-only">{t('perClass.notApplicable')}</span>
-                        </>
-                      ) : (
-                        formatRate(f, value)
-                      )}
+              {perClass.map((c) => {
+                const role = roles?.get(c.label);
+                // In a two-class 0/1 table, precision and recall each name the
+                // diagnostic measure they are, under the figure (#650).
+                const figures = [
+                  { value: c.precision, named: role?.precision },
+                  { value: c.recall, named: role?.recall },
+                  { value: c.f1, named: undefined },
+                ];
+                return (
+                  <tr key={c.label} className="border-t border-[var(--color-border)]">
+                    <th
+                      scope="row"
+                      className="px-1.5 py-2.5 text-start font-medium tabular-nums sm:px-4"
+                    >
+                      {c.label}
+                    </th>
+                    {/* With no item of a class, its rates are 0 by convention, not by merit. */}
+                    {figures.map(({ value, named }, i) => (
+                      <td key={i} className="px-1.5 py-2.5 text-end tabular-nums sm:px-4">
+                        {c.support === 0 && i > 0 ? (
+                          <>
+                            <span aria-hidden="true">—</span>
+                            <span className="sr-only">{t('perClass.notApplicable')}</span>
+                          </>
+                        ) : (
+                          formatRate(f, value)
+                        )}
+                        {named ? (
+                          <span className="block text-xs font-normal text-[var(--color-muted-foreground)]">
+                            {t(`perClass.role.${named}`)}
+                          </span>
+                        ) : null}
+                      </td>
+                    ))}
+                    <td className="px-1.5 py-2.5 text-end tabular-nums sm:px-4">
+                      {f.number(c.support)}
                     </td>
-                  ))}
-                  <td className="px-1.5 py-2.5 text-end tabular-nums sm:px-4">
-                    {f.number(c.support)}
-                  </td>
-                </tr>
-              ))}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
