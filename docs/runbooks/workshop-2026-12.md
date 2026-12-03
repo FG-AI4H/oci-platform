@@ -7,6 +7,7 @@ This sheet says, session by session, who does what (by role), on which page and 
 - [workshop-2026-12-stable-environment.md](./workshop-2026-12-stable-environment.md): deploy freeze, snapshots, restore, smoke check;
 - [demo-seed.md](../for-operators/demo-seed.md), section "The `radiology-workshop` profile": the seeded dataset, task, campaign and model cards, and the reset;
 - [exam-sample-intake.md](./exam-sample-intake.md) and [exam-sample-deletion.md](./exam-sample-deletion.md): the host's brain CT sample, if there is one.
+- [workshop-2026-12-offline.md](./workshop-2026-12-offline.md): the offline fallback, the platform on the facilitator's laptop with no internet, and a recording of each of sessions 1 to 4b.
 
 **Status.** Written on 1 December 2026 from the code on `main` and the agenda decided that day. Nothing in it has been run on `dev` yet, and no session is timed. It is used at the rehearsal of Wednesday 9 December and corrected from it ([Rehearsal record](#rehearsal-record)). Labels are quoted as the French interface shows them, from `apps/web/src/i18n/messages/fr/`; group names (`admin`, `annotator`…) are identifiers and are quoted as such. What could not be checked against the code is listed under [Not verified](#not-verified-check-at-the-rehearsal).
 
@@ -106,6 +107,7 @@ Decide the branch on Friday 4 December and write it in the [Rehearsal record](#r
 4. No maintenance banner left on (`/admin/settings`).
 5. Presenter account signed in on the projector, interface in French (**FR** at the top of the page). Credential slips sorted by name.
 6. The three teaching files downloaded to the facilitator's laptop, in case the dataset page is slow.
+7. The [offline fallback](./workshop-2026-12-offline.md) on the facilitator's laptop: images built and seeded (S1 to S3 pass), the six recordings in the fallback folder.
 
 ## Thursday 17 December
 
@@ -188,14 +190,14 @@ Decide the branch on Friday 4 December and write it in the [Rehearsal record](#r
 
 **If it fails.**
 
-| Symptom                                                                      | Cause and what to do                                                                                                                                                                        |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| « File d'attente en pause »                                                  | The campaign is not running. A reading manager presses « Lancer la campagne ».                                                                                                              |
-| « Il vous faut un rôle de lecture … »                                        | The reader lacks `annotator`. Grant it, sign out and in.                                                                                                                                    |
-| « Aucune tâche ne vous attend pour le moment » for one reader before the end | Near the end this is normal: the reader has already read every image still open. Otherwise check the reader's groups.                                                                       |
-| An image does not load                                                       | Reload the page; then « Passer ».                                                                                                                                                           |
-| Branch B: the viewer cannot display or decode a series                       | « Passer » and tell the reading manager. If several exams fail, switch the room to the chest X-ray campaign: a reading manager presses « Lancer la campagne » on `nih-chestxray14-reading`. |
-| `dev` unreachable                                                            | Check `/health` and the [stable environment runbook](./workshop-2026-12-stable-environment.md). Meanwhile discuss session 3's teaching points on paper; the offline fallback is not ready.  |
+| Symptom                                                                      | Cause and what to do                                                                                                                                                                                                                                      |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| « File d'attente en pause »                                                  | The campaign is not running. A reading manager presses « Lancer la campagne ».                                                                                                                                                                            |
+| « Il vous faut un rôle de lecture … »                                        | The reader lacks `annotator`. Grant it, sign out and in.                                                                                                                                                                                                  |
+| « Aucune tâche ne vous attend pour le moment » for one reader before the end | Near the end this is normal: the reader has already read every image still open. Otherwise check the reader's groups.                                                                                                                                     |
+| An image does not load                                                       | Reload the page; then « Passer ».                                                                                                                                                                                                                         |
+| Branch B: the viewer cannot display or decode a series                       | « Passer » and tell the reading manager. If several exams fail, switch the room to the chest X-ray campaign: a reading manager presses « Lancer la campagne » on `nih-chestxray14-reading`.                                                               |
+| `dev` unreachable                                                            | Check `/health` and the [stable environment runbook](./workshop-2026-12-stable-environment.md). Meanwhile discuss session 3's teaching points on paper, or show the exercise from the [offline fallback](./workshop-2026-12-offline.md) on the projector. |
 
 ### Session 3, continued
 
@@ -339,14 +341,14 @@ What not to claim: none of this has run end to end. The sealed runner is built b
 
 ## Shown, not run
 
-| What                                                                | Where it comes up        | Show                                                                                                                                        |
-| ------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| The pilot: model-to-data, sealed run, site worker, offline exchange | Session 8                | The diagram ([model-to-data.fr.svg](./assets/model-to-data.fr.svg)).                                                                        |
-| Arrival check, visual check and upload of a sample of exams         | Session 2                | Branch B: the dataset and the held-image decision, done before the workshop. Branch A: say it in words ([intake](./exam-sample-intake.md)). |
-| Reading a CT series in the viewer                                   | Session 3                | Branch B: done by the readers. Branch A: describe it from [the French guide](../for-annotators/reading-a-ct-series.fr.md).                  |
-| Restoring a snapshot                                                | Never in the room        | Only if `dev` is damaged ([stable environment](./workshop-2026-12-stable-environment.md#restore-a-snapshot)).                               |
-| Access requests and data use agreements                             | Not on the programme     | Nothing.                                                                                                                                    |
-| The local stack, offline                                            | Not ready (#655, item 5) | Nothing.                                                                                                                                    |
+| What                                                                | Where it comes up         | Show                                                                                                                                        |
+| ------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| The pilot: model-to-data, sealed run, site worker, offline exchange | Session 8                 | The diagram ([model-to-data.fr.svg](./assets/model-to-data.fr.svg)).                                                                        |
+| Arrival check, visual check and upload of a sample of exams         | Session 2                 | Branch B: the dataset and the held-image decision, done before the workshop. Branch A: say it in words ([intake](./exam-sample-intake.md)). |
+| Reading a CT series in the viewer                                   | Session 3                 | Branch B: done by the readers. Branch A: describe it from [the French guide](../for-annotators/reading-a-ct-series.fr.md).                  |
+| Restoring a snapshot                                                | Never in the room         | Only if `dev` is damaged ([stable environment](./workshop-2026-12-stable-environment.md#restore-a-snapshot)).                               |
+| Access requests and data use agreements                             | Not on the programme      | Nothing.                                                                                                                                    |
+| The local stack, offline                                            | When `dev` is unreachable | The [offline fallback](./workshop-2026-12-offline.md): the facilitator's laptop on the projector, or the recording of the session.          |
 
 ## After the workshop
 
