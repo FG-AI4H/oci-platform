@@ -962,3 +962,25 @@ VALUES
      'PUBLISHED'::"catalog"."ToolsetStatus", '00000000-0000-4000-8000-000000000099',
      CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 ON CONFLICT (slug) DO NOTHING;
+
+-- ----------------------------------------------------------------------------
+-- Section 8b — Pin the seeded campaigns to their dataset version (#822).
+--
+-- A campaign records the manifest version it reads (ADR-0016), and its
+-- Croissant Tasks definition names that version and its SHA-256. The three
+-- seeded campaigns predate the pin, so their definitions named the dataset
+-- without a version. Each is pinned to the latest published version of its
+-- dataset, the one it was seeded against. Only while unpinned: a replay
+-- changes nothing, and a pin set otherwise stays.
+-- ----------------------------------------------------------------------------
+
+UPDATE "annotation"."annotation_campaigns" c
+SET manifest_version_id = (
+      SELECT dv.id FROM "catalog"."dataset_versions" dv
+       WHERE dv.dataset_id = c.dataset_id
+       ORDER BY dv.published_at DESC LIMIT 1
+    ),
+    updated_at = CURRENT_TIMESTAMP
+WHERE c.slug IN ('demo-rsna-classification', 'demo-rsna-segmentation', 'idrid-dr-grading')
+  AND c.manifest_version_id IS NULL
+  AND EXISTS (SELECT 1 FROM "catalog"."dataset_versions" dv WHERE dv.dataset_id = c.dataset_id);
