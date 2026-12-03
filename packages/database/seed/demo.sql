@@ -921,3 +921,44 @@ JOIN "prediction"."model_cards" mc ON mc.slug = v.card_slug
 WHERE NOT EXISTS (
     SELECT 1 FROM "prediction"."model_card_dataset_refs" r WHERE r.model_card_id = mc.id
 );
+
+-- ----------------------------------------------------------------------------
+-- Section 8 — Demonstration toolsets (#830, #840).
+--
+-- Two real toolsets, listed by reference as any declared toolset is
+-- (ADR-0031), so the toolsets catalogue, the dataset pages and the use-case
+-- suggestions have something to show on dev and int:
+--
+--   - the simulator scripts published with the ITU AI/ML Challenge 2024
+--     in-factory subnetworks dataset (Zenodo record 10908382, CC BY 4.0),
+--     which works with `itu-2024-rrm-6g-inx-subnetworks`;
+--   - mlcroissant, the MLCommons library that reads Croissant manifests
+--     (Apache-2.0), which works with the demo datasets the platform hosts.
+--
+-- Published, owned by the platform seed account. Inserted only when the slug
+-- is free: a replay changes nothing, and an edit made through the API stays.
+-- A dataset slug that does not exist on an environment is harmless: the
+-- link is not shown (toolset links follow the dataset's visibility).
+-- ----------------------------------------------------------------------------
+
+INSERT INTO "catalog"."toolsets"
+    (id, slug, name, kind, summary, url, licence, version, maintainer, contact,
+     dataset_slugs, model_card_slugs, status, submitter_user_id, created_at, updated_at)
+VALUES
+    (gen_random_uuid(), 'inf-subnetwork-simulator', 'In-factory subnetwork simulator',
+     'SIMULATOR'::"catalog"."ToolsetKind",
+     'The Python scripts that generate the channel state information of the InF-S dataset (main_data_generation.py, subnetwork_generate.py), published with the dataset.',
+     'https://zenodo.org/records/10908382', 'CC-BY-4.0', '1',
+     'Saeed Hakimi, Gilberto Berardinelli, Ramoni Adeogun', NULL,
+     ARRAY['itu-2024-rrm-6g-inx-subnetworks']::text[], ARRAY[]::text[],
+     'PUBLISHED'::"catalog"."ToolsetStatus", '00000000-0000-4000-8000-000000000099',
+     CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    (gen_random_uuid(), 'mlcroissant', 'mlcroissant',
+     'LIBRARY'::"catalog"."ToolsetKind",
+     'The MLCommons library that reads Croissant manifests and their records; the PyTorch and TensorFlow Croissant loaders are built on it.',
+     'https://github.com/mlcommons/croissant', 'Apache-2.0', '1.1.1',
+     'MLCommons', NULL,
+     ARRAY['idrid-grading-demo', 'rsna-pneumonia-2018']::text[], ARRAY[]::text[],
+     'PUBLISHED'::"catalog"."ToolsetStatus", '00000000-0000-4000-8000-000000000099',
+     CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+ON CONFLICT (slug) DO NOTHING;
