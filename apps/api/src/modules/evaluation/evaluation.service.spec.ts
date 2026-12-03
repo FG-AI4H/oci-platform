@@ -64,6 +64,7 @@ interface RepoMock {
   applyResult: ReturnType<typeof vi.fn>;
   createTask: ReturnType<typeof vi.fn>;
   findTaskItemIds: ReturnType<typeof vi.fn>;
+  findPublishedModelCardsForSubmissions: ReturnType<typeof vi.fn>;
 }
 
 interface QueueMock {
@@ -92,6 +93,7 @@ beforeEach(() => {
     applyResult: vi.fn().mockResolvedValue(1),
     createTask: vi.fn().mockResolvedValue({ id: TASK_ID, slug: 'new-task' }),
     findTaskItemIds: vi.fn(),
+    findPublishedModelCardsForSubmissions: vi.fn().mockResolvedValue([]),
   };
   queue = {
     missingConfig: vi.fn().mockReturnValue([]),
@@ -693,6 +695,15 @@ describe('getTaskDetail — item IDs', () => {
 
     expect(detail.itemIds).toEqual(['IDRiD_001', 'IDRiD_003', 'IDRiD_018', 'IDRiD_101']);
     expect(detail.itemCount).toBe(4);
+  });
+
+  it('asks only for the model cards of exported results (#805)', async () => {
+    repo.findBySlugWithSubmissions.mockResolvedValue(detailRow());
+
+    const doc = await service.getTaskResultsExport('idrid-dr-grading', 'https://oci.example');
+
+    expect(repo.findPublishedModelCardsForSubmissions).toHaveBeenCalledWith([]);
+    expect(doc['@graph']).toEqual([]);
   });
 
   it('reports itemCount 0 for a task with no items rather than omitting it', async () => {

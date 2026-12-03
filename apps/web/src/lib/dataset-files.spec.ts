@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { Distribution } from '@oci/shared-types';
-import { isPlatformHosted, isPreviewableImage, summariseBulkDownload } from './dataset-files';
+import {
+  FILES_COLLAPSE_ABOVE,
+  FILES_SHOWN_FIRST,
+  fileRows,
+  filesCollapsible,
+  filesWithoutChecksum,
+  isPlatformHosted,
+  isPreviewableImage,
+  summariseBulkDownload,
+  visibleFileCount,
+} from './dataset-files';
 
 function dist(over: Partial<Distribution> = {}): Distribution {
   return {
@@ -108,5 +118,92 @@ describe('summariseBulkDownload', () => {
 
   it('handles a dataset with no distributions', () => {
     expect(summariseBulkDownload([])).toMatchObject({ includedCount: 0, totalCount: 0 });
+  });
+});
+
+describe('filesWithoutChecksum (#826)', () => {
+  const manifest = {
+    distribution: [
+      { '@type': 'sc:FileObject', '@id': 'zip', name: 'data.zip', contentUrl: 'https://x/z' },
+      { '@type': 'cr:FileObject', '@id': 'ok', name: 'ok.csv', sha256: 'a'.repeat(64) },
+      { '@type': 'cr:FileObject', '@id': 'md5', name: 'm.csv', md5: 'b'.repeat(32) },
+      { '@type': 'cr:FileObject', '@id': 'hosted', name: 'h.png' },
+      { '@type': 'cr:FileObject', '@id': 'inner', name: 'in.csv', containedIn: { '@id': 'zip' } },
+      { '@type': 'cr:FileSet', '@id': 'set', includes: '*.png' },
+    ],
+  };
+
+  it('names the files a loader refuses, leaving out those the API fills in', () => {
+    const rows = [dist({ croissantId: 'hosted', contentHash: 'c'.repeat(64) })];
+    expect(filesWithoutChecksum(manifest, rows)).toEqual(['data.zip']);
+  });
+
+  it('counts a hosted file with no checksum on record', () => {
+    expect(filesWithoutChecksum(manifest, [dist({ croissantId: 'hosted' })])).toEqual([
+      'data.zip',
+      'h.png',
+    ]);
+  });
+
+  it('is empty for a manifest without files', () => {
+    expect(filesWithoutChecksum({}, [])).toEqual([]);
+    expect(filesWithoutChecksum(null, [])).toEqual([]);
+  });
+});
+
+describe('Files card collapsing', () => {
+  it('shows every row of a short list, with no toggle', () => {
+    expect(filesCollapsible(FILES_COLLAPSE_ABOVE)).toBe(false);
+    expect(visibleFileCount(FILES_COLLAPSE_ABOVE, false)).toBe(FILES_COLLAPSE_ABOVE);
+    expect(visibleFileCount(0, false)).toBe(0);
+  });
+
+  it('collapses a long list to the first rows until it is expanded', () => {
+    expect(filesCollapsible(FILES_COLLAPSE_ABOVE + 1)).toBe(true);
+    expect(visibleFileCount(30, false)).toBe(FILES_SHOWN_FIRST);
+    expect(visibleFileCount(204, false)).toBe(FILES_SHOWN_FIRST);
+    expect(visibleFileCount(204, true)).toBe(204);
+  });
+
+  it('never hides only a handful of rows behind the toggle', () => {
+    expect(FILES_COLLAPSE_ABOVE - FILES_SHOWN_FIRST).toBeGreaterThanOrEqual(5);
+  });
+});
+
+describe('fileRows', () => {
+  const bytes = (n: number) => `${n} B`;
+
+  it('keeps what a hosted row shows, as plain data', () => {
+    const [row] = fileRows([dist({ contentHash: 'abcdef0123456789abcdef' })], bytes);
+    expect(row).toEqual({
+      id: '11111111-1111-4111-8111-111111111111',
+      label: 'IDRiD_001.jpg',
+      contentType: 'image/jpeg',
+      size: '1000 B',
+      hashPrefix: 'abcdef012345',
+      access: 'hosted',
+      upstreamUrl: null,
+      previewable: true,
+    });
+  });
+
+  it('falls back to the croissant id and leaves out an unknown size', () => {
+    const [row] = fileRows([dist({ filename: null, contentSizeBytes: null })], bytes);
+    expect(row?.label).toBe('11111111-1111-4111-8111-111111111111');
+    expect(row?.size).toBeNull();
+  });
+
+  it('classifies gated, upstream and url-less rows like the archive does', () => {
+    const rows = fileRows(
+      [
+        dist({ requiresAccess: true }),
+        dist({ contentUrl: 'https://example.org/a.nii.gz', contentType: 'application/gzip' }),
+        dist({ contentUrl: null }),
+      ],
+      bytes,
+    );
+    expect(rows.map((r) => r.access)).toEqual(['gated', 'upstream', 'none']);
+    expect(rows.map((r) => r.upstreamUrl)).toEqual([null, 'https://example.org/a.nii.gz', null]);
+    expect(rows.every((r) => !r.previewable)).toBe(true);
   });
 });

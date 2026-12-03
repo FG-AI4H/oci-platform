@@ -1,0 +1,85 @@
+{
+  "back": "Administration",
+  "list": {
+    "metaTitle": "Utilisateurs — Administration OCI",
+    "eyebrow": "Utilisateurs et groupes",
+    "title": "Utilisateurs",
+    "intro": "Les comptes de l’annuaire Cognito de cette installation. Cliquez sur une ligne pour voir le détail et modifier les groupes.",
+    "searchLabel": "Rechercher des utilisateurs",
+    "searchPlaceholder": "Début du nom d’utilisateur ou de l’adresse e-mail (par ex. alice, bob@)",
+    "unavailable": "Utilisateurs indisponibles",
+    "unreachable": "Impossible de joindre l’API d’administration",
+    "colUsername": "Nom d’utilisateur",
+    "colEmail": "Adresse e-mail",
+    "colGroups": "Groupes",
+    "colStatus": "Statut",
+    "noGroups": "Aucun",
+    "emptyTitle": "Aucun utilisateur ne correspond",
+    "emptyBody": "Cognito ne renvoie aucun résultat pour cette recherche. Modifiez-la pour élargir les résultats."
+  },
+  "status": {
+    "CONFIRMED": "confirmé",
+    "UNCONFIRMED": "non confirmé",
+    "ARCHIVED": "archivé",
+    "COMPROMISED": "compromis",
+    "UNKNOWN": "inconnu",
+    "RESET_REQUIRED": "réinitialisation requise",
+    "FORCE_CHANGE_PASSWORD": "mot de passe à changer",
+    "EXTERNAL_PROVIDER": "fournisseur externe"
+  },
+  "detail": {
+    "metaTitle": "Détail de l’utilisateur — Administration OCI",
+    "back": "Utilisateurs",
+    "eyebrow": "Détail de l’utilisateur",
+    "principal": "Compte",
+    "subject": "Identifiant (sub)",
+    "emailVerified": "Adresse e-mail vérifiée",
+    "yes": "oui",
+    "no": "non",
+    "created": "Créé le",
+    "lastSeen": "Dernière activité",
+    "currentGroups": "Groupes actuels",
+    "noGroups": "Aucun groupe attribué.",
+    "membership": "Appartenance aux groupes",
+    "membershipIntro": "Cochez ou décochez pour attribuer ou retirer. Chaque modification est consignée dans la piste d’audit.",
+    "selfAdmin": "Vous ne pouvez pas retirer votre propre groupe admin ; demandez-le à un autre administrateur.",
+    "recentChanges": "Modifications récentes des groupes",
+    "noHistory": "Aucune modification de groupe pour cet utilisateur pour l’instant.",
+    "change": {
+      "grant": "attribution",
+      "revoke": "retrait"
+    },
+    "by": "par"
+  },
+  "groupHint": {
+    "admin": "Administrateur : accès complet ; à attribuer avec parcimonie.",
+    "host": "Peut publier des jeux de données et approuver les demandes d’accès.",
+    "campaign-manager": "Responsable de campagne : peut créer et gérer les campagnes d’annotation (ADR-0006).",
+    "task-supervisor": "Superviseur de la lecture : examine les annotations rejetées (ADR-0011).",
+    "reviewer": "Effectue la relecture de l’étape 2 pendant l’annotation.",
+    "arbitration-annotator": "Arbitre : tranche les désaccords lors de l’arbitrage (ADR-0009).",
+    "expert-reviewer": "Relecture par un expert, étape 3 (ADR-0006).",
+    "evaluation-reviewer": "Relit les méthodes d’évaluation et publie les fiches de modèle.",
+    "annotator": "Lecteur : effectue la lecture indépendante, étape 1.",
+    "supervisor": "Superviseur réglementaire : accès à l’audit en lecture seule.",
+    "regulator": "Accès au portail des autorités de régulation (phase D).",
+    "participant": "Utilisateur connecté par défaut ; aucune permission particulière."
+  },
+  "form": {
+    "toggle": "Attribuer ou retirer {group}",
+    "saving": "Enregistrement…",
+    "apply": "Appliquer",
+    "failed": "Impossible de modifier {group}"
+  },
+  "actions": {
+    "onlyAdmins": "Seuls les administrateurs peuvent modifier les groupes.",
+    "missingUsername": "Nom d’utilisateur cible manquant.",
+    "unknownGroup": "Groupe inconnu : {group}",
+    "apiBaseUrlMissing": "NEXT_PUBLIC_API_BASE_URL n’est pas défini dans l’environnement web.",
+    "selfAdmin": "Vous ne pouvez pas retirer votre propre groupe admin. Demandez-le à un autre administrateur.",
+    "forbidden": "Refusé : le rôle admin est requis.",
+    "apiError": "API {status} {statusText} : {body}",
+    "granted": "{group} attribué.",
+    "revoked": "{group} retiré."
+  }
+}

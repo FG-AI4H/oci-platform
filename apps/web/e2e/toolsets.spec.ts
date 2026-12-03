@@ -18,6 +18,7 @@ const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const DATASET = 'rsna-pneumonia-2018';
 const MODEL = 'demo-retina-dr-grader';
 const ADDRESS = 'https://github.com/example/e2e-baseline';
+const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3000';
 
 async function signInAs(page: Page, user: string, roles: string) {
   await page.goto('/signin?callbackUrl=%2Fdashboard');
@@ -29,9 +30,25 @@ async function signInAs(page: Page, user: string, roles: string) {
 
 test('declared, published by an operator, found by anyone, withdrawn by its declarer', async ({
   browser,
+  request,
 }) => {
   const stamp = Date.now();
   const slug = `e2e-toolset-${stamp}`;
+  // A second toolset that stays a draft: never in a public list or the sitemap.
+  const draftSlug = `e2e-toolset-draft-${stamp}`;
+  const draft = await request.post(`${API}/v2/toolsets`, {
+    headers: { Authorization: 'Bearer dev:e2e-toolset-owner:participant' },
+    data: {
+      slug: draftSlug,
+      name: `E2E draft ${stamp.toString(36)}`,
+      kind: 'SIMULATOR',
+      summary: 'A draft toolset that is never published, used to check what stays private.',
+      url: 'https://github.com/example/e2e-draft',
+      maintainer: 'Example Imaging Lab',
+      datasetSlugs: [DATASET],
+    },
+  });
+  expect(draft.status(), await draft.text()).toBe(201);
   const name = `E2E baseline notebook ${stamp.toString(36)}`;
 
   // -- A participant declares it.
@@ -126,11 +143,40 @@ test('declared, published by an operator, found by anyone, withdrawn by its decl
     codeRepository: ADDRESS,
     license: 'Apache-2.0',
   });
+  // The title is streamed after the body: scan once it is there.
+  await expect(anon).toHaveTitle(/OCI/);
   expect((await new AxeBuilder({ page: anon }).withTags(AXE_TAGS).analyze()).violations).toEqual(
     [],
   );
   await anon.goto('/toolsets?kind=SIMULATOR');
   await expect(anon.locator(`a[href="/toolsets/${slug}"]`)).toHaveCount(0);
+
+  // -- Found from what it names (#840): the dataset page, the model page, the
+  // use-case suggestions and the sitemap. A public page keeps what it read
+  // from the API for 30 seconds, so a toolset published a moment ago may take
+  // that long to appear.
+  const appears = async (path: string, locator: () => ReturnType<Page['locator']>) => {
+    await expect(async () => {
+      await anon.goto(path);
+      await expect(locator()).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 60_000 });
+  };
+  const toolsetLink = () => anon.locator(`a[href="/toolsets/${slug}"]`).first();
+  await appears(`/catalog/${DATASET}`, toolsetLink);
+  await expect(anon.getByRole('heading', { name: 'Toolsets for this dataset' })).toBeVisible();
+  await expect(anon.locator(`a[href="/toolsets/${draftSlug}"]`)).toHaveCount(0);
+  await appears(`/models/${MODEL}`, toolsetLink);
+  await expect(anon.getByRole('heading', { name: 'Toolsets for this model' })).toBeVisible();
+  // The use case finds the model, and the model brings its toolset with it.
+  await appears('/use-case?q=retina&country=EU&intendedUse=NON_COMMERCIAL_RESEARCH', () =>
+    anon.locator('section[aria-labelledby="uc-toolsets"]').locator(`a[href="/toolsets/${slug}"]`),
+  );
+  // The sitemap keeps its catalogue reads for an hour, so it may not hold the
+  // toolset published a moment ago; it lists published toolsets, and never a
+  // draft.
+  const sitemap = await (await anon.request.get('/sitemap.xml')).text();
+  expect(sitemap).toMatch(/\/toolsets\/[a-z0-9-]+<\/loc>/);
+  expect(sitemap).not.toContain(`/toolsets/${draftSlug}</loc>`);
 
   // -- Its declarer withdraws it: asked once, then gone from the public side.
   await owner.goto(`/toolsets/${slug}`);
@@ -152,11 +198,13 @@ test('the list and the form pass the accessibility checks, and read in French', 
   await page.goto('/models');
   await page.getByRole('link', { name: 'Toolsets' }).first().click();
   await expect(page).toHaveURL(/\/toolsets$/);
+  await expect(page).toHaveTitle(/OCI/);
   expect((await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations).toEqual([]);
 
   await signInAs(page, 'e2e-toolset-owner', 'participant');
   await page.goto('/toolsets/new');
   await expect(page.getByRole('heading', { level: 1, name: 'Declare a toolset' })).toBeVisible();
+  await expect(page).toHaveTitle(/OCI/);
   expect((await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations).toEqual([]);
   await ctx.close();
 

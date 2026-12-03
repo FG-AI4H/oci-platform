@@ -60,5 +60,12 @@
     "datasets": "Datasets",
     "models": "Models",
     "noLinks": "No dataset or model of this platform is named."
+  },
+  "onPage": {
+    "datasetTitle": "Toolsets for this dataset",
+    "datasetIntro": "Notebooks, simulators and code that work with this dataset. Each one lives where its maintainer keeps it.",
+    "modelTitle": "Toolsets for this model",
+    "modelIntro": "Notebooks, simulators and code that work with this model. Each one lives where its maintainer keeps it.",
+    "by": "By {maintainer}"
   }
 }

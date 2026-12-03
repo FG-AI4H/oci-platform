@@ -1,6 +1,10 @@
 import type { MetadataRoute } from 'next';
 import { connection } from 'next/server';
-import type { ListDatasetsResponse, ListModelCardsResponse } from '@oci/shared-types';
+import type {
+  ListDatasetsResponse,
+  ListModelCardsResponse,
+  ListToolsetsResponse,
+} from '@oci/shared-types';
 import { apiFetch } from '../lib/api';
 import { siteUrl } from '../lib/site-url';
 
@@ -88,6 +92,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
 
     if (page >= models.totalPages) break;
+  }
+
+  // Published toolsets (#840, ADR-0031): PUBLISHED-only, offset-paged.
+  for (let page = 1; page <= MAX_PAGES; page += 1) {
+    let toolsets: ListToolsetsResponse | null;
+    try {
+      toolsets = await apiFetch<ListToolsetsResponse>(`/v2/toolsets?limit=100&page=${page}`, {
+        revalidate: 3600,
+      });
+    } catch {
+      break;
+    }
+    if (!toolsets) break;
+
+    for (const toolset of toolsets.items) {
+      entries.push({
+        url: `${base}/toolsets/${toolset.slug}`,
+        lastModified: new Date(toolset.updatedAt),
+        changeFrequency: 'weekly',
+        priority: 0.5,
+      });
+    }
+
+    if (page >= toolsets.totalPages) break;
   }
 
   return entries;

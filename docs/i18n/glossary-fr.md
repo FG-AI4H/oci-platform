@@ -106,9 +106,9 @@ changed there too (search the French files for it).
 
 The annotator's reading path (the annotate page, the image viewer, the answer form) and the
 campaign manager's pages (the campaign page, the new-campaign form) are translated (#646), and so are
-the evaluation pages, which use these terms and the evaluation rows added below. The other
-annotation pages are not translated yet; these terms are fixed now so that they are used the same
-way when they are. On the reading path the interface says « lecteur » and « lecture », as the
+the evaluation pages, which use these terms and the evaluation rows added below. The campaign list,
+the instructions page and the calibration flags followed, with the audit trail (see "Campaign list,
+instructions, calibration and the audit trail" below). On the reading path the interface says « lecteur » and « lecture », as the
 campaign instructions do, and speaks of a reading room rather than of tooling.
 
 | English                         | French (draft)                                | Source | Reviewer |
@@ -190,12 +190,18 @@ Added with the evaluation pages. Every row is a draft.
 | Counts (the 2 × 2 table)                                                 | Effectifs                                                                          | new    |          |
 | Not estimable / not reported                                             | Non estimable / non communiqué                                                     | new    |          |
 | Subgroup / results by subgroup                                           | Sous-groupe / résultats par sous-groupe                                            | new    |          |
+| Sex / female / male (the workshop task’s subgroup labels¹, #880)         | Sexe / femme / homme                                                               | new    |          |
+| Age band: 18 to 39, 40 to 59, 60 and over (the same¹)                    | Tranche d’âge : 18 à 39 ans, 40 à 59 ans, 60 ans et plus                           | new    |          |
 | Withheld (a figure or group not published)                               | Masqué                                                                             | new    |          |
 | n/a (in a table cell)                                                    | n.d.                                                                               | new    |          |
 | Percentage points (difference)                                           | Points de pourcentage, « pts »                                                     | new    |          |
 | Published / provisional / withdrawn / retracted / before method versions | Publié / provisoire / retiré / rétracté / avant les versions de méthode (a result) | new    |          |
 | Before method versions (a result with no method version)                 | Avant les versions de méthode                                                      | new    |          |
 | Quota: resets on                                                         | Remise à zéro le                                                                   | new    |          |
+
+¹ Task data, not interface strings: a task’s author declares its subgroup labels and their
+translations with the task. The workshop task’s are set in `scripts/radiology-workshop/content.ts`
+(`subgroupFields`), not in the message files.
 
 ## Evaluation methods and their review
 
@@ -294,6 +300,78 @@ clinical usage a radiologist reads in a diagnostic-accuracy study.
 | Audit trail / record hash                  | Piste d’audit / empreinte (d’enregistrement)    | new    |          |
 | Trace (section of the summary)             | Traçabilité                                     | new    |          |
 | Reader (of the reference labels)           | Lecteur                                         | repo   |          |
+
+## Campaign list, instructions, calibration and the audit trail
+
+Added with the campaign list, the campaign instructions, the calibration flags and the audit trail
+read by the `regulator` accounts. Every row is a draft. Event type identifiers
+(`evaluation.scored`…) and object types (`model-card`, `dataset`…) are codes and stay as they are.
+
+| English                                          | French (draft)                                    | Source | Reviewer |
+| ------------------------------------------------ | ------------------------------------------------- | ------ | -------- |
+| Current / superseded (an instructions version)   | En vigueur / remplacée                            | new    |          |
+| Version history                                  | Historique des versions                           | new    |          |
+| Publish (instructions) / publishing              | Publier / publication                             | new    |          |
+| Media / caption                                  | Médias / légende                                  | new    |          |
+| Calibration flag / active flags                  | Alerte de calibration / alertes actives           | new    |          |
+| Skill / drift (flag types)                       | Compétence / dérive                               | new    |          |
+| Gold standard                                    | Étalon-or                                         | new    |          |
+| vs gold / vs peers / vs self (metric)            | vs étalon-or / vs pairs / vs lui-même             | new    |          |
+| Own baseline                                     | Propre niveau de référence                        | new    |          |
+| Score / threshold                                | Score / seuil                                     | new    |          |
+| Raised (a flag, date)                            | Levée le                                          | new    |          |
+| Quality summary                                  | Synthèse de qualité                               | new    |          |
+| Evidence (audit page eyebrow)                    | Preuves                                           | new    |          |
+| Event / object type / object id                  | Événement / type d’objet / identifiant de l’objet | new    |          |
+| Actor (who acted)                                | Acteur                                            | new    |          |
+| Pseudonym / withheld (an actor)                  | Pseudonyme / masqué                               | new    |          |
+| Timeline (of one object)                         | Chronologie                                       | new    |          |
+| Hash / record hash / previous hash               | Empreinte / de l’enregistrement / précédente      | new    |          |
+| Payload / payload hash                           | Contenu / empreinte du contenu                    | new    |          |
+| Chain verification / verify chain                | Vérification de la chaîne / vérifier la chaîne    | new    |          |
+| Intact / broken (the chain)                      | Intacte / rompue                                  | new    |          |
+| Sequence (number) / Seq.                         | Séquence / Séq.                                   | new    |          |
+| Run (one verification pass)                      | Passage                                           | new    |          |
+| From (UTC) / until (UTC) / apply filters / clear | Du (UTC) / jusqu’au (UTC) / appliquer / effacer   | new    |          |
+| Export / download CSV                            | Export / télécharger le CSV                       | new    |          |
+| Admin (back link)                                | Administration                                    | new    |          |
+
+## Administration pages
+
+Added with the administration home, user and group management, the held DICOM images and the
+platform settings. Every row is a draft. Group names (`annotator`, `campaign-manager`…) are
+identifiers and stay as they are; the page shows a French description next to each. DICOM keywords
+(`PatientID`, `StudyDate`…) and the values read from a header are never translated; the plain-words
+name the review screen gives each keyword is.
+
+| English                                           | French (draft)                                                 | Source | Reviewer |
+| ------------------------------------------------- | -------------------------------------------------------------- | ------ | -------- |
+| Operator workflow (page eyebrow)                  | Espace opérateur                                               | repo   |          |
+| User & group management                           | Utilisateurs et groupes                                        | new    |          |
+| Group membership / current groups                 | Appartenance aux groupes / groupes actuels                     | new    |          |
+| Grant / revoke (a group)                          | Attribuer / retirer; the change → « attribution », « retrait » | new    |          |
+| Apply (one group’s row)                           | Appliquer                                                      | new    |          |
+| Recent group changes                              | Modifications récentes des groupes                             | new    |          |
+| Principal / subject (`sub`)                       | Compte / identifiant (sub)                                     | new    |          |
+| User pool (Cognito)                               | Annuaire Cognito                                               | new    |          |
+| Last seen                                         | Dernière activité                                              | new    |          |
+| Account status: confirmed / force change password | Confirmé / mot de passe à changer                              | new    |          |
+| Held images / datasets to review                  | Images retenues / jeux de données à examiner                   | repo   |          |
+| Findings to decide / decisions recorded           | Constats à décider / décisions enregistrées                    | new    |          |
+| Release (a held image) / still held               | Libérer / reste retenue                                        | new    |          |
+| Reason (for accepting findings)                   | Justification                                                  | new    |          |
+| Accept the selected findings                      | Accepter les constats sélectionnés                             | new    |          |
+| Burned-in annotation                              | Annotation incrustée                                           | new    |          |
+| Private tags (DICOM)                              | Balises privées                                                | new    |          |
+| Accession number                                  | Numéro d’accession                                             | new    |          |
+| Referring / performing physician                  | Médecin prescripteur / médecin ayant réalisé l’examen          | new    |          |
+| Operator (DICOM `OperatorsName`)                  | Manipulateur                                                   | new    |          |
+| Platform settings / settings (admin)              | Paramètres de la plateforme / paramètres                       | new    |          |
+| Maintenance banner                                | Bandeau de maintenance                                         | new    |          |
+| Visible from / visible until                      | Visible à partir du / visible jusqu’au                         | new    |          |
+| Tone (of the banner): info / warning / danger     | Niveau : information / avertissement / danger                  | new    |          |
+| Federation peers                                  | Catalogues fédérés                                             | new    |          |
+| Review queue (admin tile)                         | Revues                                                         | new    |          |
 
 ## Models
 
@@ -395,3 +473,16 @@ Added with the French guides for participants, reviewers, hosts, readers and adm
   « vérité terrain ». The guides gloss one with the other.
 - **AUC.** « ASC » after « aire sous la courbe ROC », the strict French abbreviation, as the
   evidence summary (#652) writes it; « AUC » is also common in French clinical papers.
+- **Gold standard.** « Étalon-or » on the calibration page; « gold standard » is also heard in
+  French clinical usage, and « référence » would clash with the reference labels.
+- **Flag types.** « Compétence » (skill) and « dérive » (drift) translate the two kinds of
+  calibration flag literally; the legend under the table explains them.
+- **Payload.** « Contenu » for an audit event's payload, rather than the technical « charge utile ».
+- **DICOM attribute names.** The held-images screen names each keyword in plain French (« Nom du
+  patient », « Numéro d’accession », « Manipulateur » for `OperatorsName`). A radiologist or PACS
+  administrator may prefer the names of the French edition of the DICOM standard, or the keyword
+  itself next to the plain words.
+- **User pool.** « Annuaire Cognito » rather than AWS’s own French « groupe d’utilisateurs », which
+  would clash with the platform’s groups.
+- **Banner tone.** « Niveau » for the maintenance banner’s tone (information, avertissement,
+  danger); « ton » is literal but reads oddly.

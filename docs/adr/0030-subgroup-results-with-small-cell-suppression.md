@@ -120,6 +120,16 @@ publishing a result without the breakdown it promises.
 - **(Chosen)** Declared fields with a server-held item map; breakdown at scoring time by the
   kind's own scorer; primary, complementary and rate-level suppression at write time with N = 11.
 
+## Amendments
+
+- **2026-12-02 — Labels in other languages ([#880](https://github.com/FG-AI4H/oci-platform/issues/880)).**
+  A field and each of its values may carry `translations`, the label in other languages keyed by
+  a two-letter code (`{ fr: 'Femme' }`); `label` stays the default. They are the task author's
+  words, like `label`: the platform does not translate them, and a page in a language the task
+  does not list shows `label`. They are copied into the stored breakdown at scoring time with the
+  label, so a result keeps the words it was scored with; a result scored before a task had them
+  shows `label`. Nothing about suppression changes.
+
 ## References
 
 - Issue [#410](https://github.com/FG-AI4H/oci-platform/issues/410); evidence summary

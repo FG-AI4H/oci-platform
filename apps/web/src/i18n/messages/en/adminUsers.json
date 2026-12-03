@@ -1,0 +1,85 @@
+{
+  "back": "Admin",
+  "list": {
+    "metaTitle": "Users — OCI Admin",
+    "eyebrow": "User & group management",
+    "title": "Users",
+    "intro": "Cognito principals in this user pool. Click a row to view detail and adjust group membership.",
+    "searchLabel": "Search users",
+    "searchPlaceholder": "Username or email prefix (e.g. alice, bob@)",
+    "unavailable": "Users unavailable",
+    "unreachable": "Unable to reach the admin API",
+    "colUsername": "Username",
+    "colEmail": "Email",
+    "colGroups": "Groups",
+    "colStatus": "Status",
+    "noGroups": "None",
+    "emptyTitle": "No users match",
+    "emptyBody": "Cognito returns an empty page for the current filter. Adjust the search to broaden the result set."
+  },
+  "status": {
+    "CONFIRMED": "confirmed",
+    "UNCONFIRMED": "unconfirmed",
+    "ARCHIVED": "archived",
+    "COMPROMISED": "compromised",
+    "UNKNOWN": "unknown",
+    "RESET_REQUIRED": "reset_required",
+    "FORCE_CHANGE_PASSWORD": "force_change_password",
+    "EXTERNAL_PROVIDER": "external_provider"
+  },
+  "detail": {
+    "metaTitle": "User detail — OCI Admin",
+    "back": "Users",
+    "eyebrow": "User detail",
+    "principal": "Principal",
+    "subject": "Subject",
+    "emailVerified": "Email verified",
+    "yes": "yes",
+    "no": "no",
+    "created": "Created",
+    "lastSeen": "Last seen",
+    "currentGroups": "Current groups",
+    "noGroups": "No groups assigned.",
+    "membership": "Group membership",
+    "membershipIntro": "Toggle to grant or revoke. Each change writes an audit row.",
+    "selfAdmin": "You cannot revoke your own admin group; have another admin do it.",
+    "recentChanges": "Recent group changes",
+    "noHistory": "No group-change history for this user yet.",
+    "change": {
+      "grant": "grant",
+      "revoke": "revoke"
+    },
+    "by": "by"
+  },
+  "groupHint": {
+    "admin": "Operator override — full access; assign sparingly.",
+    "host": "Can publish datasets and approve access requests.",
+    "campaign-manager": "Can create + manage annotation campaigns (ADR-0006).",
+    "task-supervisor": "Reviews annotation rejections (ADR-0011).",
+    "reviewer": "Performs gate-2 review during annotation.",
+    "arbitration-annotator": "Resolves disagreements during arbitration (ADR-0009).",
+    "expert-reviewer": "Gate-3 expert review (ADR-0006).",
+    "evaluation-reviewer": "Reviews evaluation routes and publishes model cards.",
+    "annotator": "Performs gate-1 annotation work.",
+    "supervisor": "Regulatory supervisor — read-only audit access.",
+    "regulator": "Regulator portal access (Phase D).",
+    "participant": "Default authenticated viewer; no special permissions."
+  },
+  "form": {
+    "toggle": "Toggle {group}",
+    "saving": "Saving…",
+    "apply": "Apply",
+    "failed": "Could not update {group}"
+  },
+  "actions": {
+    "onlyAdmins": "Only admins can change group memberships.",
+    "missingUsername": "Missing target username.",
+    "unknownGroup": "Unknown group: {group}",
+    "apiBaseUrlMissing": "NEXT_PUBLIC_API_BASE_URL not set in web env.",
+    "selfAdmin": "You cannot remove your own admin group. Have another admin do it.",
+    "forbidden": "Forbidden — admin role required.",
+    "apiError": "API {status} {statusText}: {body}",
+    "granted": "Granted {group}.",
+    "revoked": "Revoked {group}."
+  }
+}

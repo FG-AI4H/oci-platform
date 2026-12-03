@@ -12,6 +12,8 @@ export interface AuditLabels {
   pseudonym: string;
   actor: string;
   roles: string;
+  /** What follows a label before its value: `": "`, or `" : "` with a no-break space in French. */
+  colon: string;
   object: string;
   sequence: string;
   recordHash: string;
@@ -31,6 +33,7 @@ export const AUDIT_LABELS_EN: AuditLabels = {
   pseudonym: 'Pseudonym',
   actor: 'Actor',
   roles: 'Roles',
+  colon: ': ',
   object: 'Object',
   sequence: 'Sequence',
   recordHash: 'Record hash',

@@ -263,6 +263,50 @@ describe('scoreSubgroups — BINARY_DIAGNOSTIC', () => {
   });
 });
 
+describe('scoreSubgroups — label translations (#880)', () => {
+  // 104 items: 4 aged 18-39 (withheld, and one more band with it so the small
+  // one cannot be derived), 50 in each of the two other bands.
+  const { values } = items(104, (i) => ({ ageBand: i < 4 ? '18-39' : i < 54 ? '40-59' : '60+' }));
+  const groundTruth = Object.fromEntries(Object.keys(values).map((id, i) => [id, i % 2]));
+  const run = (field: SubgroupField) =>
+    scoreSubgroups({
+      kind: 'CLASSIFICATION',
+      groundTruth,
+      predictions: groundTruth,
+      config: { numClasses: 2 },
+      subgroups: { fields: [field], values },
+      minCellSize: N,
+    });
+  const FR: Record<string, string> = {
+    '18-39': '18 à 39 ans',
+    '40-59': '40 à 59 ans',
+    '60+': '60 ans et plus',
+  };
+
+  it('copies the declared translations onto the field and every group, withheld or not', () => {
+    const r = run({
+      ...BAND,
+      translations: { fr: 'Tranche d’âge' },
+      values: BAND.values.map((v) => ({ ...v, translations: { fr: FR[v.value]! } })),
+    });
+    const field = r?.fields[0];
+    expect(field?.translations).toEqual({ fr: 'Tranche d’âge' });
+    expect(field?.cells.map((c) => [c.value, c.label, c.translations])).toEqual([
+      ['18-39', '18 to 39', { fr: '18 à 39 ans' }],
+      ['40-59', '40 to 59', { fr: '40 à 59 ans' }],
+      ['60+', '60 and over', { fr: '60 ans et plus' }],
+    ]);
+    expect(new Set(field?.cells.map((c) => c.status))).toEqual(new Set(['SUPPRESSED', 'REPORTED']));
+    expect(SubgroupResultsSchema.parse(r)).toEqual(r);
+  });
+
+  it('adds no translations key when the declaration has none, so the result is shaped as before', () => {
+    const field = run(BAND)?.fields[0];
+    expect(field && 'translations' in field).toBe(false);
+    for (const cell of field?.cells ?? []) expect('translations' in cell).toBe(false);
+  });
+});
+
 describe('scoreSubgroups — GRADING', () => {
   // 60 items, 30 per sex; F holds no referable item at all.
   const { ids, values } = items(60, (i) => ({ sex: i % 2 === 0 ? 'F' : 'M' }));

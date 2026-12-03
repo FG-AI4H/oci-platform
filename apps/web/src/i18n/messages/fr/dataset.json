@@ -84,7 +84,11 @@
     "download": "télécharger",
     "downloadAria": "Télécharger {file} depuis le stockage de la plateforme",
     "open": "ouvrir",
-    "openAria": "Ouvrir {file} chez l’hébergeur d’origine (nouvel onglet)"
+    "openAria": "Ouvrir {file} chez l’hébergeur d’origine (nouvel onglet)",
+    "showing": "Affichage des {shown, number} premiers fichiers sur {total, number}.",
+    "showingAll": "Affichage des {total, number} fichiers.",
+    "showAll": "Afficher les {total, number} fichiers",
+    "showFirst": "N’afficher que les {shown, number} premiers fichiers"
   },
   "versions": {
     "title": "Historique des versions",
@@ -188,5 +192,16 @@
     "roles": "Utilisé pour : {roles}",
     "riskTier": "Niveau de risque {tier}",
     "version": "v{version}"
+  },
+  "use": {
+    "title": "Utiliser ce jeu de données",
+    "intro": "Chargez-le en Python avec <code>mlcroissant</code>, la bibliothèque Croissant sur laquelle reposent les chargeurs PyTorch et TensorFlow. La plateforme vérifie que ses manifestes Croissant se chargent avec elle.",
+    "introRestricted": "Ce jeu de données n’est pas public. Téléchargez-le d’abord par la plateforme (Tout télécharger, avec le manifeste), puis chargez <code>croissant.json</code> depuis le dossier décompressé avec <code>mlcroissant</code>, la bibliothèque Croissant sur laquelle reposent les chargeurs PyTorch et TensorFlow.",
+    "codeLabel": "Code Python pour charger ce jeu de données",
+    "copy": "Copier le code",
+    "copied": "Copié",
+    "install": "Installation : <code>pip install mlcroissant</code>.",
+    "missingChecksums": "Les chargeurs Croissant comme mlcroissant demandent une somme de contrôle (SHA-256 ou MD5) pour chaque fichier, et {count, plural, one {ce fichier n’en a pas} other {ces # fichiers n’en ont pas}} dans le manifeste :",
+    "missingChecksumsFix": "Tant que l’hébergeur ne les a pas ajoutées dans une nouvelle version, les fichiers se téléchargent par leurs liens dans la carte Fichiers."
   }
 }

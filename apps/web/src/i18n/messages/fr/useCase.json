@@ -75,6 +75,11 @@
     "needWords": "Indiquez une affection ou un pays pour trouver des modèles.",
     "riskTier": "Niveau de risque {tier}"
   },
+  "toolsets": {
+    "heading": "Outils",
+    "empty": "Aucun outil publié ne fonctionne avec ces jeux de données ou ces modèles.",
+    "by": "Par {maintainer}"
+  },
   "keep": {
     "title": "Conserver ce cas d’usage",
     "body": "L’adresse de cette page contient vos réponses. Ajoutez-la à vos favoris ou envoyez-la à un collègue ; une demande d’accès commencée ici reprend le type d’usage et l’approbation éthique.",

@@ -139,6 +139,8 @@
     "encodingFormat": "Format d’encodage",
     "contentUrl": "URL du contenu",
     "contentUrlHint": "URL externe ou chemin /v2/catalog/datasets/.../download hébergé sur la plateforme.",
+    "sha256": "SHA-256 (facultatif)",
+    "sha256Hint": "64 caractères hexadécimaux. Les chargeurs Croissant comme mlcroissant demandent une somme de contrôle pour chaque fichier. Pour un fichier déposé ici, la plateforme l’ajoute.",
     "remove": "Supprimer",
     "removeLabel": "Supprimer la distribution {number}",
     "add": "Ajouter une distribution"

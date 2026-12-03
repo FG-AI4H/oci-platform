@@ -261,6 +261,17 @@ describe.skipIf(!dockerAvailable)('Toolsets against Postgres (ADR-0031, #830)', 
     expect((await call('PATCH', `/${SLUG}`, DEV, { version: '2' })).statusCode).toBe(409);
   });
 
+  it('is found by the datasets and models it names, once published (#840)', async () => {
+    const service = app.get(ToolsetService);
+
+    const linked = await service.listPublishedLinkedTo([PUBLIC_SET], [], 10);
+    expect(linked.map((t) => t.slug)).toEqual([SLUG]);
+    expect(
+      await service.listPublishedLinkedTo(['int-830-other-set'], [PUBLISHED_CARD], 10),
+    ).toEqual([]);
+    expect(await service.listPublishedLinkedTo([], [], 10)).toEqual([]);
+  });
+
   it('a reader is shown only the links they may see', async () => {
     // The dataset has been made private since the toolset named it.
     await prisma.dataset.update({ where: { slug: PUBLIC_SET }, data: { visibility: 'PRIVATE' } });

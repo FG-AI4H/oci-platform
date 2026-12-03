@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import {
   ArrowLeftIcon,
   Card,
@@ -11,16 +12,20 @@ import {
 } from '@oci/ui';
 import type { PlatformSettingsResponse } from '@oci/shared-types';
 import { auth } from '../../../auth';
+import { getFormatters } from '../../../i18n/server';
 import { apiFetch } from '../../../lib/api';
 import { requireAdmin } from '../../../lib/groups';
 import { MaintenanceBannerForm } from './maintenance-banner-form';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = {
-  title: 'Settings — OCI Admin',
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata() {
+  const t = await getTranslations('AdminSettings');
+  return {
+    title: t('metaTitle'),
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function AdminSettingsPage() {
   const session = await auth();
@@ -31,7 +36,13 @@ export default async function AdminSettingsPage() {
     revalidate: 0,
   });
 
-  const dateFmt = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+  const [t, fmt] = await Promise.all([getTranslations('AdminSettings'), getFormatters()]);
+  const updatedAt = settings?.updatedAt;
+  const updatedBy = settings?.updatedBy;
+  const lastUpdatedTags = {
+    when: (chunks: React.ReactNode) => <time dateTime={updatedAt ?? undefined}>{chunks}</time>,
+    who: (chunks: React.ReactNode) => <span className="font-medium">{chunks}</span>,
+  };
 
   return (
     <Container size="md">
@@ -42,42 +53,31 @@ export default async function AdminSettingsPage() {
             className="inline-flex items-center gap-1.5 text-sm text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] rounded"
           >
             <ArrowLeftIcon size={14} />
-            <span>Admin</span>
+            <span>{t('back')}</span>
           </Link>
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-muted-foreground)]">
-            Platform parameters
+            {t('eyebrow')}
           </p>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Settings</h1>
-          <p className="max-w-prose text-[var(--color-muted-foreground)]">
-            Operator-managed parameters that apply across the whole instance. First-cut: a site-wide
-            maintenance banner. Tool-integration registry (#214) and tier-aware license defaults
-            (#235 phase 2) land here as those issues close.
-          </p>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">{t('title')}</h1>
+          <p className="max-w-prose text-[var(--color-muted-foreground)]">{t('intro')}</p>
         </header>
 
         <Card>
           <CardHeader>
-            <CardTitle>Maintenance banner</CardTitle>
-            <CardDescription>
-              Renders above the site header for every visitor (anonymous and authenticated) while
-              `now` is between visible-from and visible-until.
-            </CardDescription>
+            <CardTitle>{t('bannerTitle')}</CardTitle>
+            <CardDescription>{t('bannerDescription')}</CardDescription>
           </CardHeader>
           <CardContent>
             <MaintenanceBannerForm initialBanner={settings?.maintenanceBanner ?? null} />
-            {settings?.updatedAt ? (
+            {updatedAt ? (
               <p className="mt-6 text-xs text-[var(--color-muted-foreground)]">
-                Last updated{' '}
-                <time dateTime={settings.updatedAt}>
-                  {dateFmt.format(new Date(settings.updatedAt))}
-                </time>
-                {settings.updatedBy ? (
-                  <>
-                    {' by '}
-                    <span className="font-medium">{settings.updatedBy}</span>
-                  </>
-                ) : null}
-                .
+                {updatedBy
+                  ? t.rich('lastUpdatedBy', {
+                      ...lastUpdatedTags,
+                      time: fmt.dateTime(updatedAt),
+                      user: updatedBy,
+                    })
+                  : t.rich('lastUpdated', { ...lastUpdatedTags, time: fmt.dateTime(updatedAt) })}
               </p>
             ) : null}
           </CardContent>

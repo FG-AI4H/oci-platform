@@ -11,7 +11,7 @@
   "@type": "sc:Dataset",
   "dct:conformsTo": "http://mlcommons.org/croissant/1.1",
   "name": "RSNA Pneumonia Detection Challenge 2018",
-  "description": "Catalogue record for the RSNA Pneumonia Detection Challenge (2018): about 30,000 de-identified frontal chest radiographs drawn from the NIH ChestX-ray14 collection, annotated by radiologists with bounding boxes around lung opacities suggestive of pneumonia. OCI does not host the images or labels; this record describes the upstream dataset and its labelling protocol so it can be cited, matched to an intended use and attached to annotation campaigns. Obtain the data from the Kaggle competition page under the challenge rules.",
+  "description": "Catalogue record for the RSNA Pneumonia Detection Challenge (2018): about 30,000 de-identified frontal chest radiographs drawn from the NIH ChestX-ray14 collection, annotated by radiologists with bounding boxes around lung opacities suggestive of pneumonia. OCI does not host the images or labels; this record describes the upstream dataset and its labelling protocol so it can be cited, matched to an intended use and attached to annotation campaigns. Obtain the data from the Kaggle competition page under the challenge rules. The challenge labels file, stage_2_train_labels.csv, has one row per bounding box: patientId, the box as x, y, width and height in pixels of the 1024 x 1024 image (empty when there is no opacity), and Target (1 for a lung opacity suggestive of pneumonia, 0 otherwise).",
   "url": "https://www.rsna.org/rsnai/ai-image-challenge/rsna-pneumonia-detection-challenge-2018",
   "sameAs": [
     "https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge",
@@ -21,9 +21,18 @@
   "version": "1.0.0",
   "datePublished": "2018-08-27",
   "creator": [
-    { "@type": "sc:Organization", "name": "Radiological Society of North America (RSNA)" },
-    { "@type": "sc:Organization", "name": "Society of Thoracic Radiology (STR)" },
-    { "@type": "sc:Organization", "name": "MD.ai" }
+    {
+      "@type": "sc:Organization",
+      "name": "Radiological Society of North America (RSNA)"
+    },
+    {
+      "@type": "sc:Organization",
+      "name": "Society of Thoracic Radiology (STR)"
+    },
+    {
+      "@type": "sc:Organization",
+      "name": "MD.ai"
+    }
   ],
   "publisher": {
     "@type": "sc:Organization",
@@ -40,61 +49,18 @@
     "challenge"
   ],
   "citeAs": "@article{shih2019rsna, title={Augmenting the National Institutes of Health Chest Radiograph Dataset with Expert Annotations of Possible Pneumonia}, author={Shih, George and Wu, Carol C. and Halabi, Safwan S. and Kohli, Marc D. and Prevedello, Luciano M. and Cook, Tessa S. and Sharma, Arjun and Amorosa, Judith K. and Arteaga, Veronica and Galperin-Aizenberg, Maya and Gill, Ritu R. and Godoy, Myrna C. B. and Hobbs, Stephen and Jeudy, Jean and Laroia, Archana and Shah, Palmi N. and Vummidi, Dharshan and Yaddanapudi, Kavitha and Stein, Anouk}, journal={Radiology: Artificial Intelligence}, volume={1}, number={1}, pages={e180041}, year={2019}, doi={10.1148/ryai.2019180041}}",
-  "recordSet": [
+  "bio:imagingModality": [
     {
-      "@type": "cr:RecordSet",
-      "@id": "stage-2-train-labels",
-      "name": "stage_2_train_labels",
-      "description": "One row per bounding box from the challenge's stage_2_train_labels.csv. Radiographs with no opacity have a single row with empty box columns and target = 0; radiographs with several opacities have one row per box.",
-      "key": "stage-2-train-labels/patientId",
-      "field": [
-        {
-          "@type": "cr:Field",
-          "@id": "stage-2-train-labels/patientId",
-          "name": "patientId",
-          "description": "Challenge-assigned identifier of the radiograph (matches the DICOM file name).",
-          "dataType": "sc:Text"
-        },
-        {
-          "@type": "cr:Field",
-          "@id": "stage-2-train-labels/x",
-          "name": "x",
-          "description": "Left edge of the bounding box, in pixels of the 1024 x 1024 image. Empty when target = 0.",
-          "dataType": "sc:Float"
-        },
-        {
-          "@type": "cr:Field",
-          "@id": "stage-2-train-labels/y",
-          "name": "y",
-          "description": "Top edge of the bounding box, in pixels. Empty when target = 0.",
-          "dataType": "sc:Float"
-        },
-        {
-          "@type": "cr:Field",
-          "@id": "stage-2-train-labels/width",
-          "name": "width",
-          "description": "Width of the bounding box, in pixels. Empty when target = 0.",
-          "dataType": "sc:Float"
-        },
-        {
-          "@type": "cr:Field",
-          "@id": "stage-2-train-labels/height",
-          "name": "height",
-          "description": "Height of the bounding box, in pixels. Empty when target = 0.",
-          "dataType": "sc:Float"
-        },
-        {
-          "@type": "cr:Field",
-          "@id": "stage-2-train-labels/target",
-          "name": "target",
-          "description": "1 when the row is a lung opacity suggestive of pneumonia, 0 otherwise (source column header: Target).",
-          "dataType": ["sc:Integer", "cr:Label"]
-        }
-      ]
+      "@type": "sc:DefinedTerm",
+      "name": "Chest X-ray"
     }
   ],
-  "bio:imagingModality": [{ "@type": "sc:DefinedTerm", "name": "Chest X-ray" }],
-  "bio:bodyRegion": [{ "@type": "sc:DefinedTerm", "name": "Chest" }],
+  "bio:bodyRegion": [
+    {
+      "@type": "sc:DefinedTerm",
+      "name": "Chest"
+    }
+  ],
   "bio:diseaseCondition": [
     {
       "@type": "sc:DefinedTerm",
@@ -115,8 +81,14 @@
     "name": "NIH ChestX-ray14 (ChestX-ray8), Wang et al., 2017"
   },
   "prov:wasAttributedTo": [
-    { "@type": "prov:Organization", "name": "Radiological Society of North America (RSNA)" },
-    { "@type": "prov:Organization", "name": "Society of Thoracic Radiology (STR)" },
+    {
+      "@type": "prov:Organization",
+      "name": "Radiological Society of North America (RSNA)"
+    },
+    {
+      "@type": "prov:Organization",
+      "name": "Society of Thoracic Radiology (STR)"
+    },
     {
       "@type": "prov:Organization",
       "name": "U.S. National Institutes of Health Clinical Center (source radiographs)"

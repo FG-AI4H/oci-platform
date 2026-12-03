@@ -29,6 +29,7 @@ import {
 import type { CognitoAccessTokenPayload } from 'aws-jwt-verify/jwt-model';
 import { CognitoJwtGuard, CurrentUser } from '../../auth/cognito-jwt.guard.js';
 import { OptionalCognitoJwtGuard } from '../../auth/optional-cognito-jwt.guard.js';
+import { requestBaseUrl, type RequestLike } from '../../common/http/request-base-url.js';
 import { PredictionService } from './prediction.service.js';
 import { ZodPipe } from './dto/zod-pipe.js';
 
@@ -175,5 +176,23 @@ export class PredictionDatasetsController {
     @Req() req: RequestWithUser,
   ) {
     return this.prediction.listForDataset(slug, req.user);
+  }
+}
+
+/**
+ * `/v2/prediction/.well-known/model-catalog.json` (#860): the index of
+ * published model cards, next to the dataset index. Anonymous.
+ */
+@ApiTags('prediction')
+@Controller({ path: 'prediction/.well-known', version: '2' })
+export class PredictionIndexController {
+  constructor(@Inject(PredictionService) private readonly prediction: PredictionService) {}
+
+  @Get('model-catalog.json')
+  @Header('Cache-Control', 'public, max-age=300')
+  @ApiOperation({ summary: 'Index of published model cards, for harvesters (#860)' })
+  @ApiOkResponse({ description: 'schema.org ItemList of the published model cards.' })
+  modelCatalog(@Req() req: RequestLike) {
+    return this.prediction.modelIndex(requestBaseUrl(req));
   }
 }

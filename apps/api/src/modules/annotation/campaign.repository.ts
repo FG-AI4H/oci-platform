@@ -27,6 +27,22 @@ export class CampaignRepository {
     });
   }
 
+  /**
+   * What the machine-readable definition of a campaign names (#822): the
+   * campaign, its tool and version, its dataset and the pinned manifest.
+   */
+  findForDefinition(slug: string) {
+    return this.prisma.client.annotationCampaign.findUnique({
+      where: { slug },
+      include: {
+        toolIntegration: { select: { name: true, vendor: true } },
+        toolVersion: { select: { version: true } },
+        dataset: { select: { slug: true, name: true } },
+        manifestVersion: { select: { version: true, croissantHash: true } },
+      },
+    });
+  }
+
   async listRecent(limit = 25): Promise<AnnotationCampaign[]> {
     return this.prisma.client.annotationCampaign.findMany({
       orderBy: { createdAt: 'desc' },

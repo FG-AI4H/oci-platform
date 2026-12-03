@@ -96,6 +96,22 @@ export const CAPABILITY_GROUPS: OciCapabilitiesDocument['capabilities'] = {
           'One published model card, with the datasets it declares and those it was evaluated on; its WHO Model Facts label is at {slug}/model-facts.',
       },
       {
+        id: 'model.index',
+        method: 'GET',
+        path: '/v2/prediction/.well-known/model-catalog.json',
+        auth: 'none',
+        description:
+          'Index of published model cards, each with the public datasets it declares, for harvesters.',
+      },
+      {
+        id: 'task.index',
+        method: 'GET',
+        path: '/v2/evaluation/.well-known/task-catalog.json',
+        auth: 'none',
+        description:
+          'Index of evaluation tasks, each with its Croissant Tasks description and results, for harvesters.',
+      },
+      {
         id: 'model.by-dataset',
         method: 'GET',
         path: '/v2/prediction/datasets/{slug}/model-cards',

@@ -72,14 +72,15 @@ export class CatalogController {
   @Get('datasets/:slug/croissant')
   @ApiOperation({ summary: 'Download the latest published Croissant manifest' })
   @ApiOkResponse({
-    description: 'JSON-LD manifest. Conformance per `dct:conformsTo` in the body.',
+    description:
+      'JSON-LD manifest. Conformance per `dct:conformsTo` in the body. Served as loaders read it (#826): the Croissant terms the context does not define are added, files are typed in the Croissant namespace and the files the platform hosts get absolute URLs. The stored manifest and its hash are unchanged.',
   })
   @UseGuards(OptionalCognitoJwtGuard)
   manifest(
     @Param('slug', new ZodPipe(DatasetSlugSchema)) slug: DatasetSlug,
     @Req() req: FastifyLikeRequest,
   ) {
-    return this.catalog.manifest(slug, req.user);
+    return this.catalog.loadableManifest(slug, requestBaseUrl(req), req.user);
   }
 
   @Get('.well-known/croissant-catalog.json')

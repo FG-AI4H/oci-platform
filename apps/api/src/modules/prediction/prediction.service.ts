@@ -28,6 +28,7 @@ import {
   type ModelCardDatasetRole,
   type ModelCardEvaluatedOn,
   type ModelCardResponse,
+  type ModelCardSummary,
   type PublicModelCard,
   type UpdateModelCardRequest,
 } from '@oci/shared-types';
@@ -45,6 +46,7 @@ import {
   type DatasetRefArgs,
   type ModelCardWithRefs,
 } from './prediction.repository.js';
+import { toModelIndex, type ModelIndex } from './model-index.js';
 import { buildModelFactsLabel } from './renderers/model-facts-label.js';
 import { renderModelFactsMarkdown } from './renderers/render-model-facts-markdown.js';
 
@@ -310,6 +312,40 @@ export class PredictionService {
       (row.submitterUserId === cognitoSubAsUuid(user.sub) || isModelCardReviewer(user));
     const card = await this.present(row, user, privileged);
     return privileged ? card : toPublicModelCard(card);
+  }
+
+  /**
+   * The index of published model cards (#860), for harvesters. Every
+   * PUBLISHED card (pages of 100), each with the declared datasets an
+   * anonymous reader may see, read by the catalogue's own rule.
+   */
+  async modelIndex(baseUrl: string): Promise<ModelIndex> {
+    const cards: ModelCardSummary[] = [];
+    for (let page = 1; page <= 100; page += 1) {
+      const res = await this.listPublished({ sort: 'name', page, limit: 100 });
+      cards.push(...res.items);
+      if (page >= res.totalPages) break;
+    }
+    const declared = new Map<string, string[]>();
+    for (const card of cards) {
+      const row = await this.repo.findBySlug(card.slug);
+      declared.set(
+        card.slug,
+        (row?.datasetRefs ?? []).flatMap((r) => (r.datasetSlug ? [r.datasetSlug] : [])),
+      );
+    }
+    const slugs = [...new Set([...declared.values()].flat())];
+    const facts = slugs.length > 0 ? await this.catalog.referenceFacts(slugs) : new Map();
+    const datasets = new Map(
+      [...declared].map(([card, refs]) => [
+        card,
+        [...new Set(refs)].flatMap((slug) => {
+          const known = facts.get(slug);
+          return known ? [{ slug, name: known.name }] : [];
+        }),
+      ]),
+    );
+    return toModelIndex(cards, datasets, baseUrl);
   }
 
   /**

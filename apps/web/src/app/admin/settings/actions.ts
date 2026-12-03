@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { getTranslations } from 'next-intl/server';
 import { z } from 'zod';
 import { MaintenanceBannerToneSchema, type PlatformSettings } from '@oci/shared-types';
 import { fetchAsUser } from '../../../lib/api-action';
@@ -36,8 +37,9 @@ export async function updateSettingsAction(
   formData: FormData,
 ): Promise<UpdateSettingsState> {
   const session = await sessionForAction();
+  const t = await getTranslations('AdminSettings.actions');
   if (!session?.user || !isAdmin(session)) {
-    return { status: 'error', message: 'Only admins can update settings.' };
+    return { status: 'error', message: t('onlyAdmins') };
   }
 
   const raw: UpdateSettingsValues = {
@@ -53,21 +55,21 @@ export async function updateSettingsAction(
   if (raw.bannerEnabled !== 'on') {
     body = { maintenanceBanner: null };
   } else {
-    if (raw.bannerMessage.length === 0) fieldErrors.set('bannerMessage', 'required');
-    if (raw.bannerMessage.length > 280) fieldErrors.set('bannerMessage', 'too long (max 280)');
+    if (raw.bannerMessage.length === 0) fieldErrors.set('bannerMessage', t('required'));
+    if (raw.bannerMessage.length > 280) fieldErrors.set('bannerMessage', t('tooLong'));
     const toneParse = MaintenanceBannerToneSchema.safeParse(raw.bannerTone);
-    if (!toneParse.success) fieldErrors.set('bannerTone', 'invalid');
+    if (!toneParse.success) fieldErrors.set('bannerTone', t('invalid'));
     const from = toIsoFromLocalDatetime(raw.bannerVisibleFrom);
     const until = toIsoFromLocalDatetime(raw.bannerVisibleUntil);
-    if (!from) fieldErrors.set('bannerVisibleFrom', 'invalid datetime');
-    if (!until) fieldErrors.set('bannerVisibleUntil', 'invalid datetime');
+    if (!from) fieldErrors.set('bannerVisibleFrom', t('invalidDatetime'));
+    if (!until) fieldErrors.set('bannerVisibleUntil', t('invalidDatetime'));
     if (from && until && new Date(from).getTime() >= new Date(until).getTime()) {
-      fieldErrors.set('bannerVisibleUntil', 'must be after "visible from"');
+      fieldErrors.set('bannerVisibleUntil', t('untilAfterFrom'));
     }
     if (fieldErrors.size > 0) {
       return {
         status: 'error',
-        message: 'Please correct the errors below.',
+        message: t('correctErrors'),
         fieldErrors,
         values: raw,
       };
@@ -85,7 +87,7 @@ export async function updateSettingsAction(
 
   const base = process.env.NEXT_PUBLIC_API_BASE_URL;
   if (!base) {
-    return { status: 'error', message: 'NEXT_PUBLIC_API_BASE_URL not set in web env.' };
+    return { status: 'error', message: t('apiBaseUrlMissing') };
   }
 
   const res = await fetchAsUser(`${base}/v2/admin/settings`, {
@@ -101,7 +103,11 @@ export async function updateSettingsAction(
     const respBody = await res.text().catch(() => '');
     return {
       status: 'error',
-      message: `API ${res.status} ${res.statusText}: ${respBody.slice(0, 200)}`,
+      message: t('apiError', {
+        status: String(res.status),
+        statusText: res.statusText,
+        body: respBody.slice(0, 200),
+      }),
       values: raw,
     };
   }
@@ -113,7 +119,7 @@ export async function updateSettingsAction(
 
   return {
     status: 'success',
-    message: raw.bannerEnabled === 'on' ? 'Banner saved.' : 'Banner cleared.',
+    message: raw.bannerEnabled === 'on' ? t('saved') : t('cleared'),
   };
 }
 

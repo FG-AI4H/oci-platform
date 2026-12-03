@@ -1,8 +1,10 @@
 'use client';
 
 import { useActionState, useId, useMemo, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Alert, AlertDescription, AlertTitle, Button, Field, Input, Textarea } from '@oci/ui';
 import { INSTRUCTIONS_MARKDOWN_MAX_BYTES } from '@oci/shared-types';
+import { useFormatters } from '../../../../../i18n/client';
 import {
   publishInstructionsAction,
   type MediaRowValues,
@@ -13,7 +15,6 @@ import {
 const MAX_MEDIA = 20;
 const initial: PublishInstructionsState = { status: 'idle' };
 const encoder = new TextEncoder();
-const fmt = (n: number) => n.toLocaleString('en-GB');
 
 const selectClass =
   'h-10 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-card)] px-3 text-base sm:text-sm text-[var(--color-foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]';
@@ -49,6 +50,8 @@ export function InstructionsEditor({
   currentVersion,
   initialValues,
 }: InstructionsEditorProps) {
+  const t = useTranslations('Campaign.instructionsEditor');
+  const fmt = useFormatters().number;
   const [state, action, pending] = useActionState(publishInstructionsAction, initial);
   const [markdownBody, setMarkdownBody] = useState(initialValues.markdownBody);
   const [rows, setRows] = useState<Row[]>(() => toRows(initialValues.media));
@@ -87,46 +90,39 @@ export function InstructionsEditor({
 
       {result.status === 'error' ? (
         <Alert tone="danger">
-          <AlertTitle as="h3">Could not publish the instructions</AlertTitle>
+          <AlertTitle as="h3">{t('couldNotPublish')}</AlertTitle>
           <AlertDescription>{result.message}</AlertDescription>
         </Alert>
       ) : result.status === 'published' ? (
         <Alert tone={result.mediaIgnored ? 'warning' : 'success'} role="status">
           <AlertTitle as="h3">
-            {result.outcome === 'new' ? (
-              <>
-                Published version <span className="font-mono">{result.version}</span>
-              </>
-            ) : result.outcome === 'unchanged' ? (
-              <>
-                No change: version <span className="font-mono">{result.version}</span> is still
-                current
-              </>
-            ) : (
-              <>
-                Version <span className="font-mono">{result.version}</span> is current again
-              </>
+            {t.rich(
+              result.outcome === 'new'
+                ? 'publishedNew'
+                : result.outcome === 'unchanged'
+                  ? 'unchanged'
+                  : 'restored',
+              {
+                version: result.version,
+                mono: (chunks) => <span className="font-mono">{chunks}</span>,
+              },
             )}
           </AlertTitle>
-          {result.mediaIgnored ? (
-            <AlertDescription>
-              The media changes were not saved. A new version is only created when the text changes,
-              so edit the text as well to publish new media.
-            </AlertDescription>
-          ) : null}
+          {result.mediaIgnored ? <AlertDescription>{t('mediaIgnored')}</AlertDescription> : null}
         </Alert>
       ) : null}
 
       <Field
-        label="Instructions (Markdown)"
+        label={t('body')}
         htmlFor={`${baseId}-body`}
         error={bodyError}
         hint={
           <span className={overLimit ? 'font-medium text-[var(--color-danger)]' : undefined}>
-            <span className="tabular-nums">
-              {fmt(bytes)} of {fmt(INSTRUCTIONS_MARKDOWN_MAX_BYTES)} bytes (64 KB)
-            </span>
-            {overLimit ? ' — over the limit' : null}. Raw HTML is shown as text.
+            {t.rich(overLimit ? 'bodyHintOver' : 'bodyHint', {
+              used: fmt(bytes),
+              max: fmt(INSTRUCTIONS_MARKDOWN_MAX_BYTES),
+              count: (chunks) => <span className="tabular-nums">{chunks}</span>,
+            })}
           </span>
         }
       >
@@ -144,15 +140,15 @@ export function InstructionsEditor({
       </Field>
 
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium">Media</legend>
+        <legend className="text-sm font-medium">{t('media')}</legend>
         <p className="text-xs text-[var(--color-muted-foreground)]">
-          Images and videos shown under the text, up to {MAX_MEDIA}. Rows left blank are ignored.
+          {t('mediaHint', { max: MAX_MEDIA })}
         </p>
         {errors['media'] ? (
           <p className="text-xs text-[var(--color-danger)]">{errors['media']}</p>
         ) : null}
         {rows.length === 0 ? (
-          <p className="text-sm text-[var(--color-muted-foreground)]">No media.</p>
+          <p className="text-sm text-[var(--color-muted-foreground)]">{t('noMedia')}</p>
         ) : (
           <ol className="space-y-3">
             {rows.map((row, i) => {
@@ -163,10 +159,10 @@ export function InstructionsEditor({
                 <li
                   key={row.key}
                   className="rounded-md border border-[var(--color-border)] p-3"
-                  aria-label={`Media ${i + 1}`}
+                  aria-label={t('mediaN', { n: i + 1 })}
                 >
                   <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
-                    <Field label="URL" htmlFor={`${id}-url`} error={urlError}>
+                    <Field label={t('url')} htmlFor={`${id}-url`} error={urlError}>
                       <Input
                         id={`${id}-url`}
                         name="mediaUrl"
@@ -181,7 +177,7 @@ export function InstructionsEditor({
                         aria-describedby={urlError ? `${id}-url-err` : undefined}
                       />
                     </Field>
-                    <Field label="Type" htmlFor={`${id}-kind`}>
+                    <Field label={t('type')} htmlFor={`${id}-kind`}>
                       <select
                         id={`${id}-kind`}
                         name="mediaKind"
@@ -189,14 +185,14 @@ export function InstructionsEditor({
                         onChange={(e) => updateRow(row.key, { kind: e.target.value })}
                         className={selectClass}
                       >
-                        <option value="image">Image</option>
-                        <option value="video">Video</option>
+                        <option value="image">{t('image')}</option>
+                        <option value="video">{t('video')}</option>
                       </select>
                     </Field>
                   </div>
                   <div className="mt-3 flex flex-wrap items-end gap-3">
                     <Field
-                      label="Caption"
+                      label={t('caption')}
                       htmlFor={`${id}-caption`}
                       error={captionError}
                       className="min-w-0 flex-1"
@@ -214,10 +210,10 @@ export function InstructionsEditor({
                       type="button"
                       variant="ghost"
                       onClick={() => setRows((rs) => rs.filter((r) => r.key !== row.key))}
-                      aria-label={`Remove media ${i + 1}`}
+                      aria-label={t('removeN', { n: i + 1 })}
                       className="h-10"
                     >
-                      Remove
+                      {t('remove')}
                     </Button>
                   </div>
                 </li>
@@ -236,20 +232,18 @@ export function InstructionsEditor({
             ])
           }
         >
-          Add media
+          {t('addMedia')}
         </Button>
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>
-          {pending ? 'Publishing…' : 'Publish'}
+          {pending ? t('publishing') : t('publish')}
         </Button>
         <Button type="button" variant="danger" onClick={cancel} disabled={pending || !dirty}>
-          Cancel
+          {t('cancel')}
         </Button>
-        <p className="text-xs text-[var(--color-muted-foreground)]">
-          Publishing makes this the version annotators see. Cancel discards unpublished edits.
-        </p>
+        <p className="text-xs text-[var(--color-muted-foreground)]">{t('footer')}</p>
       </div>
     </form>
   );

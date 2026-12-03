@@ -7,6 +7,7 @@ import {
   SubmissionModelCardSchema,
 } from './model-card.js';
 import type { ModelCardSummary as UseCaseModelSummary } from './model-card.js';
+import type { ToolsetSummary as UseCaseToolsetSummary } from './toolset.js';
 import { RegulatoryPathwaySchema } from './regulatory-pathway.js';
 import { DatasetSlugSchema } from './slug.js';
 import type { DatasetSlug } from './slug.js';
@@ -20,6 +21,7 @@ import {
   SubgroupDeclarationSchema,
   SubgroupFieldKeySchema,
   SubgroupFieldSchema,
+  SubgroupLabelTranslationsSchema as SubgroupLabelTranslationsSchemaLocal,
   SubgroupValueCodeSchema,
   subgroupDeclarationIssues,
 } from './evaluation-subgroups.js';
@@ -27,6 +29,7 @@ import {
 // Subgroup fields of an evaluation task and their validation (#410, ADR-0030).
 export {
   MAX_SUBGROUP_FIELDS,
+  MAX_SUBGROUP_LABEL_TRANSLATIONS,
   MAX_SUBGROUP_VALUES,
   MIN_SUBGROUP_CELL_SIZE,
   SubgroupDeclarationSchema,
@@ -34,6 +37,7 @@ export {
   SubgroupFieldSchema,
   SubgroupFieldsSchema,
   SubgroupItemValuesSchema,
+  SubgroupLabelTranslationsSchema,
   SubgroupValueCodeSchema,
   SubgroupValueSchema,
   subgroupDeclarationIssues,
@@ -42,6 +46,7 @@ export type {
   SubgroupDeclaration,
   SubgroupField,
   SubgroupItemValues,
+  SubgroupLabelTranslations,
   SubgroupValue,
 } from './evaluation-subgroups.js';
 
@@ -1135,6 +1140,15 @@ export const ManifestWizardDistributionSchema = z.object({
    * platform-hosted shape.
    */
   contentUrl: z.string().min(1).max(2000),
+  /**
+   * SHA-256 of the file, hex (#826). The Croissant loaders refuse a file
+   * without a checksum. Optional: for a file the platform hosts it is filled
+   * in from the upload when the manifest is served.
+   */
+  sha256: z
+    .string()
+    .regex(/^[0-9a-fA-F]{64}$/)
+    .optional(),
 });
 export type ManifestWizardDistribution = z.infer<typeof ManifestWizardDistributionSchema>;
 
@@ -4415,6 +4429,8 @@ export const SubgroupCellSchema = z.discriminatedUnion('status', [
       status: z.literal('REPORTED'),
       value: SubgroupValueCodeSchema,
       label: z.string(),
+      /** The label in other languages, copied from the declaration (#880). */
+      translations: SubgroupLabelTranslationsSchemaLocal.optional(),
       /** Items of the task in this group. */
       itemCount: z.number().int().nonnegative(),
       /** Of those, the items this submission gave a label for: what the figures rest on. */
@@ -4427,6 +4443,7 @@ export const SubgroupCellSchema = z.discriminatedUnion('status', [
       status: z.literal('SUPPRESSED'),
       value: SubgroupValueCodeSchema,
       label: z.string(),
+      translations: SubgroupLabelTranslationsSchemaLocal.optional(),
     })
     .strict(),
 ]);
@@ -4436,6 +4453,8 @@ export const SubgroupFieldResultSchema = z
   .object({
     key: SubgroupFieldKeySchema,
     label: z.string(),
+    /** The label in other languages, copied from the declaration (#880). */
+    translations: SubgroupLabelTranslationsSchemaLocal.optional(),
     /** One per declared value, in the declared order. */
     cells: z.array(SubgroupCellSchema),
   })
@@ -4541,6 +4560,11 @@ export interface UseCaseSuggestionsResponse {
   tasks: UseCaseTaskSuggestion[];
   /** Published model cards matching the words or the country; none when neither is given. */
   models: UseCaseModelSummary[];
+  /**
+   * Published toolsets that work with a suggested dataset or model (#840), at
+   * most 10, most recently changed first. Listed by reference (ADR-0031).
+   */
+  toolsets: UseCaseToolsetSummary[];
 }
 
 /** One submission's public result. NEVER carries predictions or GT. */
@@ -4990,6 +5014,34 @@ export const EvaluationSubmissionFailureSchema = z.object({
 export type EvaluationSubmissionFailure = z.infer<typeof EvaluationSubmissionFailureSchema>;
 
 /**
+ * Sensitivity, specificity and predictive values of a two-class
+ * classification result, with class 1 as the positive class (#652). The four
+ * counts are recovered exactly from the stored per-class support and recall,
+ * and checked against the stored precision and accuracy; the rates and their
+ * Wilson intervals come from the same function as `BINARY_DIAGNOSTIC`
+ * scoring. `NOT_RECOVERABLE` when the stored figures do not determine the
+ * counts uniquely: nothing is approximated.
+ */
+export const EvidenceDerivedDiagnosticSchema = z.discriminatedUnion('status', [
+  z
+    .object({
+      status: z.literal('DERIVED'),
+      positiveLabel: z.literal(1),
+      truePositives: z.number().int().nonnegative(),
+      falsePositives: z.number().int().nonnegative(),
+      trueNegatives: z.number().int().nonnegative(),
+      falseNegatives: z.number().int().nonnegative(),
+      sensitivity: ProportionEstimateSchema.nullable(),
+      specificity: ProportionEstimateSchema.nullable(),
+      positivePredictiveValue: ProportionEstimateSchema.nullable(),
+      negativePredictiveValue: ProportionEstimateSchema.nullable(),
+    })
+    .strict(),
+  z.object({ status: z.literal('NOT_RECOVERABLE') }).strict(),
+]);
+export type EvidenceDerivedDiagnostic = z.infer<typeof EvidenceDerivedDiagnosticSchema>;
+
+/**
  * `GET /v2/evaluation/tasks/:slug/submissions/:id` — one submission with its
  * full result (#645). NEVER carries predictions or ground truth.
  *
@@ -5040,6 +5092,13 @@ export const EvaluationSubmissionDetailSchema = z
      * SUBMITTED card is visible to its submitter and reviewers only).
      */
     modelCard: SubmissionModelCardSchema.nullable(),
+    /**
+     * Two-class classification with the classes 0 and 1 only (#650): the
+     * diagnostic measures derived from the stored per-class result, class 1
+     * positive, the same object the evidence summary carries. Null for any
+     * other task kind or class set, and while unscored.
+     */
+    derivedDiagnostic: EvidenceDerivedDiagnosticSchema.nullable(),
     viewerIsSubmitter: z.boolean(),
     createdAt: z.string(),
   })
@@ -5211,34 +5270,6 @@ export const EvidenceStandingSchema = z.enum([
   'NOT_SCORED',
 ]);
 export type EvidenceStanding = z.infer<typeof EvidenceStandingSchema>;
-
-/**
- * Sensitivity, specificity and predictive values of a two-class
- * classification result, with class 1 as the positive class (#652). The four
- * counts are recovered exactly from the stored per-class support and recall,
- * and checked against the stored precision and accuracy; the rates and their
- * Wilson intervals come from the same function as `BINARY_DIAGNOSTIC`
- * scoring. `NOT_RECOVERABLE` when the stored figures do not determine the
- * counts uniquely: nothing is approximated.
- */
-export const EvidenceDerivedDiagnosticSchema = z.discriminatedUnion('status', [
-  z
-    .object({
-      status: z.literal('DERIVED'),
-      positiveLabel: z.literal(1),
-      truePositives: z.number().int().nonnegative(),
-      falsePositives: z.number().int().nonnegative(),
-      trueNegatives: z.number().int().nonnegative(),
-      falseNegatives: z.number().int().nonnegative(),
-      sensitivity: ProportionEstimateSchema.nullable(),
-      specificity: ProportionEstimateSchema.nullable(),
-      positivePredictiveValue: ProportionEstimateSchema.nullable(),
-      negativePredictiveValue: ProportionEstimateSchema.nullable(),
-    })
-    .strict(),
-  z.object({ status: z.literal('NOT_RECOVERABLE') }).strict(),
-]);
-export type EvidenceDerivedDiagnostic = z.infer<typeof EvidenceDerivedDiagnosticSchema>;
 
 /** One event of the submission's audit trail: what happened, when, and its hashes. */
 export const EvidenceTraceEventSchema = z

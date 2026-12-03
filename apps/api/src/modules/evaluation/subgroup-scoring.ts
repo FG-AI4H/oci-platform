@@ -27,6 +27,7 @@ import type {
   SubgroupCell,
   SubgroupField,
   SubgroupItemValues,
+  SubgroupLabelTranslations,
   SubgroupMetrics,
   SubgroupResults,
 } from '@oci/shared-types';
@@ -85,8 +86,9 @@ export function scoreSubgroups(args: {
     const ratesWithheld = suppressRates(groupWithheld, denominators, minCellSize);
 
     const cells: SubgroupCell[] = groups.map((g, i) => {
+      const named = { value: g.declared.value, ...labelsOf(g.declared) };
       if (groupWithheld[i]) {
-        return { status: 'SUPPRESSED', value: g.declared.value, label: g.declared.label };
+        return { status: 'SUPPRESSED', ...named };
       }
       const pick = (rec: Record<string, number>) =>
         Object.fromEntries(g.items.filter((id) => has(rec, id)).map((id) => [id, rec[id]!]));
@@ -100,18 +102,31 @@ export function scoreSubgroups(args: {
       });
       return {
         status: 'REPORTED',
-        value: g.declared.value,
-        label: g.declared.label,
+        ...named,
         itemCount: g.items.length,
         scoredCount: g.scored.length,
         metrics: headline(scores, ratesWithheld[i] ?? true, denominators[i] ?? []),
       };
     });
 
-    return { key: field.key, label: field.label, cells };
+    return { key: field.key, ...labelsOf(field), cells };
   });
 
   return { minCellSize, fields };
+}
+
+/**
+ * The label and, when the declaration has them, its translations (#880), so
+ * a result page can show the group in the reader's language. A declaration
+ * without translations gives a result shaped as before.
+ */
+function labelsOf(declared: {
+  label: string;
+  translations?: SubgroupLabelTranslations | undefined;
+}): { label: string; translations?: SubgroupLabelTranslations } {
+  return declared.translations === undefined
+    ? { label: declared.label }
+    : { label: declared.label, translations: { ...declared.translations } };
 }
 
 /**

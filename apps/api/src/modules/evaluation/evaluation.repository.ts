@@ -849,6 +849,32 @@ export class EvaluationRepository {
   }
 
   /**
+   * The PUBLISHED model cards the named submissions are linked to (#805), for
+   * the public results export. A draft, submitted or withdrawn card is not
+   * public, so it is left out.
+   */
+  async findPublishedModelCardsForSubmissions(
+    submissionIds: ReadonlyArray<string>,
+  ): Promise<Array<{ submissionId: string; slug: string; version: string }>> {
+    if (submissionIds.length === 0) return [];
+    const rows = await this.prisma.client.submission.findMany({
+      where: { id: { in: [...submissionIds] }, modelCard: { status: 'PUBLISHED' } },
+      select: { id: true, modelCard: { select: { slug: true, versionMajorMinorPatch: true } } },
+    });
+    return rows.flatMap((r) =>
+      r.modelCard
+        ? [
+            {
+              submissionId: r.id,
+              slug: r.modelCard.slug,
+              version: r.modelCard.versionMajorMinorPatch,
+            },
+          ]
+        : [],
+    );
+  }
+
+  /**
    * The SCORED submissions linked to one card, newest first, capped at
    * `MAX_LINKED_SUBMISSIONS`. Scores, attribution and task context only: no
    * ground truth, no predictions, no submitter.

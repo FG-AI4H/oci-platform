@@ -86,6 +86,28 @@ export class ToolsetRepository {
     return { rows, total };
   }
 
+  /**
+   * PUBLISHED toolsets that name any of these datasets or model cards (#840),
+   * most recently changed first. Nothing named: nothing returned.
+   */
+  findPublishedLinkedTo(
+    datasetSlugs: ReadonlyArray<string>,
+    modelCardSlugs: ReadonlyArray<string>,
+    limit: number,
+  ): Promise<Toolset[]> {
+    const linked: Prisma.ToolsetWhereInput[] = [];
+    if (datasetSlugs.length > 0) linked.push({ datasetSlugs: { hasSome: [...datasetSlugs] } });
+    if (modelCardSlugs.length > 0) {
+      linked.push({ modelCardSlugs: { hasSome: [...modelCardSlugs] } });
+    }
+    if (linked.length === 0) return Promise.resolve([]);
+    return this.prisma.client.toolset.findMany({
+      where: { status: 'PUBLISHED', OR: linked },
+      orderBy: [{ updatedAt: 'desc' }, { slug: 'asc' }],
+      take: limit,
+    });
+  }
+
   /** The declarer's own toolsets, every status, most recently changed first. */
   listBySubmitter(submitterUserId: string): Promise<Toolset[]> {
     return this.prisma.client.toolset.findMany({

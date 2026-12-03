@@ -78,6 +78,8 @@ import { ScoringError } from './scoring.js';
 import { primaryMetricOf, scoreByKind } from './scoring-registry.js';
 import { parseSubgroupResults } from './subgroup-config.js';
 import { scoreSubgroups } from './subgroup-scoring.js';
+import { isExportableResult, toEvaluationResults } from './croissant-tasks.js';
+import { deriveTwoClassDiagnostic } from './two-class-diagnostic.js';
 
 /**
  * Refusal text for an anonymous SCORED submission (WP6).
@@ -211,6 +213,20 @@ export class EvaluationService {
     }));
   }
 
+  /**
+   * The task's published results as Croissant Tasks (#803), each solution
+   * linked to its published model card when it has one (#805).
+   */
+  async getTaskResultsExport(slug: string, baseUrl: string): Promise<Record<string, unknown>> {
+    const detail = await this.getTaskDetail(slug);
+    const ids = detail.submissions.filter(isExportableResult).map((s) => s.id);
+    const cards = await this.repo.findPublishedModelCardsForSubmissions(ids);
+    const modelCards = new Map(
+      cards.map((c) => [c.submissionId, { slug: c.slug, version: c.version }] as const),
+    );
+    return toEvaluationResults(detail, { baseUrl, modelCards });
+  }
+
   async getTaskDetail(slug: string): Promise<EvaluationTaskDetail> {
     const t = await this.repo.findBySlugWithSubmissions(slug);
     if (!t) throw new NotFoundException(`evaluation task "${slug}" not found`);
@@ -289,13 +305,14 @@ export class EvaluationService {
     const failed = row.status === 'FAILED';
     if (failed && !viewerIsSubmitter && !isAdministrator(user)) throw notFound();
 
+    const scores = parseScores(row.scores);
     return {
       id: row.id,
       task: row.task,
       methodName: row.methodName,
       mode: row.mode,
       status: row.status,
-      scores: parseScores(row.scores),
+      scores,
       // #410 — stored already suppressed: the same object for every reader,
       // submitter and administrator included (ADR-0030).
       subgroups: parseSubgroupResults(row.subgroupScores),
@@ -307,6 +324,10 @@ export class EvaluationService {
           }
         : null,
       modelCard: linkedCardFor(row.modelCard, user),
+      // #650 — the evidence summary's derivation, so both pages show the same
+      // counts, rates and intervals for a two-class (0 and 1) result.
+      derivedDiagnostic:
+        scores?.kind === 'CLASSIFICATION' ? deriveTwoClassDiagnostic(scores.metrics) : null,
       viewerIsSubmitter,
       createdAt: row.createdAt.toISOString(),
     };

@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { InstructionsMediaRef } from '@oci/shared-types';
@@ -5,11 +6,19 @@ import type { InstructionsMediaRef } from '@oci/shared-types';
 const linkClass =
   'text-[var(--color-primary)] underline underline-offset-2 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] rounded';
 
+/** The words the rendered markdown adds for assistive technology. */
+interface ContentLabels {
+  table: string;
+  done: string;
+  notDone: string;
+  newTab: string;
+}
+
 /**
  * Markdown headings sit under the page's h1 and the card's h2, so they
  * shift down two levels to keep the document outline intact.
  */
-const components: Components = {
+const componentsFor = (labels: ContentLabels): Components => ({
   h1: ({ node: _node, ...props }) => <h3 className="mt-6 text-xl font-semibold" {...props} />,
   h2: ({ node: _node, ...props }) => <h4 className="mt-5 text-lg font-semibold" {...props} />,
   h3: ({ node: _node, ...props }) => <h5 className="mt-4 text-base font-semibold" {...props} />,
@@ -55,7 +64,7 @@ const components: Components = {
     <div
       tabIndex={0}
       role="region"
-      aria-label="Table"
+      aria-label={labels.table}
       className="mt-3 overflow-x-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]"
     >
       <table className="w-full border-collapse text-sm" {...props} />
@@ -81,7 +90,7 @@ const components: Components = {
       {...props}
       checked={checked}
       disabled
-      aria-label={checked ? 'Done' : 'Not done'}
+      aria-label={checked ? labels.done : labels.notDone}
       className="me-2 align-middle"
     />
   ),
@@ -90,13 +99,13 @@ const components: Components = {
   a: ({ node: _node, children, ...props }) => (
     <a {...props} target="_blank" rel="noopener noreferrer" className={linkClass}>
       {children}
-      <span className="sr-only"> (opens in new tab)</span>
+      <span className="sr-only"> {labels.newTab}</span>
     </a>
   ),
   img: ({ node: _node, alt, ...props }) => (
     <img {...props} alt={alt ?? ''} loading="lazy" className="mt-3 max-w-full rounded-md" />
   ),
-};
+});
 
 /**
  * Renders a published instructions body and its media, with GitHub
@@ -115,6 +124,13 @@ export function InstructionsContent({
   // The schema only accepts https, but rows published before it did
   // may hold other schemes; they go straight into `src`, so skip them.
   const mediaUrls = allMedia.filter((m) => isHttps(m.url));
+  const t = useTranslations('Campaign.instructions');
+  const components = componentsFor({
+    table: t('table'),
+    done: t('done'),
+    notDone: t('notDone'),
+    newTab: t('newTab'),
+  });
   return (
     <div className="space-y-6">
       <div className="min-w-0 break-words text-[var(--color-foreground)] [&>*:first-child]:mt-0">
@@ -123,7 +139,7 @@ export function InstructionsContent({
         </Markdown>
       </div>
       {mediaUrls.length > 0 ? (
-        <ul className="grid gap-4 sm:grid-cols-2" aria-label="Instruction media">
+        <ul className="grid gap-4 sm:grid-cols-2" aria-label={t('media')}>
           {mediaUrls.map((m, i) => (
             <li key={`${i}-${m.url}`}>
               <figure className="space-y-2">
@@ -132,7 +148,7 @@ export function InstructionsContent({
                   // it in alt would be read twice.
                   <img
                     src={m.url}
-                    alt={m.caption ? '' : `Instruction image ${i + 1}`}
+                    alt={m.caption ? '' : t('image', { n: i + 1 })}
                     loading="lazy"
                     className="w-full rounded-md border border-[var(--color-border)]"
                   />
@@ -141,7 +157,7 @@ export function InstructionsContent({
                     src={m.url}
                     controls
                     preload="metadata"
-                    aria-label={m.caption ?? 'Instruction video'}
+                    aria-label={m.caption ?? t('video')}
                     className="w-full rounded-md border border-[var(--color-border)]"
                   />
                 )}

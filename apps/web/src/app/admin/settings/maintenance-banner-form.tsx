@@ -1,17 +1,15 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Alert, AlertDescription, AlertTitle, Button, Field, Input, Textarea } from '@oci/ui';
 import type { MaintenanceBanner, MaintenanceBannerTone } from '@oci/shared-types';
 import { updateSettingsAction, type UpdateSettingsState } from './actions';
 
 const initial: UpdateSettingsState = { status: 'idle' };
 
-const TONE_OPTIONS: ReadonlyArray<{ value: MaintenanceBannerTone; label: string }> = [
-  { value: 'info', label: 'Info — normal-priority notice' },
-  { value: 'warning', label: 'Warning — degraded service / scheduled maintenance' },
-  { value: 'danger', label: 'Danger — incident / outage' },
-];
+/** The tones, in the order offered; each label is `AdminSettings.form.tone.<value>`. */
+const TONE_OPTIONS: ReadonlyArray<MaintenanceBannerTone> = ['info', 'warning', 'danger'];
 
 export interface MaintenanceBannerFormProps {
   /** Current persisted banner, or null when none is configured. */
@@ -19,6 +17,9 @@ export interface MaintenanceBannerFormProps {
 }
 
 export function MaintenanceBannerForm({ initialBanner }: MaintenanceBannerFormProps) {
+  const t = useTranslations('AdminSettings.form');
+  const tCommon = useTranslations('Common');
+  const requiredLabel = tCommon('required');
   const [state, action, pending] = useActionState(updateSettingsAction, initial);
 
   // The toggle is client-state so the form fields can disable when it
@@ -42,7 +43,7 @@ export function MaintenanceBannerForm({ initialBanner }: MaintenanceBannerFormPr
     <form action={action} className="space-y-5" aria-busy={pending || undefined}>
       {state.status === 'error' ? (
         <Alert tone="danger">
-          <AlertTitle>Could not save settings</AlertTitle>
+          <AlertTitle>{t('failed')}</AlertTitle>
           <AlertDescription>{state.message}</AlertDescription>
         </Alert>
       ) : null}
@@ -60,15 +61,16 @@ export function MaintenanceBannerForm({ initialBanner }: MaintenanceBannerFormPr
           onChange={(e) => setEnabled(e.target.checked)}
           className="h-4 w-4 accent-[var(--color-primary)] cursor-pointer"
         />
-        <span className="font-medium">Show site-wide maintenance banner</span>
+        <span className="font-medium">{t('show')}</span>
       </label>
 
       <fieldset disabled={!enabled} className="space-y-5 opacity-100 disabled:opacity-60">
         <Field
-          label="Message"
+          label={t('message')}
           htmlFor="field-msg"
           required
-          hint="Plain text shown above the site header. <= 280 characters."
+          requiredLabel={requiredLabel}
+          hint={t('messageHint')}
           error={fieldError('bannerMessage')}
         >
           <Textarea
@@ -78,26 +80,26 @@ export function MaintenanceBannerForm({ initialBanner }: MaintenanceBannerFormPr
             maxLength={280}
             defaultValue={messageDefault}
             invalid={!!fieldError('bannerMessage')}
-            placeholder="e.g. Scheduled maintenance 02:00–03:00 UTC; uploads may briefly fail."
+            placeholder={t('messagePlaceholder')}
           />
         </Field>
 
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">Tone</legend>
+          <legend className="text-sm font-medium">{t('toneLegend')}</legend>
           <div className="grid gap-2 sm:grid-cols-3">
-            {TONE_OPTIONS.map((opt) => (
+            {TONE_OPTIONS.map((tone) => (
               <label
-                key={opt.value}
+                key={tone}
                 className="flex items-center gap-2 rounded-md border border-[var(--color-border)] p-3 text-sm cursor-pointer transition-colors has-[:checked]:border-[var(--color-primary)] has-[:checked]:bg-[var(--color-primary-soft)]/40 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--color-ring)]"
               >
                 <input
                   type="radio"
                   name="bannerTone"
-                  value={opt.value}
-                  defaultChecked={opt.value === toneDefault}
+                  value={tone}
+                  defaultChecked={tone === toneDefault}
                   className="accent-[var(--color-primary)]"
                 />
-                <span>{opt.label}</span>
+                <span>{t(`tone.${tone}`)}</span>
               </label>
             ))}
           </div>
@@ -105,10 +107,11 @@ export function MaintenanceBannerForm({ initialBanner }: MaintenanceBannerFormPr
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
-            label="Visible from"
+            label={t('visibleFrom')}
             htmlFor="field-from"
             required
-            hint="UTC. The banner only shows after this time."
+            requiredLabel={requiredLabel}
+            hint={t('visibleFromHint')}
             error={fieldError('bannerVisibleFrom')}
           >
             <Input
@@ -120,10 +123,11 @@ export function MaintenanceBannerForm({ initialBanner }: MaintenanceBannerFormPr
             />
           </Field>
           <Field
-            label="Visible until"
+            label={t('visibleUntil')}
             htmlFor="field-until"
             required
-            hint="UTC. The banner disappears at this time."
+            requiredLabel={requiredLabel}
+            hint={t('visibleUntilHint')}
             error={fieldError('bannerVisibleUntil')}
           >
             <Input
@@ -139,7 +143,7 @@ export function MaintenanceBannerForm({ initialBanner }: MaintenanceBannerFormPr
 
       <div className="flex items-center justify-end gap-2 pt-2">
         <Button type="submit" disabled={pending}>
-          {pending ? 'Saving…' : 'Save settings'}
+          {pending ? t('saving') : t('save')}
         </Button>
       </div>
     </form>

@@ -9,6 +9,7 @@ import {
   evaluationTaskName,
   modelCards,
   subgroupFields,
+  subgroupFieldsBeforeTranslations,
 } from './content.js';
 import { distributionId, type HostedFile, type Json } from './manifest.js';
 import {
@@ -253,12 +254,16 @@ END $workshop_dataset$;
 -- fields and each item's values follow the answer key's rule: written with
 -- the task, or once onto a task seeded before they existed, never
 -- overwritten, and the seed fails if the stored values differ from this file.
+-- The field and group labels carry French translations (#880). A task seeded
+-- with the same fields before they had translations gets them once; only the
+-- labels' translations change, never a key, a value or an item's value.
 -- ----------------------------------------------------------------------------
 
 DO $workshop_answer_key$
 DECLARE
   expected_gt CONSTANT jsonb := ${text(JSON.stringify(answerKey))}::jsonb;
   expected_fields CONSTANT jsonb := ${text(JSON.stringify(subgroupFields()))}::jsonb;
+  untranslated_fields CONSTANT jsonb := ${text(JSON.stringify(subgroupFieldsBeforeTranslations()))}::jsonb;
   expected_values CONSTANT jsonb := ${text(JSON.stringify(subgroupValues))}::jsonb;
   stored_gt jsonb;
   stored_fields jsonb;
@@ -288,6 +293,11 @@ BEGIN
   UPDATE "evaluation"."evaluation_tasks"
   SET subgroup_fields = expected_fields, subgroup_values = expected_values
   WHERE slug = ${text(EVALUATION_TASK_SLUG)} AND subgroup_values IS NULL;
+
+  -- A task seeded before #880 gets the translations of its labels once.
+  UPDATE "evaluation"."evaluation_tasks"
+  SET subgroup_fields = expected_fields
+  WHERE slug = ${text(EVALUATION_TASK_SLUG)} AND subgroup_fields = untranslated_fields;
 
   SELECT ground_truth INTO stored_gt
   FROM "evaluation"."evaluation_tasks"

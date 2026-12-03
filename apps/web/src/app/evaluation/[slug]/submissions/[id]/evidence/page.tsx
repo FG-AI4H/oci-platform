@@ -14,7 +14,6 @@ import {
 } from '@oci/ui';
 import type {
   ClassMetrics,
-  EvidenceDerivedDiagnostic,
   EvidenceGap,
   EvidenceStanding,
   EvidenceSummary,
@@ -46,6 +45,11 @@ import {
   type SubgroupTableView,
 } from './evidence-view';
 import { PrintButton } from './print-button';
+import {
+  twoClassRoles,
+  twoClassSummary,
+  type TwoClassDiagnostic,
+} from '../../../../../../components/evaluation/two-class';
 import './evidence.css';
 
 /**
@@ -772,12 +776,12 @@ function Performance({
   );
 }
 
-/** The diagnostic measures of a two-class result, when its counts were recovered. */
-function derivedOf(
-  summary: EvidenceSummary,
-): Extract<EvidenceDerivedDiagnostic, { status: 'DERIVED' }> | null {
-  const d = summary.performance.derivedDiagnostic;
-  return d?.status === 'DERIVED' ? d : null;
+/**
+ * The diagnostic measures of a two-class (0 and 1) result, when its counts
+ * were recovered. The same rule as the submission page's summary (#650).
+ */
+function derivedOf(summary: EvidenceSummary): TwoClassDiagnostic | null {
+  return twoClassSummary(summary.performance.scores, summary.performance.derivedDiagnostic);
 }
 
 /**
@@ -966,6 +970,15 @@ function Confusion({
 }
 
 function PerClass({ perClass, t, f }: { perClass: ClassMetrics[]; t: Translator; f: Formatters }) {
+  // Two classes 0 and 1: each row names the diagnostic measure its precision
+  // and recall are, and the headings drop the one-class gloss (#650).
+  const roles = twoClassRoles(perClass);
+  const heading = (h: 'precision' | 'recall' | 'f1' | 'images') =>
+    roles && h === 'precision'
+      ? t('performance.precisionTwoClass')
+      : roles && h === 'recall'
+        ? t('performance.recallTwoClass')
+        : t(`performance.${h}`);
   return (
     <div className="evidence-keep space-y-1.5">
       <h3 className="font-semibold">{t('performance.perClass')}</h3>
@@ -983,32 +996,45 @@ function PerClass({ perClass, t, f }: { perClass: ClassMetrics[]; t: Translator;
               </th>
               {(['precision', 'recall', 'f1', 'images'] as const).map((h) => (
                 <th key={h} scope="col" className={`${TH} text-end`}>
-                  {t(`performance.${h}`)}
+                  {heading(h)}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {perClass.map((c) => (
-              <tr key={c.label} className="border-t border-[var(--color-border)]">
-                <th scope="row" className={`${TD} text-start font-medium tabular-nums`}>
-                  {f.number(c.label)}
-                </th>
-                {[c.precision, c.recall, c.f1].map((value, i) => (
-                  <td key={i} className={`${TD} text-end tabular-nums`}>
-                    {c.support === 0 && i > 0 ? (
-                      <>
-                        <span aria-hidden="true">—</span>
-                        <span className="sr-only">{t('performance.notApplicable')}</span>
-                      </>
-                    ) : (
-                      rate(f, value)
-                    )}
-                  </td>
-                ))}
-                <td className={`${TD} text-end tabular-nums`}>{f.number(c.support)}</td>
-              </tr>
-            ))}
+            {perClass.map((c) => {
+              const role = roles?.get(c.label);
+              const figures = [
+                { value: c.precision, named: role?.precision },
+                { value: c.recall, named: role?.recall },
+                { value: c.f1, named: undefined },
+              ];
+              return (
+                <tr key={c.label} className="border-t border-[var(--color-border)]">
+                  <th scope="row" className={`${TD} text-start font-medium tabular-nums`}>
+                    {f.number(c.label)}
+                  </th>
+                  {figures.map(({ value, named }, i) => (
+                    <td key={i} className={`${TD} text-end tabular-nums`}>
+                      {c.support === 0 && i > 0 ? (
+                        <>
+                          <span aria-hidden="true">—</span>
+                          <span className="sr-only">{t('performance.notApplicable')}</span>
+                        </>
+                      ) : (
+                        rate(f, value)
+                      )}
+                      {named ? (
+                        <span className={`block text-xs font-normal ${MUTED}`}>
+                          {t(`performance.role.${named}`)}
+                        </span>
+                      ) : null}
+                    </td>
+                  ))}
+                  <td className={`${TD} text-end tabular-nums`}>{f.number(c.support)}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

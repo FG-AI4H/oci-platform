@@ -70,7 +70,18 @@ Validates against Croissant 1.0 base + Croissant 1.1 deltas + RAI + BioCroissant
 
 ### `GET /v2/catalog/datasets/:slug/croissant`
 
-Returns the raw manifest as `application/ld+json`. Visibility-aware. Used by the web app's "download manifest" link.
+Returns the latest published manifest as `application/ld+json`, as the Croissant loaders read it (#826). Visibility-aware. Used by the web app's "download manifest" link and by the "Use this dataset" lines on the dataset page.
+
+Served, not stored: the response is the stored manifest with four changes, so that `mlcroissant` (the library the PyTorch and TensorFlow Croissant loaders are built on) loads it. The stored manifest and its `croissantHash` are unchanged.
+
+1. The Croissant terms the `@context` does not define (`recordSet`, `field`, `source`, `key`, …, from the MLCommons Croissant 1.1 examples) are added. The manifest's own definitions win.
+2. Files typed `sc:FileObject` / `sc:FileSet` are typed `cr:FileObject` / `cr:FileSet`.
+3. A root-relative `contentUrl` (a file the platform hosts) is prefixed with the origin the request reached.
+4. A hosted file the manifest gives no `sha256` or `md5` for gets the `sha256` computed at upload. The loaders refuse a file without a checksum; a file hosted elsewhere keeps what its host wrote, so the host has to give it (the wizard has a field for it).
+
+The `croissant.json` in the "Download all" archive (`GET /v2/catalog/datasets/:slug/download?manifest=true`) gets the same treatment, with each file it ships named by its path in the archive, so `mlc.Dataset(jsonld="croissant.json")` works from the unpacked folder.
+
+The check: `apps/worker-eval/tests/test_croissant_loads.py` loads, with `mlcroissant`, the three shapes the publish wizard writes (hosted files, referenced files, a DICOM series set) and every seed manifest, as served, and reads records from the one whose file is in the repo. The manifests are written by the TypeScript (`pnpm --filter @oci/croissant fixtures:loader`) and a Vitest test fails when the checked-in copies drift. `mlcroissant` is a dev dependency of `apps/worker-eval` only.
 
 ### `GET /v2/catalog/.well-known/croissant-catalog.json`
 
@@ -451,6 +462,13 @@ One model card. Anonymous: PUBLISHED cards only; any other status is a `404`, th
 
 Who sees which shape: the submitter, `evaluation-reviewer` and `admin` get the full `ModelCardResponse`. Everyone else, signed in or not, gets `PublicModelCard`, an allowlist that leaves out `submitterUserId`, `securityPosture`, `trainingDataLineage`, `parentModelCardId` and `changeJustification`. A field added to the card later stays private until it is added to the allowlist.
 
+### Indexes for harvesters (#860)
+
+Next to the dataset index (`/v2/catalog/.well-known/croissant-catalog.json`), two indexes list the other public resources, so another sandbox or a marketplace can collect all three. Both are anonymous, schema.org `ItemList` documents, cached for five minutes, advertised in the capability document as `model.index` and `task.index`.
+
+- `GET /v2/prediction/.well-known/model-catalog.json`: every **PUBLISHED** model card, with its version, class, the card's address and its page, and the declared datasets an anonymous reader may see, each with its Croissant file. A dataset the public may not see is left out.
+- `GET /v2/evaluation/.well-known/task-catalog.json`: every evaluation task, with its kind, its Croissant Tasks `TaskProblem` and results, and its dataset. The dataset's Croissant file is linked only when the dataset is public; otherwise only its identifier is given.
+
 ### Datasets of a model card (#820)
 
 A card names the datasets the model was trained, tuned, validated or evaluated on. On `POST /v2/prediction/model-cards` and `PATCH /v2/prediction/model-cards/:slug`, `datasetRefs` is a list of at most 20 entries; on `PATCH` it replaces the whole list, and leaving it out keeps the list as it is. Each entry has a `role` (`TRAINING`, `TUNING`, `VALIDATION`, `EVALUATION`), an optional `note` of up to 500 characters, and exactly one target:
@@ -470,6 +488,29 @@ The **PUBLISHED** model cards that declare a dataset, newest change first: `{ it
 ### `GET /v2/prediction/model-cards/:slug/model-facts` and `/model-facts.md`
 
 The WHO Fig. 7 Model Facts Label, structured or as Markdown. Anonymous: PUBLISHED cards only, else `404`. Signed in: any non-DRAFT card; DRAFT is a `409`.
+
+## Evaluation tasks and results in Croissant Tasks (#803, #805)
+
+Public, no auth, same source as `GET /v2/evaluation/tasks/:slug`.
+
+- `GET /v2/evaluation/tasks/:slug/croissant-task.jsonld`: the task as a `croissant:TaskProblem` (input dataset, output spec, metrics).
+- `GET /v2/evaluation/tasks/:slug/croissant-results.jsonld`: a `@graph` of `croissant:EvaluationTask`, one per result in published reporting (scored, on a published route version, not retracted). Each names its `croissant:TaskSolution`, the route that ran it and the metric values.
+
+A solution's `croissant:implementation` is the method as the participant named it, or, when the submission is linked to a **published** model card, the card (#805): `schema:SoftwareApplication` with the card's `@id` as in the model-card index (`/v2/prediction/model-cards/:slug`), its name, `schema:version` and the page URL. A draft, submitted or withdrawn card is not linked. Croissant does not describe models; the card stays the model's description (ADR-0019, ADR-0023). Both documents validate against the MLCommons Croissant Tasks SHACL shapes.
+
+## Annotation campaign definition (#822)
+
+### `GET /v2/annotation/campaigns/:slug/task.jsonld`
+
+The campaign as a machine-readable definition, next to the Croissant Tasks export of evaluation tasks (#803). Same read rule as `GET /v2/annotation/campaigns/:slug`. The web app serves it under `/annotation/campaigns/:slug/task.jsonld` for the link on the campaign page.
+
+The document is a Croissant Tasks `croissant:TaskProblem`, valid against the MLCommons `croissant-tasks-shapes.ttl`:
+
+- `croissant:input`: the dataset, with the pinned manifest version and its SHA-256 (ADR-0016). A campaign created before the pin is given without a version.
+- `croissant:output`: the label set as the output specification, "cannot assess" included when the campaign offers it.
+- The procedure, in Croissant RAI terms: `rai:dataAnnotationProtocol` (the instructions version), `rai:annotationsPerItem` (readers per item), `rai:dataAnnotationPlatform` (the platform and tool), `rai:dataAnnotationAnalysis` (Fleiss' kappa, pairwise Cohen's kappa, arbitration).
+
+It carries no reader identity, no answer and no agreement figure.
 
 ## Toolsets (#830, ADR-0031)
 
@@ -521,6 +562,7 @@ Response: `UseCaseSuggestionsResponse`.
 - `datasets`: at most 20 published datasets from the catalogue search on `q` and `modality`. Each has `match`, what the access matcher says for this kind of use and ethics approval against the dataset's terms: `MATCHED`, `UNCLEAR` (a holder would have to review) or `CONFLICT`. It is the matcher an access request goes through, minus the check of who is asking. `MATCHED` is not an approval. Compatible datasets come first. `requiresRequest` is true when the files are behind an access request.
 - `tasks`: evaluation tasks on a suggested dataset (`onSuggestedDataset`), then those whose name carries the words of `q`; filtered by `taskKind` when given.
 - `models`: at most 10 published model cards matching `q` or `country`; empty when neither is given.
+- `toolsets`: at most 10 published toolsets that name a suggested dataset or a suggested model (#840).
 
 Rules on metadata only: no model and no agent takes part.
 
@@ -528,7 +570,7 @@ Rules on metadata only: no model and no agent takes part.
 
 The task list and task detail (`GET /v2/evaluation/tasks`, `GET /v2/evaluation/tasks/:slug`) are public and never return the reference labels. The task detail, and the `task` object of a submission, carry `positiveClassName`: for a `BINARY_DIAGNOSTIC` task, what label 1 means in words; `null` for the other kinds. `POST /v2/evaluation/tasks` requires it, with `numClasses: 2` and `referableThreshold: 1`, when `taskKind` is `BINARY_DIAGNOSTIC`, and refuses it otherwise.
 
-**Subgroups (#410, ADR-0030).** `POST /v2/evaluation/tasks` accepts an optional `subgroups: { fields: [{ key, label, values: [{ value, label }] }], values: { itemId: { fieldKey: value } } }`: at most 6 fields of 2 to 20 values each, and a value from the declared set for every field of every item of `groundTruth` (a `400` names the item and the field, never the value). The task detail publishes `subgroupFields` (the declaration; `[]` when none) and never the item map. Each scored submission then carries `subgroups` on its detail: `{ minCellSize, fields: [{ key, label, cells }] }`, one cell per declared value, either `{ status: 'REPORTED', value, label, itemCount, scoredCount, metrics }` with the kind's headline figures (no per-class table, no confusion counts; binary rates with their Wilson intervals) or `{ status: 'SUPPRESSED', value, label }`. A group with fewer than 11 scored items is withheld, further groups are withheld so a withheld one cannot be derived from the total and the others, and inside a published group a rate resting on 1 to 10 items is `null` with `ratesWithheld: true`. The breakdown is computed and stored at scoring time, already suppressed, and is the same for every reader. `subgroups` is `null` when the task declares no field or the submission was scored before it did.
+**Subgroups (#410, ADR-0030).** `POST /v2/evaluation/tasks` accepts an optional `subgroups: { fields: [{ key, label, translations?, values: [{ value, label, translations? }] }], values: { itemId: { fieldKey: value } } }`: at most 6 fields of 2 to 20 values each, and a value from the declared set for every field of every item of `groundTruth` (a `400` names the item and the field, never the value). The task detail publishes `subgroupFields` (the declaration; `[]` when none) and never the item map. Each scored submission then carries `subgroups` on its detail: `{ minCellSize, fields: [{ key, label, cells }] }`, one cell per declared value, either `{ status: 'REPORTED', value, label, itemCount, scoredCount, metrics }` with the kind's headline figures (no per-class table, no confusion counts; binary rates with their Wilson intervals) or `{ status: 'SUPPRESSED', value, label }`. A group with fewer than 11 scored items is withheld, further groups are withheld so a withheld one cannot be derived from the total and the others, and inside a published group a rate resting on 1 to 10 items is `null` with `ratesWithheld: true`. The breakdown is computed and stored at scoring time, already suppressed, and is the same for every reader. `subgroups` is `null` when the task declares no field or the submission was scored before it did. `translations` (#880) is the label in other interface languages, by two-letter language code (`{ fr: 'Femme' }`, at most 10, each 1 to 80 characters); it is copied onto the field and onto each cell of the breakdown, and a page in a language the task does not list shows `label`.
 
 ### `POST /v2/evaluation/tasks/:slug/submissions`
 

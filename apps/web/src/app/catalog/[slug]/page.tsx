@@ -31,16 +31,14 @@ import {
   type DatasetVisibility,
   type DicomSeriesList,
   type ListModelCardsForDatasetResponse,
+  type ListToolsetsResponse,
   type ModelCardForDataset,
+  type ToolsetSummary,
 } from '@oci/shared-types';
 import { lookupDuoTerm } from '@oci/croissant';
 import { auth } from '../../../auth';
 import { apiFetch } from '../../../lib/api';
-import {
-  isPlatformHosted,
-  isPreviewableImage,
-  summariseBulkDownload,
-} from '../../../lib/dataset-files';
+import { fileRows, filesWithoutChecksum, summariseBulkDownload } from '../../../lib/dataset-files';
 import { datasetJsonLd } from '../../../lib/dataset-jsonld';
 import { heldImageCount, seriesRows, type SeriesWords } from '../../../lib/dicom-series';
 import { getFormatters } from '../../../i18n/server';
@@ -50,11 +48,13 @@ import { isHostOfDataset } from '../../../lib/identity';
 import { AccessCta } from './access-cta';
 import { BulkDownload } from './bulk-download';
 import { CreateCampaignCta } from './create-campaign-cta';
+import { ToolsetsCard } from '../../toolsets/toolsets-card';
 import { DatasetModelsCard } from './dataset-models-card';
-import { ImagePreviewButton } from './image-preview';
+import { FileList } from './file-list';
 import { ManifestTabs } from './manifest-tabs';
 import { ProvenanceCard } from './provenance-card';
 import { SeriesViewButton } from './series-viewer';
+import { UseDatasetCard } from './use-dataset-card';
 
 const visibilityTone: Record<DatasetVisibility, 'success' | 'info' | 'warning'> = {
   PUBLIC: 'success',
@@ -127,6 +127,7 @@ export default async function DatasetDetailPage({
   let error: string | null = null;
   let ownRequests: AccessRequestSummary[] = [];
   let models: ModelCardForDataset[] = [];
+  let toolsets: ToolsetSummary[] = [];
   try {
     // Never cached: the files listed depend on who asks (ADR-0026), and
     // a host landing here from the publish page must see the files of
@@ -139,12 +140,20 @@ export default async function DatasetDetailPage({
     if (detail) {
       // Published model cards that declare this dataset (#820). Best-effort:
       // the page is about the dataset, and stands without this list.
-      models = await apiFetch<ListModelCardsForDatasetResponse>(
-        `/v2/prediction/datasets/${encodeURIComponent(slug)}/model-cards`,
-        { session },
-      )
-        .then((res) => res?.items ?? [])
-        .catch(() => []);
+      // Published toolsets that name this dataset (#840). Same: best-effort.
+      [models, toolsets] = await Promise.all([
+        apiFetch<ListModelCardsForDatasetResponse>(
+          `/v2/prediction/datasets/${encodeURIComponent(slug)}/model-cards`,
+          { session },
+        )
+          .then((res) => res?.items ?? [])
+          .catch(() => []),
+        apiFetch<ListToolsetsResponse>(
+          `/v2/toolsets?datasetSlug=${encodeURIComponent(slug)}&limit=20`,
+        )
+          .then((res) => res?.items ?? [])
+          .catch(() => []),
+      ]);
     }
     if (session) {
       // Pull the caller's own access requests so the CTA can render
@@ -227,6 +236,20 @@ export default async function DatasetDetailPage({
   // What a "Download all" would and wouldn't contain, from the rows the
   // page already has — so the archive's scope is stated before the click.
   const bulk = summariseBulkDownload(detail.distributions);
+
+  // "Use this dataset" (#826): the API's Croissant URL, which serves the
+  // manifest as the loaders read it, and the first record set to read.
+  const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
+  const manifestUrl = `${apiBase}/v2/catalog/datasets/${encodeURIComponent(detail.slug)}/croissant`;
+  const firstRecordSet = Array.isArray(m.recordSet)
+    ? (m.recordSet as Array<Record<string, unknown>>)[0]
+    : undefined;
+  const recordSetId =
+    typeof firstRecordSet?.['@id'] === 'string'
+      ? firstRecordSet['@id']
+      : typeof firstRecordSet?.name === 'string'
+        ? firstRecordSet.name
+        : null;
 
   return (
     <>
@@ -496,6 +519,15 @@ export default async function DatasetDetailPage({
             </CardContent>
           </Card>
 
+          {detail.croissant && apiBase ? (
+            <UseDatasetCard
+              manifestUrl={manifestUrl}
+              isPublic={detail.visibility === 'PUBLIC'}
+              recordSetId={recordSetId}
+              missingChecksums={filesWithoutChecksum(detail.croissant, detail.distributions)}
+            />
+          ) : null}
+
           {dicomSeries && seriesList.length > 0 ? (
             <Card>
               <CardHeader>
@@ -593,95 +625,18 @@ export default async function DatasetDetailPage({
                   unknownSizeCount={bulk.unknownSizeCount}
                 />
 
-                <div className="space-y-2">
-                  {detail.distributions.map((d, i) => {
-                    const platformHosted = isPlatformHosted(d.contentUrl);
-                    // `filename` is derived server-side from the storage
-                    // key (or the upstream URL); `croissantId` is a bare
-                    // UUID for anything uploaded through the platform, so
-                    // it's the fallback, never the headline.
-                    const label = d.filename ?? d.croissantId;
-                    const meta = [
-                      d.contentType,
-                      d.contentSizeBytes !== null ? f.bytes(d.contentSizeBytes) : null,
-                    ]
-                      .filter((part): part is string => part !== null)
-                      .join(' · ');
-                    return (
-                      <div
-                        key={d.id}
-                        className={
-                          'flex flex-col gap-3 rounded-md p-3 sm:flex-row sm:items-center sm:justify-between' +
-                          (i % 2 === 0 ? ' bg-[var(--color-subtle)]' : '')
-                        }
-                      >
-                        <div className="min-w-0 space-y-1">
-                          <p className="font-mono text-sm font-medium break-all text-[var(--color-foreground)]">
-                            {label}
-                          </p>
-                          <p className="text-xs text-[var(--color-muted-foreground)]">
-                            {d.contentType}
-                            {d.contentSizeBytes !== null
-                              ? ` · ${f.bytes(d.contentSizeBytes)}`
-                              : null}
-                            {d.contentHash ? (
-                              <>
-                                {' · '}
-                                <span className="font-mono">
-                                  sha256:{d.contentHash.slice(0, 12)}…
-                                </span>
-                              </>
-                            ) : null}
-                          </p>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-2">
-                          {d.requiresAccess ? (
-                            <Badge tone="warning">{t('files.requiresAccess')}</Badge>
-                          ) : platformHosted ? (
-                            <>
-                              <Badge tone="success">{t('files.hosted')}</Badge>
-                              {isPreviewableImage(d) ? (
-                                <ImagePreviewButton
-                                  filename={label}
-                                  src={`/catalog/${detail.slug}/distributions/${d.id}/download`}
-                                  meta={meta}
-                                />
-                              ) : null}
-                              <a
-                                href={`/catalog/${detail.slug}/distributions/${d.id}/download`}
-                                aria-label={t('files.downloadAria', { file: label })}
-                                className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-sm font-medium text-[var(--color-primary)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] sm:min-h-0"
-                              >
-                                <span>{t('files.download')}</span>
-                              </a>
-                            </>
-                          ) : d.contentUrl ? (
-                            <>
-                              <Badge tone="neutral">{t('files.upstream')}</Badge>
-                              <a
-                                href={d.contentUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                aria-label={t('files.openAria', { file: label })}
-                                className="inline-flex min-h-11 items-center gap-1 rounded px-1 text-sm font-medium text-[var(--color-primary)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] sm:min-h-0"
-                              >
-                                <span>{t('files.open')}</span>
-                                <ExternalLinkIcon size={14} />
-                              </a>
-                            </>
-                          ) : (
-                            <Badge tone="neutral">{t('files.noUrl')}</Badge>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                {/* The rows go to the client list once, as plain data;
+                    it shows the first ones and the rest on request. */}
+                <FileList
+                  slug={detail.slug}
+                  rows={fileRows(detail.distributions, (n) => f.bytes(n))}
+                />
               </CardContent>
             </Card>
           ) : null}
 
           {models.length > 0 ? <DatasetModelsCard models={models} /> : null}
+          {toolsets.length > 0 ? <ToolsetsCard toolsets={toolsets} of="dataset" /> : null}
 
           {detail.versions.length > 1 ? (
             <Card>

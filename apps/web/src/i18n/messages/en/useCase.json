@@ -75,6 +75,11 @@
     "needWords": "Give a condition or a country to find models.",
     "riskTier": "Risk tier {tier}"
   },
+  "toolsets": {
+    "heading": "Toolsets",
+    "empty": "No published toolset works with these datasets or models.",
+    "by": "By {maintainer}"
+  },
   "keep": {
     "title": "Keep this use case",
     "body": "The address of this page holds your answers. Bookmark it or send it to a colleague; a request for access started from here carries the kind of use and the ethics approval.",

@@ -57,6 +57,8 @@ The table gives each measure, its value, its **95% CI** and what it is **Based o
 - **95% CI**: the range in which the true value plausibly lies, given the number of cases. A wide range means an uncertain figure.
 - **Based on**: the number of cases each rate rests on.
 
+For a classification task with two classes, 0 and 1, the table **Diagnostic measures, class 1 as positive** comes first: **Sensitivity**, **Specificity**, **Positive predictive value (PPV)** and **Negative predictive value (NPV)**. Sensitivity is the recall of class 1, specificity that of class 0, PPV the precision of class 1, NPV that of class 0: the same figures as the **Sensitivity and specificity** card on the result page. Then **Two-class result as scored**: the classification measures. If the counts cannot be recovered exactly, that first table does not appear; the **By class** table takes its place, with _sensitivity_ under the **Recall** of class 1 and _specificity_ under that of class 0.
+
 A table crosses the **Reference** with the **Model’s answer**: true and false positives, true and false negatives. These figures can be compared only with other results on the same task.
 
 ## 5. Results by subgroup

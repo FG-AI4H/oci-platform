@@ -132,6 +132,52 @@ describe('CreateEvaluationTaskRequestSchema — subgroups (#410)', () => {
   });
 });
 
+describe('SubgroupFieldsSchema — label translations (#880)', () => {
+  const translated = {
+    ...sex,
+    translations: { fr: 'Sexe' },
+    values: [
+      { value: 'F', label: 'Female', translations: { fr: 'Femme' } },
+      { value: 'M', label: 'Male' },
+    ],
+  };
+
+  it('accepts translations on a field and on some of its values', () => {
+    expect(SubgroupFieldsSchema.parse([translated])).toEqual([translated]);
+    expect(issues({ ...base, subgroups: { fields: [translated, band], values } })).toEqual([]);
+  });
+
+  it('refuses a language code that is not two lowercase letters, and an empty or long label', () => {
+    for (const translations of [
+      { FR: 'Sexe' },
+      { 'fr-FR': 'Sexe' },
+      { fra: 'Sexe' },
+      { fr: '' },
+      { fr: 'x'.repeat(81) },
+    ]) {
+      expect(
+        SubgroupFieldsSchema.safeParse([{ ...sex, translations }]).success,
+        JSON.stringify(translations),
+      ).toBe(false);
+    }
+  });
+
+  it('refuses more than ten translations of one label', () => {
+    const many = Object.fromEntries(
+      ['aa', 'bb', 'cc', 'dd', 'ee', 'ff', 'gg', 'hh', 'ii', 'jj', 'kk'].map((l) => [l, 'x']),
+    );
+    expect(SubgroupFieldsSchema.safeParse([{ ...sex, translations: many }]).success).toBe(false);
+  });
+
+  it('carries them through a stored result, which still parses without them', () => {
+    const cell = { status: 'SUPPRESSED', value: 'F', label: 'Female' };
+    expect(SubgroupCellSchema.safeParse(cell).success).toBe(true);
+    expect(
+      SubgroupCellSchema.parse({ ...cell, translations: { fr: 'Femme' } }).translations,
+    ).toEqual({ fr: 'Femme' });
+  });
+});
+
 describe('SubgroupCellSchema', () => {
   it('a withheld group carries no count and no figure', () => {
     expect(

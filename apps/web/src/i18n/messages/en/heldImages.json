@@ -1,0 +1,150 @@
+{
+  "metaTitle": "Held images — OCI Admin",
+  "back": "Admin",
+  "list": {
+    "eyebrow": "Operator workflow",
+    "title": "Held images",
+    "intro": "When a DICOM file is uploaded, the platform reads its header. A file that carries a value de-identification normally removes is held: only its host and operators see it. Review what was found, dataset by dataset, and release what identifies nobody.",
+    "unavailableTitle": "Queue unavailable",
+    "unavailableBody": "The list of held images could not be loaded.",
+    "empty": "No image is held. There is nothing to review.",
+    "heading": "Datasets to review",
+    "heldForFindings": "{count, plural, one {# image} other {# images}} held for findings",
+    "unreadable": "{count, plural, one {# file} other {# files}} could not be checked",
+    "review": "Review",
+    "reviewLabel": "Review {name}"
+  },
+  "review": {
+    "back": "Held images",
+    "unavailableTitle": "Review unavailable",
+    "loadFailed": "The findings could not be loaded.",
+    "held": "{images, plural, one {# image is} other {# images are}} held for {findings, plural, one {# finding} other {# findings}}.",
+    "noneHeld": "No image of this dataset is held for findings.",
+    "openDataset": "<link>Open the dataset to look at the images</link>.",
+    "unreadableTitle": "{count, plural, one {# file} other {# files}} could not be checked",
+    "unreadableBody": "Their header could not be read, so nothing is known about what they contain. No decision releases them: the host has to upload them again in a readable form.",
+    "findingsHeading": "Findings to decide",
+    "findingsIntro": "Each line is a value found in the header of held images, where de-identification normally leaves nothing. A finding is a warning, not a verdict: a code or a shifted date is expected. Tick what identifies nobody and say why.",
+    "showingFirst": "Showing the first {shown} of {total}. The rest appears once these are decided.",
+    "decisionsHeading": "Decisions recorded",
+    "accepted": "{count, plural, one {# finding} other {# findings}} accepted"
+  },
+  "form": {
+    "notRecorded": "Not recorded",
+    "nothingWaiting": "Nothing is waiting for a decision on this dataset.",
+    "wholeFile": "Accepting it covers the images held now. An image uploaded later with the same finding is held again.",
+    "allValues": "All {count} values",
+    "noValue": "No value to show",
+    "unreadableValue": "The value could not be read back from the file, so it cannot be accepted.",
+    "truncated": "Only the beginning is shown: the value is too long to be shown whole, so it cannot be accepted. The host has to correct the file.",
+    "images": "{count, plural, one {# image} other {# images}}",
+    "series": "{count, plural, one {# series} other {# series}}",
+    "reason": "Reason",
+    "reasonHint": "Why these values identify nobody. It goes into the audit trail: do not repeat a value in it.",
+    "nothingSelected": "Nothing selected.",
+    "selected": "{count, plural, one {# finding} other {# findings}} selected of {total}.",
+    "recording": "Recording…",
+    "accept": "Accept the selected findings",
+    "footnote": "An image is released when every one of its findings is accepted. A decision cannot be undone here. An accepted value is also accepted in files uploaded later; a finding about a file as a whole is not."
+  },
+  "actions": {
+    "onlyOperators": "Only platform operators can decide on findings.",
+    "unknownDataset": "Unknown dataset.",
+    "checkReason": "The decision could not be recorded. Check the reason.",
+    "reasonTooShort": "give a reason of at least 10 characters",
+    "selectOne": "select at least one finding",
+    "apiBaseUrlMissing": "NEXT_PUBLIC_API_BASE_URL not set.",
+    "unreachable": "The platform could not be reached. Try again.",
+    "conflict": "None of the selected findings is waiting for a decision any more. The list below is up to date.",
+    "unacceptable": "Some of the selected findings cannot be accepted: their value could not be read back from the stored file, or is too long to be shown whole. Nothing was recorded.",
+    "notAllowed": "Your session does not allow this. Sign in again as an operator.",
+    "failed": "The decision could not be recorded ({status}). Nothing was changed.",
+    "recordedStillHeld": "Decision recorded. {released, plural, one {# image} other {# images}} released; {held, plural, one {# image} other {# images}} still held for other findings.",
+    "recordedAllReleased": "Decision recorded. {released, plural, one {# image} other {# images}} released; nothing of this dataset is held for findings any more."
+  },
+  "unknownKindHint": "A populated attribute that de-identification normally removes.",
+  "kinds": {
+    "PatientName": { "label": "Patient name", "hint": "A code is fine. A name is not." },
+    "PatientID": {
+      "label": "Patient ID",
+      "hint": "A study code is fine. A hospital number is not."
+    },
+    "OtherPatientIDs": {
+      "label": "Other patient IDs",
+      "hint": "A study code is fine. A hospital number is not."
+    },
+    "OtherPatientNames": {
+      "label": "Other patient names",
+      "hint": "A code is fine. A name is not."
+    },
+    "PatientBirthDate": {
+      "label": "Patient birth date",
+      "hint": "A real birth date identifies. A shifted or truncated one may not."
+    },
+    "PatientAddress": { "label": "Patient address", "hint": "Should be empty." },
+    "PatientTelephoneNumbers": { "label": "Patient telephone", "hint": "Should be empty." },
+    "AccessionNumber": {
+      "label": "Accession number",
+      "hint": "A hospital accession number links back to the record."
+    },
+    "InstitutionName": {
+      "label": "Institution name",
+      "hint": "Acceptable only if the host agreed to be named."
+    },
+    "InstitutionAddress": {
+      "label": "Institution address",
+      "hint": "Acceptable only if the host agreed to be named."
+    },
+    "ReferringPhysicianName": {
+      "label": "Referring physician",
+      "hint": "A staff name. Should be empty or a code."
+    },
+    "PerformingPhysicianName": {
+      "label": "Performing physician",
+      "hint": "A staff name. Should be empty or a code."
+    },
+    "OperatorsName": { "label": "Operator", "hint": "A staff name. Should be empty or a code." },
+    "StudyDate": { "label": "Study date", "hint": "A shifted date is fine. The real date is not." },
+    "SeriesDate": {
+      "label": "Series date",
+      "hint": "A shifted date is fine. The real date is not."
+    },
+    "AcquisitionDate": {
+      "label": "Acquisition date",
+      "hint": "A shifted date is fine. The real date is not."
+    },
+    "ContentDate": {
+      "label": "Content date",
+      "hint": "A shifted date is fine. The real date is not."
+    },
+    "AcquisitionDateTime": {
+      "label": "Acquisition date and time",
+      "hint": "A shifted date is fine. The real date, or the real time with it, is not."
+    },
+    "InstanceCreationDate": {
+      "label": "File creation date",
+      "hint": "A shifted date is fine. The real date is not."
+    },
+    "DeviceSerialNumber": {
+      "label": "Device serial number",
+      "hint": "Names one scanner, and so one site."
+    },
+    "StationName": { "label": "Station name", "hint": "Often names a room or a site." },
+    "PrivateTags": {
+      "label": "Private tags",
+      "hint": "Vendor fields the check cannot read. The value lists their groups."
+    },
+    "BurnedInAnnotation": {
+      "label": "Burned-in annotation",
+      "hint": "The file says text is drawn into the picture. Look at the images."
+    },
+    "DataAfterPixelData": {
+      "label": "Content after the picture",
+      "hint": "Something follows the pixel data that the check did not read."
+    },
+    "SequenceDepthExceeded": {
+      "label": "Deeply nested content",
+      "hint": "Sequences nested deeper than the check goes."
+    }
+  }
+}

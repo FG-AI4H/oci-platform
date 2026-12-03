@@ -14,11 +14,13 @@ import { matchDuoIntent } from '../access-request/duo-matcher.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 import { EvaluationService } from '../evaluation/evaluation.service.js';
 import { PredictionService } from '../prediction/prediction.service.js';
+import { ToolsetService } from '../toolset/toolset.service.js';
 
 /** How many datasets, tasks and models one answer lists at most. */
 const MAX_DATASETS = 20;
 const MAX_TASKS = 20;
 const MAX_MODELS = 10;
+const MAX_TOOLSETS = 10;
 
 /** Compatible uses first, then those a holder would have to look at, then conflicts. */
 const MATCH_ORDER: ReadonlyMap<AccessRequestMatchStatus, number> = new Map([
@@ -43,7 +45,9 @@ const MATCH_ORDER: ReadonlyMap<AccessRequestMatchStatus, number> = new Map([
  *   - tasks are those that evaluate on a suggested dataset, plus those whose
  *     name carries the words of the use case;
  *   - models are the published cards the catalogue search finds for the
- *     words or the country.
+ *     words or the country;
+ *   - toolsets are the published ones that work with a suggested dataset or
+ *     model (#840).
  *
  * The matcher's identity check is left out: who is asking is not part of a
  * use case. It applies, as always, when the request is filed.
@@ -54,6 +58,7 @@ export class UseCaseService {
     @Inject(CatalogService) private readonly catalog: CatalogService,
     @Inject(EvaluationService) private readonly evaluation: EvaluationService,
     @Inject(PredictionService) private readonly prediction: PredictionService,
+    @Inject(ToolsetService) private readonly toolsets: ToolsetService,
   ) {}
 
   async suggest(
@@ -96,24 +101,47 @@ export class UseCaseService {
       .sort((a, b) => Number(b.onSuggestedDataset) - Number(a.onSuggestedDataset))
       .slice(0, MAX_TASKS);
 
-    return { datasets, tasks: taskSuggestions, models };
+    const toolsets = await this.toolsets.listPublishedLinkedTo(
+      [...suggested],
+      models.map((m) => m.slug),
+      MAX_TOOLSETS,
+    );
+
+    return { datasets, tasks: taskSuggestions, models, toolsets };
   }
 
   private async datasets(
     useCase: UseCaseQuery,
     user: CognitoAccessTokenPayload | undefined,
   ): Promise<UseCaseDatasetSuggestion[]> {
-    const page = await this.catalog.list(
-      ListDatasetsQuerySchema.parse({
-        ...(useCase.q !== undefined ? { q: useCase.q } : {}),
-        ...(useCase.modality !== undefined ? { modality: useCase.modality } : {}),
-        status: 'PUBLISHED',
-        limit: MAX_DATASETS,
-      }),
-      user,
+    // "Condition or body site" is matched three ways: the catalogue's text
+    // search (name, slug, description), and the condition and body region
+    // the manifest declares (bio:diseaseCondition, bio:bodyRegion). A
+    // dataset that names "Diabetic retinopathy" only in its manifest is
+    // found by "diabetic retinopathy" too. Text matches come first.
+    const base = {
+      ...(useCase.modality !== undefined ? { modality: useCase.modality } : {}),
+      status: 'PUBLISHED' as const,
+      limit: MAX_DATASETS,
+    };
+    const searches =
+      useCase.q === undefined
+        ? [base]
+        : [
+            { ...base, q: useCase.q },
+            { ...base, condition: useCase.q },
+            { ...base, bodyRegion: useCase.q },
+          ];
+    const pages = await Promise.all(
+      searches.map((query) => this.catalog.list(ListDatasetsQuerySchema.parse(query), user)),
     );
+    const seen = new Set<string>();
+    const found = pages
+      .flatMap((page) => page.items)
+      .filter((dataset) => !seen.has(dataset.slug) && seen.add(dataset.slug))
+      .slice(0, MAX_DATASETS);
     const suggestions = await Promise.all(
-      page.items.map((dataset) => this.suggestion(dataset, useCase)),
+      found.map((dataset) => this.suggestion(dataset, useCase)),
     );
     // Stable: within one outcome the catalogue's own order is kept.
     return suggestions.sort(

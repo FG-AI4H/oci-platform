@@ -34,6 +34,7 @@ import type {
 import { cognitoSubAsUuid } from '../../auth/cognito-sub.js';
 import { lookupTransition } from './campaign-state-machine.js';
 import { CampaignRepository } from './campaign.repository.js';
+import { toCampaignDefinition } from './campaign-definition.js';
 
 /**
  * Phase B.A.1 — Campaign business logic. Surface scope per the
@@ -69,6 +70,44 @@ export class CampaignService {
       nextCursor: null,
       totalEstimate: total,
     };
+  }
+
+  /**
+   * The campaign as a machine-readable definition (#822): a Croissant Tasks
+   * `TaskProblem` with its annotation procedure. Same read rule as the
+   * detail; a campaign created before the manifest pin (ADR-0016) is given
+   * without a version rather than with the dataset's latest one, which it
+   * may not have read.
+   */
+  async definition(slug: string, baseUrl: string): Promise<Record<string, unknown>> {
+    const row = await this.repo.findForDefinition(slug);
+    if (!row) throw new NotFoundException(`Campaign '${slug}' not found`);
+    const config = row.workflowConfig as { nAnnotators?: unknown } | null;
+    return toCampaignDefinition(
+      {
+        slug: row.slug,
+        name: row.name,
+        description: row.description,
+        status: row.status,
+        taskKind: row.taskKind,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+        readersPerItem: typeof config?.nAnnotators === 'number' ? config.nAnnotators : 3,
+        labels: readClassificationLabels(row.workflowConfig),
+        currentInstructionsVersion: row.currentInstructionsVersion,
+        outputLicense: row.outputLicense,
+        dataset: row.dataset,
+        manifest: row.manifestVersion
+          ? { version: row.manifestVersion.version, sha256: row.manifestVersion.croissantHash }
+          : null,
+        tool: {
+          name: row.toolIntegration.name,
+          vendor: row.toolIntegration.vendor,
+          version: row.toolVersion?.version ?? null,
+        },
+      },
+      baseUrl,
+    );
   }
 
   async detail(slug: string): Promise<CampaignDetail> {

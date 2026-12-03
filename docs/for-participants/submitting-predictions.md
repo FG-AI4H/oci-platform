@@ -85,6 +85,17 @@ Under each rate:
 
 The **Counts** card shows the four boxes these rates come from: true positives, false negatives, false positives, true negatives. For a grading task, the main measure is **QWK**, the agreement with the reference grades.
 
+**Classification task with two classes.** When the classes are 0 and 1, as for `nih-chestxray14-finding` (0: finding absent, 1: present), the **Metrics** card gives **Macro F1**, **Balanced accuracy**, **Accuracy**, **Micro F1** and **Coverage**. The **Sensitivity and specificity** card, above **Per-class results**, reads the same result as a diagnostic test, with class 1 positive:
+
+| Measure                       | In **Per-class results**                        |
+| ----------------------------- | ----------------------------------------------- |
+| **Sensitivity**               | the **Recall** of class 1, marked _sensitivity_ |
+| **Specificity**               | the **Recall** of class 0, marked _specificity_ |
+| **Positive predictive value** | the **Precision** of class 1, marked _PPV_      |
+| **Negative predictive value** | the **Precision** of class 0, marked _NPV_      |
+
+Each rate has its **95% CI** and its counts, for example _45 of 60_. Under the four rates, a table crosses **Positive: class 1** with **Negative: class 0**: true positives, false negatives, false positives, true negatives. In **Per-class results** the mark is written under the figure: _sensitivity_ under the **Recall** of class 1, _specificity_ under that of class 0. If the counts cannot be recovered exactly from the per-class result, the **Sensitivity and specificity** card does not appear; the marks in the table stay.
+
 The **Results by subgroup** card, when the task has one, gives the same measures per group of patients. Small groups are not shown: see [Reading an evidence summary](../for-governance/reading-an-evidence-summary.md#5-results-by-subgroup).
 
 These measures compare with other results on the same task, and with no other.

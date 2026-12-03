@@ -140,6 +140,15 @@ export default async function CampaignDetailPage({ params }: PageProps) {
                 <DefinitionItem term={t('dataset')} mono>
                   {detail.datasetId}
                 </DefinitionItem>
+                <DefinitionItem term={t('definition')}>
+                  {/* A plain link: a JSON-LD document, not a page (#822). */}
+                  <a
+                    href={`/annotation/campaigns/${encodeURIComponent(detail.slug)}/task.jsonld`}
+                    className="font-medium text-[var(--color-primary)] underline underline-offset-2"
+                  >
+                    {t('definitionLink')}
+                  </a>
+                </DefinitionItem>
               </DefinitionList>
             </CardContent>
           </Card>

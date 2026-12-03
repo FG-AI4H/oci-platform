@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import type { Session } from 'next-auth';
+import { getTranslations } from 'next-intl/server';
 import {
   Alert,
   AlertDescription,
@@ -16,46 +17,32 @@ import {
   DefinitionList,
   Section,
 } from '@oci/ui';
-import type {
-  CalibrationFlag,
-  CalibrationFlagType,
-  CalibrationMetricKind,
-  CampaignDetail,
-} from '@oci/shared-types';
+import type { CalibrationFlag, CampaignDetail } from '@oci/shared-types';
 import { auth } from '../../../../../auth';
+import type { Formatters } from '../../../../../i18n/format';
+import { getFormatters } from '../../../../../i18n/server';
 import { ApiError, apiFetch, reauthUrl } from '../../../../../lib/api';
 import { loadFlags, loadQuality } from './load';
 
-const FLAG_TYPE_LABEL: Record<CalibrationFlagType, string> = {
-  SKILL: 'Skill',
-  DRIFT: 'Drift',
-};
-
-const FLAG_TYPE_HINT: Record<CalibrationFlagType, string> = {
-  SKILL: 'Below peers or gold standard',
-  DRIFT: 'Below own baseline',
-};
-
-const METRIC_LABEL: Record<CalibrationMetricKind, string> = {
-  'vs-gold': 'vs gold',
-  'vs-peers': 'vs peers',
-  'vs-self': 'vs self',
-};
-
-const dateFmt = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 // Scores round down and thresholds round up, so a score just under its
 // threshold never displays as equal to it (0.596 vs 0.60 reads
 // `0.596 < 0.60`, not `0.60 < 0.60`).
-const scoreFmt = new Intl.NumberFormat('en-GB', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 3,
-  roundingMode: 'floor',
-}).format;
-const thresholdFmt = new Intl.NumberFormat('en-GB', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 3,
-  roundingMode: 'ceil',
-}).format;
+function scoreFormats(fmt: Formatters) {
+  return {
+    score: (value: number) =>
+      fmt.number(value, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 3,
+        roundingMode: 'floor',
+      }),
+    threshold: (value: number) =>
+      fmt.number(value, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 3,
+        roundingMode: 'ceil',
+      }),
+  };
+}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -79,8 +66,9 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
+  const t = await getTranslations('Campaign.calibration');
   return {
-    title: `Calibration — ${slug} — Annotation campaigns`,
+    title: t('metaTitle', { slug }),
     robots: { index: false, follow: false },
   };
 }
@@ -115,6 +103,7 @@ export default async function CalibrationFlagsPage({ params, searchParams }: Pag
   const flags = await loadFlags(detail.slug, session);
   if (flags.kind === 'unauthenticated') redirect(reauthUrl(selfPath));
   if (flags.kind === 'not-found') notFound();
+  const t = await getTranslations('Campaign.calibration');
 
   return (
     <Container size="md">
@@ -128,29 +117,21 @@ export default async function CalibrationFlagsPage({ params, searchParams }: Pag
             <span>{detail.name}</span>
           </Link>
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-muted-foreground)]">
-            Annotation campaign
+            {t('eyebrow')}
           </p>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Calibration flags</h1>
-          <p className="max-w-prose text-[var(--color-muted-foreground)]">
-            Annotators whose agreement has dropped below this campaign&apos;s threshold. Annotators
-            are shown by a short pseudonymous id.
-          </p>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">{t('title')}</h1>
+          <p className="max-w-prose text-[var(--color-muted-foreground)]">{t('intro')}</p>
         </header>
 
         {flags.kind === 'forbidden' ? (
           <Alert tone="warning">
-            <AlertTitle as="h2">You don&apos;t have access to calibration flags</AlertTitle>
-            <AlertDescription>
-              Only task supervisors and campaign managers can review calibration flags for this
-              campaign.
-            </AlertDescription>
+            <AlertTitle as="h2">{t('forbiddenTitle')}</AlertTitle>
+            <AlertDescription>{t('forbiddenBody')}</AlertDescription>
           </Alert>
         ) : flags.kind === 'error' ? (
           <Alert tone="danger">
-            <AlertTitle as="h2">Could not load calibration flags</AlertTitle>
-            <AlertDescription>
-              Something went wrong on our side. Please try again in a moment.
-            </AlertDescription>
+            <AlertTitle as="h2">{t('loadFailedTitle')}</AlertTitle>
+            <AlertDescription>{t('loadFailedBody')}</AlertDescription>
           </Alert>
         ) : (
           <FlagsInbox
@@ -176,11 +157,13 @@ async function FlagsInbox({
   selected: string | undefined;
   session: Session;
 }) {
+  const [t, fmt] = await Promise.all([getTranslations('Campaign.calibration'), getFormatters()]);
+  const { score, threshold } = scoreFormats(fmt);
   if (flags.length === 0) {
     return (
       <Card>
         <CardContent className="py-8 text-center text-[var(--color-muted-foreground)]">
-          No active calibration flags for this campaign.
+          {t('none')}
         </CardContent>
       </Card>
     );
@@ -198,7 +181,7 @@ async function FlagsInbox({
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle as="h2">Active flags</CardTitle>
+          <CardTitle as="h2">{t('activeFlags')}</CardTitle>
         </CardHeader>
         <CardContent>
           <div
@@ -206,33 +189,30 @@ async function FlagsInbox({
             // can scroll it (axe `scrollable-region-focusable`).
             tabIndex={0}
             role="region"
-            aria-label="Active calibration flags"
+            aria-label={t('tableRegion')}
             className="overflow-x-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]"
           >
             <table className="w-full text-sm">
-              <caption className="sr-only">
-                Active calibration flags, newest first. Select an annotator to see their quality
-                summary.
-              </caption>
+              <caption className="sr-only">{t('tableCaption')}</caption>
               <thead>
                 <tr className="border-b border-[var(--color-border)] text-start text-xs uppercase tracking-wide text-[var(--color-muted-foreground)]">
                   <th scope="col" className="py-2 pe-4 text-start font-medium">
-                    Annotator
+                    {t('annotator')}
                   </th>
                   <th scope="col" className="py-2 pe-4 text-start font-medium">
-                    Flag
+                    {t('flag')}
                   </th>
                   <th scope="col" className="py-2 pe-4 text-start font-medium">
-                    Metric
+                    {t('metric')}
                   </th>
                   <th scope="col" className="py-2 pe-4 text-end font-medium">
-                    Score / threshold
+                    {t('scoreThreshold')}
                   </th>
                   <th scope="col" className="py-2 pe-4 text-end font-medium">
-                    Samples
+                    {t('samples')}
                   </th>
                   <th scope="col" className="py-2 text-start font-medium">
-                    Raised
+                    {t('raised')}
                   </th>
                 </tr>
               </thead>
@@ -251,7 +231,7 @@ async function FlagsInbox({
                         <Link
                           href={`/annotation/campaigns/${slug}/calibration?flag=${f.id}`}
                           aria-current={isSelected ? 'true' : undefined}
-                          aria-label={`Annotator ${pseudonym(f.annotatorUserId)}: show quality summary`}
+                          aria-label={t('annotatorLink', { id: pseudonym(f.annotatorUserId) })}
                           className="font-mono text-xs text-[var(--color-primary)] underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] rounded"
                         >
                           {pseudonym(f.annotatorUserId)}
@@ -259,19 +239,21 @@ async function FlagsInbox({
                       </td>
                       <td className="py-2 pe-4">
                         <Badge tone={f.flagType === 'SKILL' ? 'danger' : 'warning'}>
-                          {FLAG_TYPE_LABEL[f.flagType]}
+                          {t(`flagType.${f.flagType}`)}
                         </Badge>
-                        <span className="sr-only">: {FLAG_TYPE_HINT[f.flagType]}</span>
+                        <span className="sr-only">
+                          {t('flagHint', { hint: t(`flagTypeHint.${f.flagType}`) })}
+                        </span>
                       </td>
-                      <td className="py-2 pe-4 whitespace-nowrap">{METRIC_LABEL[f.metric]}</td>
+                      <td className="py-2 pe-4 whitespace-nowrap">{t(`metricKind.${f.metric}`)}</td>
                       <td className="py-2 pe-4 text-end tabular-nums whitespace-nowrap">
-                        {scoreFmt(f.score)} &lt; {thresholdFmt(f.threshold)}
+                        {score(f.score)} &lt; {threshold(f.threshold)}
                       </td>
                       <td className="py-2 pe-4 text-end tabular-nums">
-                        {f.sampleSize.toLocaleString('en-GB')}
+                        {fmt.number(f.sampleSize)}
                       </td>
                       <td className="py-2 whitespace-nowrap text-xs text-[var(--color-muted-foreground)]">
-                        <time dateTime={f.createdAt}>{dateFmt.format(new Date(f.createdAt))}</time>
+                        <time dateTime={f.createdAt}>{fmt.dateTime(f.createdAt)}</time>
                       </td>
                     </tr>
                   );
@@ -279,9 +261,7 @@ async function FlagsInbox({
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-xs text-[var(--color-muted-foreground)]">
-            Skill: below peers or the gold standard. Drift: below the annotator&apos;s own baseline.
-          </p>
+          <p className="mt-3 text-xs text-[var(--color-muted-foreground)]">{t('legend')}</p>
         </CardContent>
       </Card>
 
@@ -300,7 +280,12 @@ async function QualityPanel({
   session: Session;
 }) {
   const userId = flag.annotatorUserId;
-  const quality = await loadQuality(slug, userId, session);
+  const [quality, t, fmt] = await Promise.all([
+    loadQuality(slug, userId, session),
+    getTranslations('Campaign.calibration'),
+    getFormatters(),
+  ]);
+  const { score, threshold } = scoreFormats(fmt);
   if (quality.kind === 'unauthenticated') {
     redirect(reauthUrl(`/annotation/campaigns/${slug}/calibration?flag=${flag.id}`));
   }
@@ -312,7 +297,10 @@ async function QualityPanel({
     <Card id="annotator-quality">
       <CardHeader>
         <CardTitle as="h2">
-          Quality summary — <span className="font-mono">{pseudonym(userId)}</span>
+          {t.rich('qualityTitle', {
+            id: pseudonym(userId),
+            mono: (chunks) => <span className="font-mono">{chunks}</span>,
+          })}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -322,28 +310,33 @@ async function QualityPanel({
           vs-peers flag from reading as contradicted by a passing gold score.
         */}
         <DefinitionList>
-          <DefinitionItem term="Selected flag">
+          <DefinitionItem term={t('selectedFlag')}>
             <span className="tabular-nums">
-              {FLAG_TYPE_LABEL[flag.flagType]} · {METRIC_LABEL[flag.metric]} ·{' '}
-              {scoreFmt(flag.score)} &lt; {thresholdFmt(flag.threshold)}
+              {t(`flagType.${flag.flagType}`)} · {t(`metricKind.${flag.metric}`)} ·{' '}
+              {score(flag.score)} &lt; {threshold(flag.threshold)}
             </span>
           </DefinitionItem>
           {summary ? (
             <>
-              <DefinitionItem term="Agreement with gold standard">
+              <DefinitionItem term={t('agreementGold')}>
                 <span className="tabular-nums">
                   {summary.irrAgainstGold === null
-                    ? 'Not scored yet'
-                    : `${scoreFmt(summary.irrAgainstGold)} (threshold ${thresholdFmt(summary.threshold)})`}
+                    ? t('notScored')
+                    : t('scoreWithThreshold', {
+                        score: score(summary.irrAgainstGold),
+                        threshold: threshold(summary.threshold),
+                      })}
                 </span>
               </DefinitionItem>
-              <DefinitionItem term="Gold samples scored">
+              <DefinitionItem term={t('goldSamples')}>
                 <span className="tabular-nums">
-                  {summary.goldSamplesScored.toLocaleString('en-GB')} of{' '}
-                  {summary.goldSamplesTotal.toLocaleString('en-GB')}
+                  {t('goldOf', {
+                    scored: fmt.number(summary.goldSamplesScored),
+                    total: fmt.number(summary.goldSamplesTotal),
+                  })}
                 </span>
               </DefinitionItem>
-              <DefinitionItem term="Metric" mono>
+              <DefinitionItem term={t('qualityMetric')} mono>
                 {summary.metric}
               </DefinitionItem>
             </>
@@ -351,15 +344,11 @@ async function QualityPanel({
         </DefinitionList>
         {failed ? (
           <Alert tone="danger">
-            <AlertTitle as="h3">Could not load the quality summary</AlertTitle>
-            <AlertDescription>
-              Something went wrong on our side. Please try again in a moment.
-            </AlertDescription>
+            <AlertTitle as="h3">{t('qualityFailedTitle')}</AlertTitle>
+            <AlertDescription>{t('qualityFailedBody')}</AlertDescription>
           </Alert>
         ) : !summary ? (
-          <p className="text-sm text-[var(--color-muted-foreground)]">
-            No quality summary is available for this annotator.
-          </p>
+          <p className="text-sm text-[var(--color-muted-foreground)]">{t('noSummary')}</p>
         ) : null}
       </CardContent>
     </Card>

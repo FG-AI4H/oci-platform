@@ -11,14 +11,14 @@
   },
   "@type": "sc:Dataset",
   "dct:conformsTo": "http://mlcommons.org/croissant/1.1",
-  "name": "STAND-IN (synthetic) for NIH ChestX-ray14: workshop slice (200 chest radiographs)",
-  "description": "SYNTHETIC STAND-IN, NOT DIAGNOSTIC. These are procedurally generated placeholder images, not radiographs: no NIH image is included. They stand in for the slice described below until the real files have been prepared, and the source and terms describe the dataset that will replace them. A 200-image slice of the NIH ChestX-ray14 collection, prepared for the December 2026 radiology workshop: frontal chest radiographs of adults, one per patient, balanced by sex and age band, at most 1024 px on the longest side. The reference labels of the evaluation task are held by the evaluation service and are not published. The reference label (airspace opacity present or absent) is invented for the stand-in and has no relation to the placeholder images. Source: https://nihcc.app.box.com/v/ChestXray-NIHCC. The images are provided by the NIH Clinical Center, which is the data provider. Cite: Xiaosong Wang, Yifan Peng, Le Lu, Zhiyong Lu, Mohammadhadi Bagheri, Ronald M. Summers. ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks on Weakly-Supervised Classification and Localization of Common Thorax Diseases. IEEE CVPR 2017, pp. 3462-3471.",
+  "name": "NIH ChestX-ray14: workshop slice (200 chest radiographs)",
+  "description": "A 200-image slice of the NIH ChestX-ray14 collection, prepared for the December 2026 radiology workshop: frontal chest radiographs of adults, one per patient, balanced by sex and age band, at most 1024 px on the longest side. The reference labels of the evaluation task are held by the evaluation service and are not published. The reference label (pleural effusion present or absent) is the one NIH mined from the radiology report by text processing. It is a weak label: nobody read the image to assign it. Source: https://nihcc.app.box.com/v/ChestXray-NIHCC. The images are provided by the NIH Clinical Center, which is the data provider. Cite: Xiaosong Wang, Yifan Peng, Le Lu, Zhiyong Lu, Mohammadhadi Bagheri, Ronald M. Summers. ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks on Weakly-Supervised Classification and Localization of Common Thorax Diseases. IEEE CVPR 2017, pp. 3462-3471.",
   "url": "https://nihcc.app.box.com/v/ChestXray-NIHCC",
   "sameAs": "https://doi.org/10.1109/CVPR.2017.369",
   "license": "https://nihcc.app.box.com/v/ChestXray-NIHCC",
-  "dct:rights": "PLACEHOLDER, TO BE REPLACED: the README shipped in the NIH download has not been read yet, so its text is not recorded here. As reported by third parties quoting NIH (Google Cloud public-dataset page, read on 20 November 2026): no restrictions on the use of the images, with three attribution requirements, namely a link to the NIH download site, a citation of the CVPR 2017 paper and an acknowledgement that the NIH Clinical Center is the data provider. This field becomes \"README text recorded on <date>\" once the README has been read.",
+  "dct:rights": "README of the source download (README_CHESTXRAY.pdf (pages 1-2, the text; pages 3-5 hold the co-occurrence figure and matrix, sample images and two report examples)), text recorded on 2026-12-02: NIH Chest X-ray Dataset of 14 Common Thorax Disease Categories:\n\n(1, Atelectasis; 2, Cardiomegaly; 3, Effusion; 4, Infiltration; 5, Mass; 6, Nodule; 7, Pneumonia; 8, Pneumothorax; 9, Consolidation; 10, Edema; 11, Emphysema; 12, Fibrosis; 13, Pleural_Thickening; 14 Hernia)\n\nBackground & Motivation: Chest X-ray exam is one of the most frequent and cost-effective medical imaging examination. However clinical diagnosis of chest X-ray can be challenging, and sometimes believed to be harder than diagnosis via chest CT imaging. Even some promising work have been reported in the past, and especially in recent deep learning work on Tuberculosis (TB) classification. To achieve clinically relevant computer-aided detection and diagnosis (CAD) in real world medical sites on all data settings of chest X-rays is still very difficult, if not impossible when only several thousands of images are employed for study. This is evident from [2] where the performance deep neural networks for thorax disease recognition is severely limited by the availability of only 4143 frontal view images [3] (OpenI is the previous largest publicly available chest X-ray dataset to date).\n\nIn this database, we provide an enhanced version (with 6 more disease categories and more images as well) of the dataset used in the recent work [1] which is approximately 27 times of the number of frontal chest x-ray images in [3]. Our dataset is extracted from the clinical PACS database at National Institutes of Health Clinical Center and consists of ~60% of all frontal chest x-rays in the hospital. Therefore we expect this dataset is significantly more representative to the real patient population distributions and realistic clinical diagnosis challenges, than any previous chest x-ray datasets. Of course, the size of our dataset, in terms of the total numbers of images and thorax disease frequencies, would better facilitate deep neural network training [2]. Refer to [1] on the details of how the dataset is extracted and image labels are mined through natural language processing (NLP).\n\nDetails: ChestX-ray dataset comprises 112,120 frontal-view X-ray images of 30,805 unique patients with the text-mined fourteen disease image labels (where each image can have multi- labels), mined from the associated radiological reports using natural language processing. Fourteen common thoracic pathologies include Atelectasis, Consolidation, Infiltration, Pneumothorax, Edema, Emphysema, Fibrosis, Effusion, Pneumonia, Pleural_thickening, Cardiomegaly, Nodule, Mass and Hernia, which is an extension of the 8 common disease patterns listed in our CVPR 2017 paper. Note that original radiology reports (associated with these chest x-ray studies) are not meant to be publicly shared for many reasons. The text-mined disease labels are expected to have accuracy >90%. Please find more details and benchmark performance of trained models based on 14 disease labels in our arxiv paper: 1705.02315\n\nContents: 1. 112,120 frontal-view chest X-ray PNG images in 1024*1024 resolution (under images folder) 2. Meta data for all images (Data_Entry_2017.csv): Image Index, Finding Labels, Follow-up #, Patient ID, Patient Age, Patient Gender, View Position, Original Image Size and Original Image Pixel Spacing. 3. Bounding boxes for ~1000 images (BBox_List_2017.csv): Image Index, Finding Label, Bbox[x, y, w, h]. [x y] are coordinates of each box's topleft corner. [w h] represent the width and height of each box. 4. Two data split files (train_val_list.txt and test_list.txt) are provided. Images in the ChestX-ray dataset are divided into these two sets on the patient level. All studies from the same patient will only appear in either training/validation or testing set.\n\nIf you find the dataset useful for your research projects, please cite our CVPR 2017 paper:\n\nXiaosong Wang, Yifan Peng, Le Lu, Zhiyong Lu, Mohammadhadi Bagheri, Ronald M. Summers. ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks on Weakly- Supervised Classification and Localization of Common Thorax Diseases, IEEE CVPR, pp. 3462-3471,2017\n\n@InProceedings{wang2017chestxray, author = {Wang, Xiaosong and Peng, Yifan and Lu, Le and Lu, Zhiyong and Bagheri, Mohammadhadi and Summers, Ronald}, title = {ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks on Weakly-Supervised Classification and Localization of Common Thorax Diseases}, booktitle = {2017 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, pages = {3462--3471}, year = {2017} }\n\nQuestions Comments: (rms@nih.gov)\n\nLimitations: 1) The image labels are NLP extracted so there would be some erroneous labels but the NLP labelling accuracy is estimated to be >90%. 2) Very limited numbers of disease region bounding boxes. 3) Chest x-ray radiology reports are not anticipated to be publicly shared. Parties who use this public dataset are encouraged to share their “updated” image labels and/or new bounding boxes in their own studied later, maybe through manual annotation.\n\nAcknowledgement: This work was supported by the Intramural Research Program of the NIH Clinical Center (clinicalcenter.nih.gov) and National Library of Medicine (www.nlm.nih.gov). We thank NVIDIA Corporation for the GPU donations.\n\nReference: [1] Xiaosong Wang, Yifan Peng, Le Lu, Zhiyong Lu, Mohammadhadi Bagheri, Ronald Summers, ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks on Weakly-Supervised Classification and Localization of Common Thorax Diseases, IEEE CVPR, pp. 3462-3471, 2017\n\n[2] Hoo-chang Shin, Kirk Roberts, Le Lu, Dina Demner-Fushman, Jianhua Yao, Ronald M. Summers, Learning to Read Chest X-Rays: Recurrent Neural Cascade Model for Automated Image Annotation, IEEE CVPR, pp. 2497-2506, 2016",
   "version": "1.0.0",
-  "datePublished": "2026-11-20",
+  "datePublished": "2026-12-02",
   "creator": [
     { "@type": "sc:Organization", "name": "National Institutes of Health Clinical Center" }
   ],
@@ -37,8 +37,8 @@
       "description": "Image identifier, sex and age band of every image of the slice.",
       "encodingFormat": "text/csv",
       "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/75e8db79-006f-5710-a266-8c041dde3a42/download",
-      "contentSize": "5088 B",
-      "sha256": "907e0def3af99c59381c8d0e92a1fae45d1efc57981ab9c5e2dd8542299a8d22"
+      "contentSize": "4088 B",
+      "sha256": "abaa55ffebe83dd2ca19f4400272850949eb09160e4c75d4fa1ac447c0cc2610"
     },
     {
       "@id": "37ffc812-40bf-50e9-805d-68fb5a325327",
@@ -47,8 +47,8 @@
       "description": "Teaching file: a constructed predictions file to submit to the evaluation task.",
       "encodingFormat": "text/csv",
       "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/37ffc812-40bf-50e9-805d-68fb5a325327/download",
-      "contentSize": "4014 B",
-      "sha256": "d45a06b91f963eee93af9c9273dfef67e0b15fd54cf13f38e27733d43d1876fe"
+      "contentSize": "3014 B",
+      "sha256": "94a02390eb883fec0350cf78298553ded7d0b17cf276f6c24358511a94276135"
     },
     {
       "@id": "94292f20-4d68-5f3e-8c0e-4a9be4f2ac20",
@@ -57,8 +57,8 @@
       "description": "Teaching file: a second constructed predictions file to submit and compare with the first.",
       "encodingFormat": "text/csv",
       "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/94292f20-4d68-5f3e-8c0e-4a9be4f2ac20/download",
-      "contentSize": "4014 B",
-      "sha256": "95c2cc285d5e72a468c28d825ff1da2242564caf4ff7102d812a74aec6014bed"
+      "contentSize": "3014 B",
+      "sha256": "34e7b1a1c7b11f00b1451f2230e28058d5db4b2987cda6df79407ce512e34736"
     },
     {
       "@id": "e62ee93b-4aec-5c66-ab9b-ee70515c979e",
@@ -67,1808 +67,1808 @@
       "description": "Teaching file: a predictions file with mistakes in it, to try the format check.",
       "encodingFormat": "text/csv",
       "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/e62ee93b-4aec-5c66-ab9b-ee70515c979e/download",
-      "contentSize": "3894 B",
-      "sha256": "442f4b8fc561987c2e8a8a480197acb840cc60a834fcd4a312753aec07ec2b23"
+      "contentSize": "2929 B",
+      "sha256": "b5968451ffc7938c9624753658d6e3e89c8aca2522d869d11d448ebf66e94acc"
     },
     {
-      "@id": "21d5dbc0-a72f-5a83-a3ae-b88597b6f475",
+      "@id": "ae571a81-9441-5542-ba6b-2d1c0bd2848c",
       "@type": "cr:FileObject",
-      "name": "standin_00002_001.png",
+      "name": "00000005_007.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/21d5dbc0-a72f-5a83-a3ae-b88597b6f475/download",
-      "contentSize": "65865 B",
-      "sha256": "d726036efb64af20edc62c88f368ffe7d27f249e9f0ee40e8438f3560574b83f"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/ae571a81-9441-5542-ba6b-2d1c0bd2848c/download",
+      "contentSize": "446752 B",
+      "sha256": "f8825a7f493995a654119da6ee50a4bd4653affe4ecf58ca688b789e291c12fd"
     },
     {
-      "@id": "84dbd426-59cd-58f5-9643-2106d359bad2",
+      "@id": "4e8188e1-e957-537c-908c-003e0b3e2e5e",
       "@type": "cr:FileObject",
-      "name": "standin_00005_001.png",
+      "name": "00000023_002.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/84dbd426-59cd-58f5-9643-2106d359bad2/download",
-      "contentSize": "65865 B",
-      "sha256": "2d61179cd7d8d55ca97012630ecc2e8936ffdf2750a38d71b695d510f00b2840"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4e8188e1-e957-537c-908c-003e0b3e2e5e/download",
+      "contentSize": "386909 B",
+      "sha256": "10691f5e40be9686f8970f95bce7034f2154abb50874da62e295486c5eea7fac"
     },
     {
-      "@id": "899e3bc6-050b-564b-87b6-f6619017a207",
+      "@id": "2803c606-3678-5a80-acf5-4c512ed65e65",
       "@type": "cr:FileObject",
-      "name": "standin_00012_002.png",
+      "name": "00000038_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/899e3bc6-050b-564b-87b6-f6619017a207/download",
-      "contentSize": "65865 B",
-      "sha256": "94709d7ccd884a0690d4bcd3e3db9f4d8576414d032f7e57a5c9d1a6ae21d66f"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/2803c606-3678-5a80-acf5-4c512ed65e65/download",
+      "contentSize": "446986 B",
+      "sha256": "37db2408e44c6eb5d013ffc63d05800f007f7cfd3e9361b9f5982b3f84aa065b"
     },
     {
-      "@id": "82171bef-70b6-5f0a-8259-725b97572b20",
+      "@id": "e3d16c14-b315-528b-9d87-0561dc359d63",
       "@type": "cr:FileObject",
-      "name": "standin_00014_000.png",
+      "name": "00000041_005.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/82171bef-70b6-5f0a-8259-725b97572b20/download",
-      "contentSize": "65865 B",
-      "sha256": "e6fb926d832bf4ef7ee15b14c7576927ab5b1a85a4e4aee0e89d0fa356e13f06"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/e3d16c14-b315-528b-9d87-0561dc359d63/download",
+      "contentSize": "416532 B",
+      "sha256": "9092f868156128b2e431b3707f73b497804a08d8cca9342d6b6a4f197073c316"
     },
     {
-      "@id": "79ddf9ed-19bd-5078-9dcd-3e12bc2b41ed",
+      "@id": "16b7e89d-80f9-5353-964b-56ca2d545b72",
       "@type": "cr:FileObject",
-      "name": "standin_00015_001.png",
+      "name": "00000071_006.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/79ddf9ed-19bd-5078-9dcd-3e12bc2b41ed/download",
-      "contentSize": "65865 B",
-      "sha256": "faf99b025003105d6e6e91a847e31c8ede9b0c34836428b0ca4aa9bcb943753a"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/16b7e89d-80f9-5353-964b-56ca2d545b72/download",
+      "contentSize": "436320 B",
+      "sha256": "ea0f306212fac83b767332f507550cb7319eaaef42b7e5a0f9ed815eebcffed2"
     },
     {
-      "@id": "f10bf0a4-b6df-5cbf-8ba7-08bfa4b7a52c",
+      "@id": "b358d7ba-51a8-5044-89ea-1120d6db0fc9",
       "@type": "cr:FileObject",
-      "name": "standin_00019_000.png",
+      "name": "00000082_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/f10bf0a4-b6df-5cbf-8ba7-08bfa4b7a52c/download",
-      "contentSize": "65865 B",
-      "sha256": "9fe7bf2cca042bf4150d69605dd3c77763706da3bf9c185863e4b3fce3a77da4"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b358d7ba-51a8-5044-89ea-1120d6db0fc9/download",
+      "contentSize": "405298 B",
+      "sha256": "19ed3231fbbd64ae84b0113ad35390109504f78a069ce3f9d0d3829ea62a303d"
     },
     {
-      "@id": "b46b23d7-b029-5973-b5bd-6548dd9ce7d6",
+      "@id": "ae84704d-1c89-55ad-848d-1f9c944cef6c",
       "@type": "cr:FileObject",
-      "name": "standin_00022_000.png",
+      "name": "00000096_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b46b23d7-b029-5973-b5bd-6548dd9ce7d6/download",
-      "contentSize": "65865 B",
-      "sha256": "20795490861598c173745e21e83d4654233387c48c164c728b41a405fb265fba"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/ae84704d-1c89-55ad-848d-1f9c944cef6c/download",
+      "contentSize": "363949 B",
+      "sha256": "01a9f9503b07c33d1a81dbfe240518d3bf1eab5d85f4edf576719dbee60faf6f"
     },
     {
-      "@id": "38c245e2-1ff5-5eff-9993-01658fb674c2",
+      "@id": "9dbaadd0-3287-5b34-a3fb-98255dfd06e6",
       "@type": "cr:FileObject",
-      "name": "standin_00027_000.png",
+      "name": "00000099_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/38c245e2-1ff5-5eff-9993-01658fb674c2/download",
-      "contentSize": "65865 B",
-      "sha256": "2e733ebdfa8b5b7edbf7d38f83830d41b52b4e6b1c5fc7a346e3ddb379f4536c"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/9dbaadd0-3287-5b34-a3fb-98255dfd06e6/download",
+      "contentSize": "386321 B",
+      "sha256": "b21051fdb34e7963ce78ed37f65a6e5d934de45cf86a8068446a3ab073ff322d"
     },
     {
-      "@id": "a196081d-b22b-54e0-b3af-4673519d8050",
+      "@id": "be60317b-b1aa-5df2-8a36-358a576348fa",
       "@type": "cr:FileObject",
-      "name": "standin_00032_000.png",
+      "name": "00000100_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/a196081d-b22b-54e0-b3af-4673519d8050/download",
-      "contentSize": "65865 B",
-      "sha256": "60351a8eb2baf45c500d88e7db4727449f91c74f13ae318b892f837a15d644fd"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/be60317b-b1aa-5df2-8a36-358a576348fa/download",
+      "contentSize": "678718 B",
+      "sha256": "d2fb221be22d4301bed503c8bcfd6b866eab3c6015086b8dd6ab7c97822cd842"
     },
     {
-      "@id": "f1c47ecf-e2bd-5187-93b3-0b05733314d1",
+      "@id": "0a0d9711-32fb-5812-8b18-5570f61f8fb2",
       "@type": "cr:FileObject",
-      "name": "standin_00041_001.png",
+      "name": "00000113_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/f1c47ecf-e2bd-5187-93b3-0b05733314d1/download",
-      "contentSize": "65865 B",
-      "sha256": "ffde9c0693de50dc49fc06611306e54f64956c5db342a0de7bb02ab0c860c4a8"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/0a0d9711-32fb-5812-8b18-5570f61f8fb2/download",
+      "contentSize": "432975 B",
+      "sha256": "40cf0c15ee87361100fb103ee82d19b96700f865b1c93354ebafb81f695c9c30"
     },
     {
-      "@id": "87f6bd50-2368-50e8-92ae-cb98bd646355",
+      "@id": "4e3deeee-9753-5d2c-8495-059bcb2214a8",
       "@type": "cr:FileObject",
-      "name": "standin_00044_001.png",
+      "name": "00000118_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/87f6bd50-2368-50e8-92ae-cb98bd646355/download",
-      "contentSize": "65865 B",
-      "sha256": "48950d6cde10c01f9802d690c265d31fb7078dc465b5d5a787436183cf376db2"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4e3deeee-9753-5d2c-8495-059bcb2214a8/download",
+      "contentSize": "441176 B",
+      "sha256": "ca8a6243be5a5060508f1e72ccb736f2969eac6acb08754bbf404f9c8add1f79"
     },
     {
-      "@id": "dd529c0f-157d-53b5-9d17-dc58b0dc7052",
+      "@id": "9a017b73-8b8a-520c-993a-f4d399e39808",
       "@type": "cr:FileObject",
-      "name": "standin_00056_000.png",
+      "name": "00000149_007.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/dd529c0f-157d-53b5-9d17-dc58b0dc7052/download",
-      "contentSize": "65865 B",
-      "sha256": "79c2ef9fcbfd0b3cba11f7cf72601ae9b9fbd3fa6c4782ce114093a79fbfae0a"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/9a017b73-8b8a-520c-993a-f4d399e39808/download",
+      "contentSize": "392995 B",
+      "sha256": "01c5c544dbda287d3d248984549251ec78bf859f0f68ae1bf578c926522e8fd0"
     },
     {
-      "@id": "959de8e9-7b5c-5b32-92e1-ae572a4ab4d1",
+      "@id": "cd4b34f9-bea4-59eb-8bf1-1db8380305a0",
       "@type": "cr:FileObject",
-      "name": "standin_00061_000.png",
+      "name": "00000181_054.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/959de8e9-7b5c-5b32-92e1-ae572a4ab4d1/download",
-      "contentSize": "65865 B",
-      "sha256": "2656a239834b9437e1e44fc9d4a2fd46d34cc2de09579746a17de08ce761bc52"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/cd4b34f9-bea4-59eb-8bf1-1db8380305a0/download",
+      "contentSize": "392157 B",
+      "sha256": "48ae89c0a08dc4fa716cc2f540dfa44ccfa2ede9b036ad4014d55cd91576e9fd"
     },
     {
-      "@id": "c0e9be87-6aa9-58c9-b28d-b4f2c13d61dc",
+      "@id": "84683f99-70ed-5457-b245-4d3a464b38c3",
       "@type": "cr:FileObject",
-      "name": "standin_00072_002.png",
+      "name": "00000190_005.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c0e9be87-6aa9-58c9-b28d-b4f2c13d61dc/download",
-      "contentSize": "65865 B",
-      "sha256": "6bc50e1548f73cbb2a99239c87a2876aa287e2a28c55b2552913c8b04a1850b4"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/84683f99-70ed-5457-b245-4d3a464b38c3/download",
+      "contentSize": "373628 B",
+      "sha256": "657f8a4542927b52be58f5f1cf9553e9609588cd1715830db09617fdaedbe637"
     },
     {
-      "@id": "0c74db4f-0ba5-5d4f-ae15-8d167b310ca6",
+      "@id": "b7d335e2-4033-5686-adb4-173f763fadff",
       "@type": "cr:FileObject",
-      "name": "standin_00073_000.png",
+      "name": "00000204_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/0c74db4f-0ba5-5d4f-ae15-8d167b310ca6/download",
-      "contentSize": "65865 B",
-      "sha256": "7fd7b3ec46e5cacc1dcd722714efdbf17d5287e990620db226d5df632c7e4f73"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b7d335e2-4033-5686-adb4-173f763fadff/download",
+      "contentSize": "377244 B",
+      "sha256": "e080bb192a261dd3e4bd1cf77f503b4c68d05b6b8d649e976e9ad3c5c60f62cf"
     },
     {
-      "@id": "1ffbd36b-dd45-5dee-ad60-6a5735b22f61",
+      "@id": "4a05dedf-e0ae-5eb2-aba7-af9da302ab59",
       "@type": "cr:FileObject",
-      "name": "standin_00076_000.png",
+      "name": "00000211_009.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/1ffbd36b-dd45-5dee-ad60-6a5735b22f61/download",
-      "contentSize": "65865 B",
-      "sha256": "1a15b7105c6dd5cc18c269dee1b78be46dc990cd817b8796ec222dca7ef1070e"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4a05dedf-e0ae-5eb2-aba7-af9da302ab59/download",
+      "contentSize": "448965 B",
+      "sha256": "016712ed2657affe05ba8425610aa743d0f7040cf09a576e0dd233599a5bfc25"
     },
     {
-      "@id": "cc85c7c3-288e-5f49-b8a9-f8c5f23a70eb",
+      "@id": "24f51942-767d-5c48-a91d-cc340e2354e7",
       "@type": "cr:FileObject",
-      "name": "standin_00109_001.png",
+      "name": "00000213_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/cc85c7c3-288e-5f49-b8a9-f8c5f23a70eb/download",
-      "contentSize": "65865 B",
-      "sha256": "34440635aa773ca2034c2f60105a981c312acba538aebb3e383a38907cbafd79"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/24f51942-767d-5c48-a91d-cc340e2354e7/download",
+      "contentSize": "449250 B",
+      "sha256": "08074b857edc2c03a462fba28372399b1d95b00075faf7fde7ad8489e6f3d819"
     },
     {
-      "@id": "dd48460e-97c4-5fae-8905-2c300e06a36f",
+      "@id": "35ff8556-e14d-53b0-be66-ada824f7558b",
       "@type": "cr:FileObject",
-      "name": "standin_00119_000.png",
+      "name": "00000261_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/dd48460e-97c4-5fae-8905-2c300e06a36f/download",
-      "contentSize": "65865 B",
-      "sha256": "ef9fe0aa0f38f351f92f0b9e05303142022b5e24a486b8e8cb978213463d47b0"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/35ff8556-e14d-53b0-be66-ada824f7558b/download",
+      "contentSize": "357800 B",
+      "sha256": "f387ad2cc8f2d99af98a70974ca32aadd5c193ea1dbae74002a706b7e4d1f936"
     },
     {
-      "@id": "6d3d6e08-3cd5-5698-a583-b4c5f56c5038",
+      "@id": "37108898-fbc9-57de-9cdb-15ca1ab1aab0",
       "@type": "cr:FileObject",
-      "name": "standin_00120_001.png",
+      "name": "00000272_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6d3d6e08-3cd5-5698-a583-b4c5f56c5038/download",
-      "contentSize": "65865 B",
-      "sha256": "2db127b58b59276f154b6d85a57d52ee94c3efb9dc73e2d9654adab52dab2203"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/37108898-fbc9-57de-9cdb-15ca1ab1aab0/download",
+      "contentSize": "453331 B",
+      "sha256": "7ae70b5a2b5f33f5e93062e0df651c9f9c067fcb814000fa04b38ad3225e9460"
     },
     {
-      "@id": "8b5baed9-60cb-5f5c-9d05-37b982de7509",
+      "@id": "b8428fb8-c277-53ea-bba0-72a13bb9ea8b",
       "@type": "cr:FileObject",
-      "name": "standin_00125_002.png",
+      "name": "00000322_013.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/8b5baed9-60cb-5f5c-9d05-37b982de7509/download",
-      "contentSize": "65865 B",
-      "sha256": "380c98c59328aa1ee50ec73185c234e450d7dcd8ad05770030615d7b479bb2ff"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b8428fb8-c277-53ea-bba0-72a13bb9ea8b/download",
+      "contentSize": "398355 B",
+      "sha256": "98d39aa1d9c64c32173872c19923fa3f07904f86f6dbf434448fe9f4c8deec79"
     },
     {
-      "@id": "d87c29b8-476c-5196-8330-52416e37a31e",
+      "@id": "190a7182-fed5-50f5-a499-1ba060e694c1",
       "@type": "cr:FileObject",
-      "name": "standin_00126_000.png",
+      "name": "00000409_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/d87c29b8-476c-5196-8330-52416e37a31e/download",
-      "contentSize": "65865 B",
-      "sha256": "2a60bf04d008d39555651288017e653e4890f1db4e058956d9a2e41046e29108"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/190a7182-fed5-50f5-a499-1ba060e694c1/download",
+      "contentSize": "422994 B",
+      "sha256": "15ee1b64144130f5afcfd034094210f4f8089df2836fba3d4d5ff1c0a665322b"
     },
     {
-      "@id": "c70c94ed-27b0-5a69-bec5-f9108760911a",
+      "@id": "b5821469-aaa3-59d2-8531-ddeb6cef3d1e",
       "@type": "cr:FileObject",
-      "name": "standin_00127_002.png",
+      "name": "00000410_002.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c70c94ed-27b0-5a69-bec5-f9108760911a/download",
-      "contentSize": "65865 B",
-      "sha256": "bbbaad0bf51a9ae11a04fb5fce947a2d21ff1ee82775fe66d8276af5437c6ba1"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b5821469-aaa3-59d2-8531-ddeb6cef3d1e/download",
+      "contentSize": "440808 B",
+      "sha256": "3fcebcb978f9954f67b869dca5723567ab2553abbe79bbb74f8277d433cfd0fa"
     },
     {
-      "@id": "5354177d-916d-5a7e-9d58-c02f2020b3d3",
+      "@id": "b17b44f6-19a7-5121-bafa-75cd23300c02",
       "@type": "cr:FileObject",
-      "name": "standin_00128_002.png",
+      "name": "00000426_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/5354177d-916d-5a7e-9d58-c02f2020b3d3/download",
-      "contentSize": "65865 B",
-      "sha256": "4721bbf7fc83aa695c0d4d977552da96b00eef5d33621893a959703fdf56c486"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b17b44f6-19a7-5121-bafa-75cd23300c02/download",
+      "contentSize": "450452 B",
+      "sha256": "f421be5b1764fc2ecd07d93e63159ebeb350fcfac46a70be4f8cd846d9535309"
     },
     {
-      "@id": "5a81a651-db4a-53e0-9bbd-e9e92e80b56c",
+      "@id": "0ba58d79-3072-540f-9ca9-b7a61ec5694f",
       "@type": "cr:FileObject",
-      "name": "standin_00133_001.png",
+      "name": "00000447_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/5a81a651-db4a-53e0-9bbd-e9e92e80b56c/download",
-      "contentSize": "65865 B",
-      "sha256": "c66738f34162088d02c4a13f22ac517b05964c7519a79ff4a8cf679afa7908a4"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/0ba58d79-3072-540f-9ca9-b7a61ec5694f/download",
+      "contentSize": "453184 B",
+      "sha256": "2c3444651b101b74e5ff1b54f3d7ac11f652c6bdd0979b908cbf4f1c02ee8d1f"
     },
     {
-      "@id": "6b386432-2687-5a24-879c-cd884a5b16d7",
+      "@id": "d2b4b815-402a-5a89-b23e-4a08a361997b",
       "@type": "cr:FileObject",
-      "name": "standin_00136_002.png",
+      "name": "00000459_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6b386432-2687-5a24-879c-cd884a5b16d7/download",
-      "contentSize": "65865 B",
-      "sha256": "1d03dcabc9347cf394fb7672e1a3197cbac6cd7437d5e81213d7a91ff5cdcae6"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/d2b4b815-402a-5a89-b23e-4a08a361997b/download",
+      "contentSize": "436317 B",
+      "sha256": "6cbf575e655002ff78f3eea432ac4368d855db3d9bc94b13bec424499808456a"
     },
     {
-      "@id": "1f2f5908-ce72-5a5d-9fa3-de420c4cc007",
+      "@id": "6bcb8621-6995-5d12-947a-1752a8527bd1",
       "@type": "cr:FileObject",
-      "name": "standin_00139_001.png",
+      "name": "00000460_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/1f2f5908-ce72-5a5d-9fa3-de420c4cc007/download",
-      "contentSize": "65865 B",
-      "sha256": "23a9b38569bb6a7a95fea4a8911ed1460561b53949b9cf2498e551ac573222a3"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6bcb8621-6995-5d12-947a-1752a8527bd1/download",
+      "contentSize": "453737 B",
+      "sha256": "34bbb5ee37dee8c46cec70a3a6208c6436122213641adb034e888e13420d7760"
     },
     {
-      "@id": "df454ae1-dc07-52f5-8ae7-751f40f8b59d",
+      "@id": "dc8c45db-0891-586e-b3c0-44278b5519b2",
       "@type": "cr:FileObject",
-      "name": "standin_00148_000.png",
+      "name": "00000468_059.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/df454ae1-dc07-52f5-8ae7-751f40f8b59d/download",
-      "contentSize": "65865 B",
-      "sha256": "4c4d318851a9954febca1c890b4b54562f671c79b75c7b99d09e078f30b13fdd"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/dc8c45db-0891-586e-b3c0-44278b5519b2/download",
+      "contentSize": "446261 B",
+      "sha256": "3a6323fbd7449d794b6362b79dc0edaaad17d24d6d411e911da41ac64cb8cd55"
     },
     {
-      "@id": "680540c4-60c8-5a1b-9715-2c1748870923",
+      "@id": "d22a2a21-4f29-5f71-b519-8ec893316d43",
       "@type": "cr:FileObject",
-      "name": "standin_00160_001.png",
+      "name": "00000491_007.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/680540c4-60c8-5a1b-9715-2c1748870923/download",
-      "contentSize": "65865 B",
-      "sha256": "1e870b56608cfb308164a25c266594fb15810af31c3a39d525c21d21d31e1197"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/d22a2a21-4f29-5f71-b519-8ec893316d43/download",
+      "contentSize": "392619 B",
+      "sha256": "58f53e620ea8d7391d82ff74453082818e0f0ea6f6efc98694fff9e6a544421e"
     },
     {
-      "@id": "c4d07729-3c51-5367-aae3-5a8013ffddc7",
+      "@id": "da1e2268-471d-5602-88c0-ed7002bcedca",
       "@type": "cr:FileObject",
-      "name": "standin_00180_000.png",
+      "name": "00000505_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c4d07729-3c51-5367-aae3-5a8013ffddc7/download",
-      "contentSize": "65865 B",
-      "sha256": "d94e443f76cf86c5bec0b8394a241edf3d7d1620412713bcf78828fe17da5f6d"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/da1e2268-471d-5602-88c0-ed7002bcedca/download",
+      "contentSize": "404360 B",
+      "sha256": "e2258b9467d818e13196e5456c9dcb53e987ac84daef0d7d8a693101dbab575c"
     },
     {
-      "@id": "857ebbc8-aec6-5648-842a-fc348223f8ad",
+      "@id": "5215061f-d490-51af-b6b0-8100aad13f1e",
       "@type": "cr:FileObject",
-      "name": "standin_00192_001.png",
+      "name": "00000506_018.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/857ebbc8-aec6-5648-842a-fc348223f8ad/download",
-      "contentSize": "65865 B",
-      "sha256": "220e98edf2d55901ad5ba1f1294aefa34b22401bdffa5ace254893161ddfc487"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/5215061f-d490-51af-b6b0-8100aad13f1e/download",
+      "contentSize": "376968 B",
+      "sha256": "129c3d0205faae0615f6baeaa89e53d2789535ff033d1f9732d82bced9aa6d5c"
     },
     {
-      "@id": "be976079-bfe9-575f-836f-2ab1a7eeb7e8",
+      "@id": "cbd411ed-d895-57d6-a3ad-2f5503fa75b8",
       "@type": "cr:FileObject",
-      "name": "standin_00195_001.png",
+      "name": "00000533_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/be976079-bfe9-575f-836f-2ab1a7eeb7e8/download",
-      "contentSize": "65865 B",
-      "sha256": "f3ad5d0588b5ce0fac8c1d25db4b7f283e340952ab121213fe83779621f622d6"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/cbd411ed-d895-57d6-a3ad-2f5503fa75b8/download",
+      "contentSize": "402736 B",
+      "sha256": "29864e4fe0e5d8b319d0a211acf47ee669b05cb1401db85591fcef8f9bb1cd2b"
     },
     {
-      "@id": "d9dc5fcc-4a1a-5823-be6f-6807e24bcdf8",
+      "@id": "89c9f054-c6c0-5100-a5ff-051e8389ace1",
       "@type": "cr:FileObject",
-      "name": "standin_00216_001.png",
+      "name": "00000561_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/d9dc5fcc-4a1a-5823-be6f-6807e24bcdf8/download",
-      "contentSize": "65865 B",
-      "sha256": "55640cfba272257659164d11854e6344d542e90d9952e2b516329bfc47c41e87"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/89c9f054-c6c0-5100-a5ff-051e8389ace1/download",
+      "contentSize": "388999 B",
+      "sha256": "87c3535c80de2f2364b5ffbd5fde7858dceb9b3f42c1beec089263d69f0a687f"
     },
     {
-      "@id": "50c5521c-242e-5845-be1c-e66b85fc2768",
+      "@id": "ac7f8579-68a1-5bad-a5d8-c4ea898b518b",
       "@type": "cr:FileObject",
-      "name": "standin_00219_002.png",
+      "name": "00000566_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/50c5521c-242e-5845-be1c-e66b85fc2768/download",
-      "contentSize": "65865 B",
-      "sha256": "a81872a9d3ec9ff8b55e634dc899db3840136baf547a8448b6be548d202fadd8"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/ac7f8579-68a1-5bad-a5d8-c4ea898b518b/download",
+      "contentSize": "412742 B",
+      "sha256": "3b0e8b5bd9f7add71d463818bcaf20a5f3c1b60bd9dfa71b5a47c5cd807b98b7"
     },
     {
-      "@id": "03e82952-2fbf-506c-8ea0-d15186ee3bc7",
+      "@id": "f790a9e1-d741-5e8e-86c4-d3c7bb9e4d5c",
       "@type": "cr:FileObject",
-      "name": "standin_00227_002.png",
+      "name": "00000571_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/03e82952-2fbf-506c-8ea0-d15186ee3bc7/download",
-      "contentSize": "65865 B",
-      "sha256": "5c6801213a9a6731a4ef4438ecf51e111f61b64db42733fbd2734357724cd638"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/f790a9e1-d741-5e8e-86c4-d3c7bb9e4d5c/download",
+      "contentSize": "448048 B",
+      "sha256": "864d02bc7690e1fdc73249816664b3a3a3776dff5678284d773e73f622ac05f9"
     },
     {
-      "@id": "995ce8c9-79aa-510a-820b-dd8d6150f741",
+      "@id": "52522e18-2917-5199-aed7-51d884e2c9ce",
       "@type": "cr:FileObject",
-      "name": "standin_00229_000.png",
+      "name": "00000591_009.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/995ce8c9-79aa-510a-820b-dd8d6150f741/download",
-      "contentSize": "65865 B",
-      "sha256": "35d771c6293412d080edc5c750f4912416ce546875c98a61e60959a0528ca1f8"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/52522e18-2917-5199-aed7-51d884e2c9ce/download",
+      "contentSize": "412796 B",
+      "sha256": "4292792676ec384fc40c27ae0b63bebd7524d3825e716bb8a2a462033d02e15c"
     },
     {
-      "@id": "1a8f3452-53cd-50f3-b16b-f4b97f9455d3",
+      "@id": "ca87340a-eadf-5558-81d0-756fa71fdac9",
       "@type": "cr:FileObject",
-      "name": "standin_00247_002.png",
+      "name": "00000621_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/1a8f3452-53cd-50f3-b16b-f4b97f9455d3/download",
-      "contentSize": "65865 B",
-      "sha256": "62210b9a55ca229d5ab44c5f03ba3b0e9d9f0991e0dfc84645224ec57700892e"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/ca87340a-eadf-5558-81d0-756fa71fdac9/download",
+      "contentSize": "422758 B",
+      "sha256": "232f236a285d5393b0eaddc21a2029ffa9cc30ec1db08ae690a1b036001fad6e"
     },
     {
-      "@id": "2842ad3c-5600-567d-87dd-94a47bc00f5c",
+      "@id": "bcc6b56b-431b-5bff-a1a1-c6731b00fdea",
       "@type": "cr:FileObject",
-      "name": "standin_00251_001.png",
+      "name": "00000625_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/2842ad3c-5600-567d-87dd-94a47bc00f5c/download",
-      "contentSize": "65865 B",
-      "sha256": "36d8c2570d06b0e3362b7e0363ef36bf13e7a312e8121af508c776540df17229"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/bcc6b56b-431b-5bff-a1a1-c6731b00fdea/download",
+      "contentSize": "388602 B",
+      "sha256": "106db95d8e6cf49c35554a6503748d95393ede35bc3bd9725206bcbad6aa9ee2"
     },
     {
-      "@id": "a0039081-6a57-52ee-b865-feb63faee7db",
+      "@id": "a207157f-e498-51de-9543-290f6be2971c",
       "@type": "cr:FileObject",
-      "name": "standin_00253_001.png",
+      "name": "00000646_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/a0039081-6a57-52ee-b865-feb63faee7db/download",
-      "contentSize": "65865 B",
-      "sha256": "5983a4d46c7d7b6ccaaf6080e0b3b55ac1e4a257f845085dddfb594e45a3b520"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/a207157f-e498-51de-9543-290f6be2971c/download",
+      "contentSize": "364887 B",
+      "sha256": "5a1eab167418434f976b72b49945ff108d8036e95aab83394b792caba89ac75b"
     },
     {
-      "@id": "b19b758f-452b-5347-97d7-6f50e4b1f171",
+      "@id": "e3df42f8-923e-55e0-b69c-b9b593bc2969",
       "@type": "cr:FileObject",
-      "name": "standin_00268_000.png",
+      "name": "00000650_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b19b758f-452b-5347-97d7-6f50e4b1f171/download",
-      "contentSize": "65865 B",
-      "sha256": "9922bb08af29be4276ecb8c3da9bb1c70b5a77b99538c613f67a8b02a54d37fb"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/e3df42f8-923e-55e0-b69c-b9b593bc2969/download",
+      "contentSize": "374504 B",
+      "sha256": "e87be013ec2c41cfcb4cae168a8af0c5d2a77011097a489d3c062d9964a36c12"
     },
     {
-      "@id": "4661f6f8-4e58-5e73-88ae-98d9c7830172",
+      "@id": "a71aa130-dc92-5e48-86cc-b1c8aabfa4be",
       "@type": "cr:FileObject",
-      "name": "standin_00278_001.png",
+      "name": "00000667_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4661f6f8-4e58-5e73-88ae-98d9c7830172/download",
-      "contentSize": "65865 B",
-      "sha256": "8263651b46708c3daf2e6b76d906b3d94e2d9becfe76d5ec7a4725f17529a715"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/a71aa130-dc92-5e48-86cc-b1c8aabfa4be/download",
+      "contentSize": "420758 B",
+      "sha256": "d6ec01b7ad97879b709ea3fc0a160517ef503eceafb21ee53f41b04d64d2c351"
     },
     {
-      "@id": "8c7e5576-770b-586e-8984-6d6e1d161129",
+      "@id": "c4fdef45-a78e-591d-b68d-9bc0a69878bc",
       "@type": "cr:FileObject",
-      "name": "standin_00283_001.png",
+      "name": "00000683_002.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/8c7e5576-770b-586e-8984-6d6e1d161129/download",
-      "contentSize": "65865 B",
-      "sha256": "97d223e63a6afa7709fc7774b599b1700b5644b8aaf87ecf3f27fe827961897d"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c4fdef45-a78e-591d-b68d-9bc0a69878bc/download",
+      "contentSize": "427658 B",
+      "sha256": "4914c2703d61f1f96638caab7db5d3e3f7ef052181bfadcd20f65b9f5a967925"
     },
     {
-      "@id": "1deced42-8cf9-5af4-91d4-683451658135",
+      "@id": "a6bfcb0d-360d-5a83-97eb-00edde96b063",
       "@type": "cr:FileObject",
-      "name": "standin_00296_001.png",
+      "name": "00000709_007.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/1deced42-8cf9-5af4-91d4-683451658135/download",
-      "contentSize": "65865 B",
-      "sha256": "e5ce9d258dbf3a034cb0e1239ce1d6432d5a7d40cb875a7728eff899f5531e4e"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/a6bfcb0d-360d-5a83-97eb-00edde96b063/download",
+      "contentSize": "425922 B",
+      "sha256": "b2cebe4c26e900e3550d47bd617fea05161fc218e16721d4a8fc1c05b99deaed"
     },
     {
-      "@id": "444ead78-1d75-5752-b967-d0da3f86025f",
+      "@id": "c694f5d5-55fd-56f9-868f-16638e910e9f",
       "@type": "cr:FileObject",
-      "name": "standin_00308_000.png",
+      "name": "00000710_005.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/444ead78-1d75-5752-b967-d0da3f86025f/download",
-      "contentSize": "65865 B",
-      "sha256": "82aeb2e417cbb6014bc2af23850527fdb74b6719de2a2c9af2ace2a9bceb6e02"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c694f5d5-55fd-56f9-868f-16638e910e9f/download",
+      "contentSize": "458067 B",
+      "sha256": "3da2879e23cbabe66674bc96aaccd86934b9158157fa15b0014e6645e4eb21de"
     },
     {
-      "@id": "af292df8-9f8e-51b2-a761-f4f8302ec2c1",
+      "@id": "e0a9006f-5e3d-56fa-bb91-5a3bf9a29d86",
       "@type": "cr:FileObject",
-      "name": "standin_00311_001.png",
+      "name": "00000733_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/af292df8-9f8e-51b2-a761-f4f8302ec2c1/download",
-      "contentSize": "65865 B",
-      "sha256": "104e0f85fff97dd82fe456807e7af7337a844ac37e0978cbe298e7017042ced7"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/e0a9006f-5e3d-56fa-bb91-5a3bf9a29d86/download",
+      "contentSize": "388236 B",
+      "sha256": "d2c62a81252454aa661cd4765d4e3c4aa1a918000f5ba1ee9f089dcf34b03e87"
     },
     {
-      "@id": "21f7a19a-d888-502e-a095-256819fdf8ee",
+      "@id": "b61b58ce-5853-5cbd-9776-4e26580a3665",
       "@type": "cr:FileObject",
-      "name": "standin_00318_000.png",
+      "name": "00000744_010.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/21f7a19a-d888-502e-a095-256819fdf8ee/download",
-      "contentSize": "65865 B",
-      "sha256": "772706b4f54ccbe5d024ebcbc30f755cb2c53fdbd986c3f85721c17ea4446952"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b61b58ce-5853-5cbd-9776-4e26580a3665/download",
+      "contentSize": "448499 B",
+      "sha256": "6fa344734372484b1d9c73c10f351e9cb7073a2e0a25708d6a0849c675b63cbc"
     },
     {
-      "@id": "fde4b097-1feb-56ba-a59a-41dd4eaaf9b4",
+      "@id": "c168cc9a-5754-5dcd-83fa-e296ad54dd7e",
       "@type": "cr:FileObject",
-      "name": "standin_00325_001.png",
+      "name": "00000756_002.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/fde4b097-1feb-56ba-a59a-41dd4eaaf9b4/download",
-      "contentSize": "65865 B",
-      "sha256": "fdb3f9c93b415b572293da4eaf29ede38fc87434f3fbe2829d931c5274b2ef34"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c168cc9a-5754-5dcd-83fa-e296ad54dd7e/download",
+      "contentSize": "396263 B",
+      "sha256": "6de83936802150f61299b9e350aeb133f897de224950b0f7e724afbb9067e866"
     },
     {
-      "@id": "70053da5-562c-5a1b-bb7c-a9fc01c14c25",
+      "@id": "3ff69c75-6d5e-5438-adc6-85eab85aef2e",
       "@type": "cr:FileObject",
-      "name": "standin_00326_001.png",
+      "name": "00000758_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/70053da5-562c-5a1b-bb7c-a9fc01c14c25/download",
-      "contentSize": "65865 B",
-      "sha256": "5b5aeaa481fd05cacf17e3fae3ad2abc39785608f6eb39d94ee3f7c8401e9333"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/3ff69c75-6d5e-5438-adc6-85eab85aef2e/download",
+      "contentSize": "384250 B",
+      "sha256": "af9647ebc84ef9ad0ea8fbdf06b3f612724fd0fce50d6b97af02d287ffc24e7e"
     },
     {
-      "@id": "77acdb6b-2486-53cb-ac68-522bef20c2b4",
+      "@id": "7d8e6bce-ff12-52b9-ad6e-a0dd09100c6b",
       "@type": "cr:FileObject",
-      "name": "standin_00340_002.png",
+      "name": "00000785_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/77acdb6b-2486-53cb-ac68-522bef20c2b4/download",
-      "contentSize": "65865 B",
-      "sha256": "ca8da3db0aadfa097f90682ef2ad26681f9b3648443e9a86183624ec0ddb268d"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/7d8e6bce-ff12-52b9-ad6e-a0dd09100c6b/download",
+      "contentSize": "451983 B",
+      "sha256": "6f6930e713e64999d89366a14b928f66a90af5e905fc25d3c8afc35b0891787f"
     },
     {
-      "@id": "7be5179b-8e45-5d1c-92c2-a93274bc7e01",
+      "@id": "6b308820-630c-5bf8-8acb-4d83cf1b013a",
       "@type": "cr:FileObject",
-      "name": "standin_00343_000.png",
+      "name": "00000814_005.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/7be5179b-8e45-5d1c-92c2-a93274bc7e01/download",
-      "contentSize": "65865 B",
-      "sha256": "abf2d79c2d25a6469268d7568d7a54bf4a882fd496efa4f9925c200ad5d16a97"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6b308820-630c-5bf8-8acb-4d83cf1b013a/download",
+      "contentSize": "435441 B",
+      "sha256": "b9c6c0c6b7044f731c5b625bdd4223a7bb68422daaee00b2ea6858464074e21e"
     },
     {
-      "@id": "aa3af4e3-9443-51db-8d9b-75c21df956f2",
+      "@id": "ca4b7fde-8e16-5d76-96c1-e19425e3e3b2",
       "@type": "cr:FileObject",
-      "name": "standin_00355_000.png",
+      "name": "00000832_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/aa3af4e3-9443-51db-8d9b-75c21df956f2/download",
-      "contentSize": "65865 B",
-      "sha256": "1b4f46d030e9c6988382d6e95a1db4cfbbd002cbb41c61c5b0331c0d3b09c49d"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/ca4b7fde-8e16-5d76-96c1-e19425e3e3b2/download",
+      "contentSize": "430484 B",
+      "sha256": "3978bcbf6e852b43f50b2a76698e0ca373eafd81d412c6da22ad737aca6f90bc"
     },
     {
-      "@id": "cc6fc0c8-3ac0-5f15-8bb2-a27b5a134bcd",
+      "@id": "2d90a3f2-5254-5107-9225-7bab2b486a92",
       "@type": "cr:FileObject",
-      "name": "standin_00367_000.png",
+      "name": "00000855_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/cc6fc0c8-3ac0-5f15-8bb2-a27b5a134bcd/download",
-      "contentSize": "65865 B",
-      "sha256": "36256dd35189d93c4e47d06e5a1100791edb01806ebfae28ec7bdb75fc9f8a6c"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/2d90a3f2-5254-5107-9225-7bab2b486a92/download",
+      "contentSize": "378742 B",
+      "sha256": "dd190e37068e3f06b64ece47793e29b6f5da63cd77fef626657068dc3edf15bf"
     },
     {
-      "@id": "1c1f0ede-839d-5d26-b83c-ecb56303837a",
+      "@id": "295cb6ac-d1ca-5c4b-8d23-da63d2afdef1",
       "@type": "cr:FileObject",
-      "name": "standin_00369_001.png",
+      "name": "00000865_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/1c1f0ede-839d-5d26-b83c-ecb56303837a/download",
-      "contentSize": "65865 B",
-      "sha256": "f7efefb4fe3ac508b91efaf0575d4b2bbd9229e93e29c5e989b41caaac6a9372"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/295cb6ac-d1ca-5c4b-8d23-da63d2afdef1/download",
+      "contentSize": "426352 B",
+      "sha256": "773401a1d5de3f032abee46ef5a764ecceadb6dfed6f266de80dce3ba2194746"
     },
     {
-      "@id": "2e8b2fde-20a0-5fbc-bea4-9ce1b5e575f3",
+      "@id": "bb03e52d-0328-5f12-a935-1f2a203bfea9",
       "@type": "cr:FileObject",
-      "name": "standin_00370_001.png",
+      "name": "00000872_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/2e8b2fde-20a0-5fbc-bea4-9ce1b5e575f3/download",
-      "contentSize": "65865 B",
-      "sha256": "bee6fc4bc18f9055372886f4ebdb42b46e6a80a3292ec09a2186b6f588f11474"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/bb03e52d-0328-5f12-a935-1f2a203bfea9/download",
+      "contentSize": "442007 B",
+      "sha256": "b57185470aecee7315e445fec03c48aaf66a2ab612932252f4390702826781ef"
     },
     {
-      "@id": "ce0998a2-80e4-53c0-a54e-01b427438319",
+      "@id": "c4b615ed-7db9-5f57-87d0-2030701109b3",
       "@type": "cr:FileObject",
-      "name": "standin_00373_001.png",
+      "name": "00000885_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/ce0998a2-80e4-53c0-a54e-01b427438319/download",
-      "contentSize": "65865 B",
-      "sha256": "9269d9df92b64a249d76e6fb6f100d2dc672078fe30d49ada9c73c1c71d767f7"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c4b615ed-7db9-5f57-87d0-2030701109b3/download",
+      "contentSize": "390745 B",
+      "sha256": "c3be55bc46744a3641d824b5d61cf151fc17202360a0c1500100cc3fe82bdb09"
     },
     {
-      "@id": "58833c61-c69c-53c0-8d66-f9f5549dea8b",
+      "@id": "eec0ebb1-daa3-5b5b-986c-5d2c17588808",
       "@type": "cr:FileObject",
-      "name": "standin_00379_001.png",
+      "name": "00000927_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/58833c61-c69c-53c0-8d66-f9f5549dea8b/download",
-      "contentSize": "65865 B",
-      "sha256": "ff6175f4301bdf0d05c81b3f21550987ef95f96bab22395b1040312130ec9ac0"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/eec0ebb1-daa3-5b5b-986c-5d2c17588808/download",
+      "contentSize": "300123 B",
+      "sha256": "afc64c26112bf87b3f20590232aea87fdafaa3204fb11df646905f13c58df5db"
     },
     {
-      "@id": "39cdf487-a021-5d48-b37d-0b9924913abf",
+      "@id": "bdde945a-10fb-51cc-8918-425d5285fc36",
       "@type": "cr:FileObject",
-      "name": "standin_00381_001.png",
+      "name": "00000963_009.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/39cdf487-a021-5d48-b37d-0b9924913abf/download",
-      "contentSize": "65865 B",
-      "sha256": "65ee7e047457dce7bf859bc308813b75119d4ee804fc0444fe09af8d0074a50b"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/bdde945a-10fb-51cc-8918-425d5285fc36/download",
+      "contentSize": "397005 B",
+      "sha256": "2121f1fafd0ee281ea7ab51d6bb4e2fa969065c7a26379d14bfdab53c51a2312"
     },
     {
-      "@id": "488d7bf1-efde-5384-b152-f139c341f876",
+      "@id": "7d277441-03d6-5306-8e5f-f8ca4236b425",
       "@type": "cr:FileObject",
-      "name": "standin_00394_001.png",
+      "name": "00000989_002.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/488d7bf1-efde-5384-b152-f139c341f876/download",
-      "contentSize": "65865 B",
-      "sha256": "2eee1a1fa74aeecb17bb176c02d23bfb3293dee3677c85b23413f0ca8e15b3fa"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/7d277441-03d6-5306-8e5f-f8ca4236b425/download",
+      "contentSize": "422053 B",
+      "sha256": "7a2adbc0cde7d6e8cc7035dc6b0fcbff23d8218cc2c3d1238c21ce659ca919e0"
     },
     {
-      "@id": "da886b87-42b5-574a-96aa-d9858b0ef3c7",
+      "@id": "24b38d46-d25a-5b8a-9b54-cd17e6a0c95c",
       "@type": "cr:FileObject",
-      "name": "standin_00399_001.png",
+      "name": "00001039_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/da886b87-42b5-574a-96aa-d9858b0ef3c7/download",
-      "contentSize": "65865 B",
-      "sha256": "bf9a981ad7fa396a265737770e5cb62ef64c9dad4c08c357f1c493babb7b70cf"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/24b38d46-d25a-5b8a-9b54-cd17e6a0c95c/download",
+      "contentSize": "397908 B",
+      "sha256": "1135ba2f1c7345c4fe10a39de1530958cafcaf91041ae62d89ffe8182655fa9c"
     },
     {
-      "@id": "0534f952-6953-52ca-a466-c8a93d152ec9",
+      "@id": "c9925d81-429c-5863-a5c4-ef158bc9e413",
       "@type": "cr:FileObject",
-      "name": "standin_00400_000.png",
+      "name": "00001064_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/0534f952-6953-52ca-a466-c8a93d152ec9/download",
-      "contentSize": "65865 B",
-      "sha256": "3fad89ec78de3421026dee36657d1dbfbefcb3f83c13b11756f6f7e4e0896c3e"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c9925d81-429c-5863-a5c4-ef158bc9e413/download",
+      "contentSize": "429736 B",
+      "sha256": "0cdbbaf4cfa33d4b74517c6f2030341dca5de9bfff39fc2a99b76eb462de360d"
     },
     {
-      "@id": "7d567d4b-9649-55f1-a837-434590bbcde2",
+      "@id": "a811540a-63be-5d66-95cf-55015bfdb056",
       "@type": "cr:FileObject",
-      "name": "standin_00408_000.png",
+      "name": "00001101_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/7d567d4b-9649-55f1-a837-434590bbcde2/download",
-      "contentSize": "65865 B",
-      "sha256": "4180f113f44ca74a71c20be5a5378d933289717b7ca010dedc30d725e55983bd"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/a811540a-63be-5d66-95cf-55015bfdb056/download",
+      "contentSize": "439385 B",
+      "sha256": "2712f301b39c67fa63298ca300e5bd6f43856664e7df873f9e4986f5392c689c"
     },
     {
-      "@id": "6104b9b6-af29-56f9-a37a-1b2654554ddd",
+      "@id": "a28c2c8b-6f1d-5241-9542-88e3f7b3fc70",
       "@type": "cr:FileObject",
-      "name": "standin_00417_001.png",
+      "name": "00001122_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6104b9b6-af29-56f9-a37a-1b2654554ddd/download",
-      "contentSize": "65865 B",
-      "sha256": "e6618f8131329a35e00995d7faa20ab745128aa59e468d001cf7d794ffb133a4"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/a28c2c8b-6f1d-5241-9542-88e3f7b3fc70/download",
+      "contentSize": "409038 B",
+      "sha256": "80465aed2a1f418e7938707bd886a6a398e261d906ca2547c6e8f8b23317ad87"
     },
     {
-      "@id": "01a03213-3d2d-5daf-b841-0ecaa5b1decd",
+      "@id": "9b0b8af4-63de-5f8a-903d-8780b57d337d",
       "@type": "cr:FileObject",
-      "name": "standin_00421_001.png",
+      "name": "00001142_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/01a03213-3d2d-5daf-b841-0ecaa5b1decd/download",
-      "contentSize": "65865 B",
-      "sha256": "db91650a753c11798dbdacc9ebe138f8346a8a7d89027e37f5f3da1ce94008dd"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/9b0b8af4-63de-5f8a-903d-8780b57d337d/download",
+      "contentSize": "377555 B",
+      "sha256": "3d5443d533674e3749e706146990517a6e8a9719bdc57aca813dbfca8ef8b1bc"
     },
     {
-      "@id": "9b59e486-5086-53a5-8fa5-21534e2cddb1",
+      "@id": "09e7fdea-d068-5838-a46f-5f2c46547fc8",
       "@type": "cr:FileObject",
-      "name": "standin_00432_001.png",
+      "name": "00001210_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/9b59e486-5086-53a5-8fa5-21534e2cddb1/download",
-      "contentSize": "65865 B",
-      "sha256": "4284b21454d96791c28303bc5d85e1cd4279a8e954605fb5905f9bfcf14f5ebc"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/09e7fdea-d068-5838-a46f-5f2c46547fc8/download",
+      "contentSize": "400494 B",
+      "sha256": "b87526462587af6404329a584c3513b03049fc75fe39bbc5f6b9ebeab5345838"
     },
     {
-      "@id": "7e102f15-dd58-56dd-856c-22a8293b0b71",
+      "@id": "0f18aa32-0dbd-52f3-b642-78d98811e0cd",
       "@type": "cr:FileObject",
-      "name": "standin_00455_000.png",
+      "name": "00001221_002.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/7e102f15-dd58-56dd-856c-22a8293b0b71/download",
-      "contentSize": "65865 B",
-      "sha256": "caf4a88360b770386d0af19401dd6b74791a8cae591c62a8c749311ea359d6d3"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/0f18aa32-0dbd-52f3-b642-78d98811e0cd/download",
+      "contentSize": "390789 B",
+      "sha256": "bbbc45e9ef48b50ec110ed8e61820d868c9682b47ac53e44dfdd658dac723cf3"
     },
     {
-      "@id": "0e1f1c7d-03f8-5b59-bf02-8ee62da7f0c7",
+      "@id": "539a4793-8185-54ee-9bd7-bc3dd0e34c34",
       "@type": "cr:FileObject",
-      "name": "standin_00457_000.png",
+      "name": "00001232_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/0e1f1c7d-03f8-5b59-bf02-8ee62da7f0c7/download",
-      "contentSize": "65865 B",
-      "sha256": "b33c2d0694235df6763bc4c8c7fb9d1739bbb6a8581849194933d4f56141cb32"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/539a4793-8185-54ee-9bd7-bc3dd0e34c34/download",
+      "contentSize": "373615 B",
+      "sha256": "60ff6ee9bfdcac45ae4e6a9505034d60672f5519026d0c02cf1a862fd750514d"
     },
     {
-      "@id": "419cd508-50ad-584c-ac04-c5196aa07261",
+      "@id": "8355fdae-a767-5df3-abe5-0bda36890bc9",
       "@type": "cr:FileObject",
-      "name": "standin_00480_001.png",
+      "name": "00001235_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/419cd508-50ad-584c-ac04-c5196aa07261/download",
-      "contentSize": "65865 B",
-      "sha256": "29faf621aca751a1e098e83495f3a6a61c43d6d9eaa1a20977dba9b772c5eca6"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/8355fdae-a767-5df3-abe5-0bda36890bc9/download",
+      "contentSize": "406853 B",
+      "sha256": "69c222c86662497a32a42680333537d8e9a6875aa8179b588f52d1c019523448"
     },
     {
-      "@id": "14213ac5-eba6-59bf-a7d9-69579e4ad991",
+      "@id": "82ed5d88-a2dc-59c8-8975-c389c7dc0d2a",
       "@type": "cr:FileObject",
-      "name": "standin_00495_001.png",
+      "name": "00001248_038.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/14213ac5-eba6-59bf-a7d9-69579e4ad991/download",
-      "contentSize": "65865 B",
-      "sha256": "cf0b37e8e3ef5fbf437b720cffe6e81bf31cca383a5f979ebd1c1559928bd394"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/82ed5d88-a2dc-59c8-8975-c389c7dc0d2a/download",
+      "contentSize": "427338 B",
+      "sha256": "4ef6af3f35da900f3d6fff3c2e25f2169cf9d74225d799e540ee440668902940"
     },
     {
-      "@id": "bf14673e-ab52-5b09-8595-3e2c8636ead0",
+      "@id": "8f8e26fa-db39-53be-b925-88e891cd7be5",
       "@type": "cr:FileObject",
-      "name": "standin_00500_001.png",
+      "name": "00001256_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/bf14673e-ab52-5b09-8595-3e2c8636ead0/download",
-      "contentSize": "65865 B",
-      "sha256": "8900636ab881f3109234c4fc3620c4cc64b2e9d2fb22fd39a06edd789e1a4706"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/8f8e26fa-db39-53be-b925-88e891cd7be5/download",
+      "contentSize": "382392 B",
+      "sha256": "3f19a922f2033bb8c4b6720efa6ccdd9cab83bf4c43a0d2b7fcddd5b7e6fdec0"
     },
     {
-      "@id": "4d2545e3-323f-5ab6-b8c3-1c3ee8c5a6e0",
+      "@id": "7d3584d2-53d9-5e6a-9a85-672918370500",
       "@type": "cr:FileObject",
-      "name": "standin_00501_001.png",
+      "name": "00001268_002.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4d2545e3-323f-5ab6-b8c3-1c3ee8c5a6e0/download",
-      "contentSize": "65865 B",
-      "sha256": "bf5921434c3ffcce90b7042ef6637080c7404182857601e92727c73793132c74"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/7d3584d2-53d9-5e6a-9a85-672918370500/download",
+      "contentSize": "403878 B",
+      "sha256": "4af4bd4d78fdf8b92b70304bdd54ea42cb72072aac5b54112e9e78672b2eaf04"
     },
     {
-      "@id": "ff0a8b4a-8c1f-5b23-b668-02c00e06d3c4",
+      "@id": "87b1b753-a211-5bd8-8cc7-16b540e9388f",
       "@type": "cr:FileObject",
-      "name": "standin_00502_000.png",
+      "name": "00001270_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/ff0a8b4a-8c1f-5b23-b668-02c00e06d3c4/download",
-      "contentSize": "65865 B",
-      "sha256": "02151ad11f53de406a3def77a7cb27a5ec218da8a4dc1e724bb78782db176d1c"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/87b1b753-a211-5bd8-8cc7-16b540e9388f/download",
+      "contentSize": "363711 B",
+      "sha256": "4e0a2bf0892a553405f6a613b1b0b8396928aad0f2546ac3da3b65c05f29d3d5"
     },
     {
-      "@id": "cf8d0053-7662-5163-a894-fc5247aaf5c6",
+      "@id": "b5ece2e5-fcd3-5452-bc2e-d3c3b985107b",
       "@type": "cr:FileObject",
-      "name": "standin_00509_000.png",
+      "name": "00001286_009.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/cf8d0053-7662-5163-a894-fc5247aaf5c6/download",
-      "contentSize": "65865 B",
-      "sha256": "a82247fb6e429fd070fa1f1bc2159363e2125c22a5e12044d737abc92fc59a67"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b5ece2e5-fcd3-5452-bc2e-d3c3b985107b/download",
+      "contentSize": "371980 B",
+      "sha256": "2abb5b78ced6d457a69d278d21dcd67a368d7f363df858cf025a276a06083187"
     },
     {
-      "@id": "98c38a38-98a7-5a4b-8a10-e45c7298bb55",
+      "@id": "a338e941-5f30-5259-aa28-445eb4d64ad0",
       "@type": "cr:FileObject",
-      "name": "standin_00522_000.png",
+      "name": "00001290_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/98c38a38-98a7-5a4b-8a10-e45c7298bb55/download",
-      "contentSize": "65865 B",
-      "sha256": "5ce3079f3254612fbb46bd39198ee799e3026763b7efc32f5be9da553f9ef22e"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/a338e941-5f30-5259-aa28-445eb4d64ad0/download",
+      "contentSize": "401107 B",
+      "sha256": "7e9f9bc1f86ae3c6add57983c906e422fdfbf78e0433c883d80564eaa08314f1"
     },
     {
-      "@id": "4e62eac2-beea-5a5c-9530-07f502260ff9",
+      "@id": "17299cd5-cff4-5e9a-b88c-e8463545d6d6",
       "@type": "cr:FileObject",
-      "name": "standin_00535_000.png",
+      "name": "00001300_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4e62eac2-beea-5a5c-9530-07f502260ff9/download",
-      "contentSize": "65865 B",
-      "sha256": "5d05cfd73b3d2f43eed956dece28b6da342f5e76b88a878aa443f52a43c21de0"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/17299cd5-cff4-5e9a-b88c-e8463545d6d6/download",
+      "contentSize": "323095 B",
+      "sha256": "427b4379299ad3f830daeb1fa9c8bfb3bcb8679107fdce2e737b2017b090e4ab"
     },
     {
-      "@id": "192058a4-acaa-5be6-8def-13533cd26b8f",
+      "@id": "6495f2df-1a64-59ed-844d-96b85bf81fe1",
       "@type": "cr:FileObject",
-      "name": "standin_00542_001.png",
+      "name": "00001362_016.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/192058a4-acaa-5be6-8def-13533cd26b8f/download",
-      "contentSize": "65865 B",
-      "sha256": "71e671721f40c279f07dfe4cd0cc3bdac3551832ea44ec4a26647616a5c97fb3"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6495f2df-1a64-59ed-844d-96b85bf81fe1/download",
+      "contentSize": "419210 B",
+      "sha256": "09e671923cd844b048184082e87b1783694c813e3c7210dbe2fc701ad441d80b"
     },
     {
-      "@id": "6bd73ef9-d9ab-5715-80eb-c09f294cddce",
+      "@id": "d9107d0c-f34a-523c-9494-d7d2316dcb2c",
       "@type": "cr:FileObject",
-      "name": "standin_00555_000.png",
+      "name": "00001395_005.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6bd73ef9-d9ab-5715-80eb-c09f294cddce/download",
-      "contentSize": "65865 B",
-      "sha256": "1c300846c26d3c4445110b319e71b5f679151aebf6cd5a893f356a93a2bea617"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/d9107d0c-f34a-523c-9494-d7d2316dcb2c/download",
+      "contentSize": "396759 B",
+      "sha256": "0b3099020e6af23d82d2a1f5429ed4c3a6c0794a9a1f54b9cf9e3df0160e5ba2"
     },
     {
-      "@id": "85943fbb-34be-5fcf-bbd1-f0ee772d1ae0",
+      "@id": "34ebc60f-1f41-5cbb-bd3d-256941eff523",
       "@type": "cr:FileObject",
-      "name": "standin_00556_001.png",
+      "name": "00001410_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/85943fbb-34be-5fcf-bbd1-f0ee772d1ae0/download",
-      "contentSize": "65865 B",
-      "sha256": "7a458ddadaebdddddf6d90c0e59930557a96bb85f04eef9eec9cdceddb33349e"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/34ebc60f-1f41-5cbb-bd3d-256941eff523/download",
+      "contentSize": "342023 B",
+      "sha256": "981fc04bd8adf3be94c31c45dd5e369466377bbee66041fe7bfcf2a530b613b3"
     },
     {
-      "@id": "7c15ca6f-4322-5626-b0a9-ab13a1f48c0a",
+      "@id": "972bebae-7034-53cb-b46b-d726fa4d743e",
       "@type": "cr:FileObject",
-      "name": "standin_00568_000.png",
+      "name": "00001452_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/7c15ca6f-4322-5626-b0a9-ab13a1f48c0a/download",
-      "contentSize": "65865 B",
-      "sha256": "eca062c395485767be8eadb994217afb2ce23fa54e750f7e509b3fbe694017ce"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/972bebae-7034-53cb-b46b-d726fa4d743e/download",
+      "contentSize": "441167 B",
+      "sha256": "6bd36ab5de47d4e5db3a6b34735832c00623abf56921f057c883ef0617ffbb96"
     },
     {
-      "@id": "62ad86b7-6620-5f25-920f-5dd11307ce32",
+      "@id": "f287e8a3-3af5-58b5-81f3-41d426b720bf",
       "@type": "cr:FileObject",
-      "name": "standin_00578_000.png",
+      "name": "00001483_008.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/62ad86b7-6620-5f25-920f-5dd11307ce32/download",
-      "contentSize": "65865 B",
-      "sha256": "66dae6031c2987fee884addcf6d54f4483179341ad315e6c2d10ed0846ca3567"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/f287e8a3-3af5-58b5-81f3-41d426b720bf/download",
+      "contentSize": "410250 B",
+      "sha256": "344cbaeafe3ca9dd50c6950ed761b86c4e1dd4a1db2712f7959f9380de0f6442"
     },
     {
-      "@id": "0729e4d5-678d-577e-9c74-4d5c01f93218",
+      "@id": "8b4d1a40-b97e-5bed-b286-6ae2bd50a8af",
       "@type": "cr:FileObject",
-      "name": "standin_00581_002.png",
+      "name": "00001504_016.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/0729e4d5-678d-577e-9c74-4d5c01f93218/download",
-      "contentSize": "65865 B",
-      "sha256": "2e6530e89b0824458a92fe4de5b383bd25781693a32ec2309d0715695e0e3712"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/8b4d1a40-b97e-5bed-b286-6ae2bd50a8af/download",
+      "contentSize": "442732 B",
+      "sha256": "040562c082efa08b2e58e83bba4a23bd0882a16ce217202e2bddeaf50bfec8a8"
     },
     {
-      "@id": "f8a0d97e-51e2-5102-825c-6e5e5c5370d5",
+      "@id": "48997d53-8023-534c-801c-2f6feae1af4b",
       "@type": "cr:FileObject",
-      "name": "standin_00583_000.png",
+      "name": "00001531_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/f8a0d97e-51e2-5102-825c-6e5e5c5370d5/download",
-      "contentSize": "65865 B",
-      "sha256": "659201c008dd830c51fe132e0c973124ba6ab4ad06a46c3b6cab55837828e709"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/48997d53-8023-534c-801c-2f6feae1af4b/download",
+      "contentSize": "402755 B",
+      "sha256": "b045b5c62f40c3df0ee8271e977c6af2cbbc30efea18ce6551f2d871c58439bc"
     },
     {
-      "@id": "79f8f975-bb13-59b8-acfa-38e1fcca5c62",
+      "@id": "e85192f5-cd47-55a6-bd7c-3db68a179603",
       "@type": "cr:FileObject",
-      "name": "standin_00596_000.png",
+      "name": "00001534_009.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/79f8f975-bb13-59b8-acfa-38e1fcca5c62/download",
-      "contentSize": "65865 B",
-      "sha256": "41503891a1fff2a338bfa8ca18c29c51b8adc6a482cde43b2e192635800f158d"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/e85192f5-cd47-55a6-bd7c-3db68a179603/download",
+      "contentSize": "439050 B",
+      "sha256": "40f6327be1feb8f6dcb15b3cef4b0d6c69b1a4926db7ff7f07bf427a111c23be"
     },
     {
-      "@id": "ed5464c8-9a95-50f8-a5d1-3ca997db9cba",
+      "@id": "ea585340-c5dc-5daf-8adc-29f657703310",
       "@type": "cr:FileObject",
-      "name": "standin_00608_000.png",
+      "name": "00001558_005.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/ed5464c8-9a95-50f8-a5d1-3ca997db9cba/download",
-      "contentSize": "65865 B",
-      "sha256": "e8e644299eb4c44b34bd2318a08c47dcb0b554a45b416bd42127b44bd81ff387"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/ea585340-c5dc-5daf-8adc-29f657703310/download",
+      "contentSize": "436569 B",
+      "sha256": "363fbfd6587b0dddac250ac545bdf4a0bea76c4bc0b3bcd250714c18ccb2db6a"
     },
     {
-      "@id": "ab8413b0-84da-5b14-b884-d46454c3ec8f",
+      "@id": "270640e5-b5a0-5379-acfc-e746879fdea7",
       "@type": "cr:FileObject",
-      "name": "standin_00612_001.png",
+      "name": "00001616_012.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/ab8413b0-84da-5b14-b884-d46454c3ec8f/download",
-      "contentSize": "65865 B",
-      "sha256": "af5bef3c3f2eec90c51fe96907a17ff719dc87a22b90b806307e0407e98e722a"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/270640e5-b5a0-5379-acfc-e746879fdea7/download",
+      "contentSize": "388568 B",
+      "sha256": "054df9f79620cde68071fae91d04a737f575f862be68695606331060bb7d9897"
     },
     {
-      "@id": "50b0e462-e884-5a39-9792-c741adcc82cc",
+      "@id": "3a1206e2-d78e-5b54-95c6-deb796ddb988",
       "@type": "cr:FileObject",
-      "name": "standin_00614_000.png",
+      "name": "00001673_008.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/50b0e462-e884-5a39-9792-c741adcc82cc/download",
-      "contentSize": "65865 B",
-      "sha256": "de71650398f0c693c0455cb4d7f325d1c2134d7b0df614f91f5662ba18889814"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/3a1206e2-d78e-5b54-95c6-deb796ddb988/download",
+      "contentSize": "353087 B",
+      "sha256": "2ba541481f9ee9efc1a279094f1e3da96413ed8dcb868f93cffc5599c4d21d63"
     },
     {
-      "@id": "2e7e27aa-98e3-54de-8b69-dbba30d0f6a9",
+      "@id": "f15f5947-fd65-594f-9dad-f880e925ec7d",
       "@type": "cr:FileObject",
-      "name": "standin_00622_001.png",
+      "name": "00001698_014.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/2e7e27aa-98e3-54de-8b69-dbba30d0f6a9/download",
-      "contentSize": "65865 B",
-      "sha256": "c98963c7f02e9f216df2ddb8d77421ffb56e91492689630b2286734e2698ae66"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/f15f5947-fd65-594f-9dad-f880e925ec7d/download",
+      "contentSize": "448005 B",
+      "sha256": "783308c90fc874fa270becfdbcf003eff36d8b2bced21ff48b0835e2105b8ce8"
     },
     {
-      "@id": "927d8079-853f-5db2-8ef7-aa6ba899dfbb",
+      "@id": "a24757bd-4198-5227-963a-7be6fb9c8887",
       "@type": "cr:FileObject",
-      "name": "standin_00627_000.png",
+      "name": "00001736_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/927d8079-853f-5db2-8ef7-aa6ba899dfbb/download",
-      "contentSize": "65865 B",
-      "sha256": "c368c307be6fe4352321cb70c61ea33932cece3b44eea30341d424b5fae0c26e"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/a24757bd-4198-5227-963a-7be6fb9c8887/download",
+      "contentSize": "428328 B",
+      "sha256": "21bcacb43fa739d399932842a0b66140017d7e0ac4fed0f0c0e602851d008215"
     },
     {
-      "@id": "69e18e36-b2ba-5b85-adfd-28ec5417a731",
+      "@id": "55bd069d-73f2-5af4-8e28-1896d5383f39",
       "@type": "cr:FileObject",
-      "name": "standin_00632_000.png",
+      "name": "00001756_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/69e18e36-b2ba-5b85-adfd-28ec5417a731/download",
-      "contentSize": "65865 B",
-      "sha256": "56ab833f3b24467b9f7770e207838f4cacd351e22946b76578ee1c022bd3b69d"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/55bd069d-73f2-5af4-8e28-1896d5383f39/download",
+      "contentSize": "329124 B",
+      "sha256": "c655c3dba5472f887e1447ac4f9adefdd6ce7397a709bc4b7443f8e9eb52c7f9"
     },
     {
-      "@id": "3f43f557-26df-5819-8d23-547b857b46a1",
+      "@id": "628d5431-3277-5573-9459-3543ac516731",
       "@type": "cr:FileObject",
-      "name": "standin_00638_000.png",
+      "name": "00001772_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/3f43f557-26df-5819-8d23-547b857b46a1/download",
-      "contentSize": "65865 B",
-      "sha256": "4f2dbd9e407d09be1fe02a4ea5da087d92e952fdd74183a902578e39563622a2"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/628d5431-3277-5573-9459-3543ac516731/download",
+      "contentSize": "404732 B",
+      "sha256": "c4d90bdd71e4c480c1ead52c42aabbdd21390fae2628a7003943ea105b0e5cd9"
     },
     {
-      "@id": "0796921e-799c-505c-91c5-41a0f5f9eb5b",
+      "@id": "b508d15d-0b44-5251-9c90-0987c73eeb22",
       "@type": "cr:FileObject",
-      "name": "standin_00641_000.png",
+      "name": "00001809_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/0796921e-799c-505c-91c5-41a0f5f9eb5b/download",
-      "contentSize": "65865 B",
-      "sha256": "d8f12e850eb04d1bdac6c7e5b2408bc4e753ed2f5a886c9f92b918ab044d58c1"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b508d15d-0b44-5251-9c90-0987c73eeb22/download",
+      "contentSize": "397912 B",
+      "sha256": "a1343b3040165e788d0a676e9bdb6a8b874016fa5d4095b26ae33d843488a320"
     },
     {
-      "@id": "e8553a25-2aa5-5f0c-8110-b19142ee6fa4",
+      "@id": "21a44e90-6681-5e0c-9757-3f7583747b50",
       "@type": "cr:FileObject",
-      "name": "standin_00650_000.png",
+      "name": "00001884_002.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/e8553a25-2aa5-5f0c-8110-b19142ee6fa4/download",
-      "contentSize": "65865 B",
-      "sha256": "6a6d21400147870239ba38f571183e82229739e29dc41f2d9349f6a1b811a6de"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/21a44e90-6681-5e0c-9757-3f7583747b50/download",
+      "contentSize": "435710 B",
+      "sha256": "a953e71b75b256faa7815e9aa4b831ebdb9a40bccaef46868c5e0602eecf01d8"
     },
     {
-      "@id": "9ebc4b5c-1ab8-5a8b-8854-82f017a24174",
+      "@id": "c137123d-c98f-5ab0-9f7f-a176a403f76d",
       "@type": "cr:FileObject",
-      "name": "standin_00669_002.png",
+      "name": "00001911_006.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/9ebc4b5c-1ab8-5a8b-8854-82f017a24174/download",
-      "contentSize": "65865 B",
-      "sha256": "ca729f9d0ce6482b5aeef9d77df2d597d7785e59ac547d87eeff9d73a11a4606"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c137123d-c98f-5ab0-9f7f-a176a403f76d/download",
+      "contentSize": "434938 B",
+      "sha256": "3311c8391ff554efbd44ca23141b795abd3cccf70587f1b3a8341ff7fd5703e2"
     },
     {
-      "@id": "60f3f85a-7f70-55cd-97ef-8a80f5eb9575",
+      "@id": "fc3a31a5-3d2d-5c27-b2a0-d7fe72690404",
       "@type": "cr:FileObject",
-      "name": "standin_00672_000.png",
+      "name": "00001914_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/60f3f85a-7f70-55cd-97ef-8a80f5eb9575/download",
-      "contentSize": "65865 B",
-      "sha256": "a2f1c1633d0766e573f8cb5883339a82a255e8652416d28512d057927cd43984"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/fc3a31a5-3d2d-5c27-b2a0-d7fe72690404/download",
+      "contentSize": "433372 B",
+      "sha256": "a181e072428a2e4d203772b42ae2b608dbdd378018580d5a50341ea1c85af611"
     },
     {
-      "@id": "c331d359-f229-53fa-a925-68cea032dd55",
+      "@id": "6c717414-12a2-5993-818e-f183815bf30f",
       "@type": "cr:FileObject",
-      "name": "standin_00676_000.png",
+      "name": "00001946_013.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c331d359-f229-53fa-a925-68cea032dd55/download",
-      "contentSize": "65865 B",
-      "sha256": "e30bf39853c9a0b1fd79be8bd774ad79171ff6b705933726db122c269794b0e3"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6c717414-12a2-5993-818e-f183815bf30f/download",
+      "contentSize": "411782 B",
+      "sha256": "c9c6b6f38fbc3550b2644158b0943ad261b6f681207bd9d04453921cc3445dc4"
     },
     {
-      "@id": "dcf7a6b9-5f6e-5107-ac0e-8c80cf59f3f5",
+      "@id": "71356e1c-50a2-53be-82c5-ac90fb659a06",
       "@type": "cr:FileObject",
-      "name": "standin_00678_000.png",
+      "name": "00002015_007.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/dcf7a6b9-5f6e-5107-ac0e-8c80cf59f3f5/download",
-      "contentSize": "65865 B",
-      "sha256": "efeadb10f105534eaba184d094ec86098c02255a4921cd27a6f437dd5f3cc45f"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/71356e1c-50a2-53be-82c5-ac90fb659a06/download",
+      "contentSize": "396150 B",
+      "sha256": "2b713fe7e18223927f1183fc258b59901bc89b665dae6b8bbac6532602b52b74"
     },
     {
-      "@id": "85623c8d-cad8-5f3f-8857-186d4f0fcee7",
+      "@id": "d23fb75c-77e0-52d9-938c-0d58c3ddb32c",
       "@type": "cr:FileObject",
-      "name": "standin_00682_000.png",
+      "name": "00002056_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/85623c8d-cad8-5f3f-8857-186d4f0fcee7/download",
-      "contentSize": "65865 B",
-      "sha256": "88f26cfb2cda1fe9f908de07f1c3450b40b72f9a966699c6f0fde37cd23cb269"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/d23fb75c-77e0-52d9-938c-0d58c3ddb32c/download",
+      "contentSize": "416728 B",
+      "sha256": "5b46ef50851c91a34d11e61498a0635579c39606b0450d6d58d06261ba4ba1a9"
     },
     {
-      "@id": "8a0d5d75-48f5-5047-8021-d2dd1ffdfbe3",
+      "@id": "a3e047e9-ad45-50ad-846d-c51776cd9686",
       "@type": "cr:FileObject",
-      "name": "standin_00692_000.png",
+      "name": "00002058_011.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/8a0d5d75-48f5-5047-8021-d2dd1ffdfbe3/download",
-      "contentSize": "65865 B",
-      "sha256": "d889c56be923aabe6556babf50824cdbe25ad5529703cff19bb340230c147457"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/a3e047e9-ad45-50ad-846d-c51776cd9686/download",
+      "contentSize": "397666 B",
+      "sha256": "76535c6bd3d78d23824b033436b7f6dfe72933a919d54f5fdab9aac8233022f4"
     },
     {
-      "@id": "e6b35f49-3b28-5bb5-8f84-14c9851d3ba6",
+      "@id": "56521724-63eb-50f5-b6e2-bda771fff128",
       "@type": "cr:FileObject",
-      "name": "standin_00693_001.png",
+      "name": "00002075_005.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/e6b35f49-3b28-5bb5-8f84-14c9851d3ba6/download",
-      "contentSize": "65865 B",
-      "sha256": "eca42f3b6f7ef8689bcd63dab259902e2228ede73729019897eb1c13fb80e979"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/56521724-63eb-50f5-b6e2-bda771fff128/download",
+      "contentSize": "425163 B",
+      "sha256": "6e61ff85b3f04192ddbb8cf013aa19a938b2d391247379303fe0644ec3084f41"
     },
     {
-      "@id": "24f51d48-3759-5b17-9841-b5af77b2b779",
+      "@id": "fcf3072a-a057-5cae-b7e5-10ff2b7dc8a6",
       "@type": "cr:FileObject",
-      "name": "standin_00705_000.png",
+      "name": "00002087_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/24f51d48-3759-5b17-9841-b5af77b2b779/download",
-      "contentSize": "65865 B",
-      "sha256": "c425bd192fbe923e4e1ed79caa30c8a1fc030d3dbe51b5d8f6ddbbb1d15e2326"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/fcf3072a-a057-5cae-b7e5-10ff2b7dc8a6/download",
+      "contentSize": "378694 B",
+      "sha256": "bfb61c8e565046781e691b171e4048a84fdfdad69fce189430c487858af3e783"
     },
     {
-      "@id": "c588b55b-c349-521e-9af1-c8e324ba4745",
+      "@id": "7744ea4f-d88a-5d9c-b90c-75cf75a88e4d",
       "@type": "cr:FileObject",
-      "name": "standin_00717_000.png",
+      "name": "00002089_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c588b55b-c349-521e-9af1-c8e324ba4745/download",
-      "contentSize": "65865 B",
-      "sha256": "dd7a46005b8cd7916f1b3b11305dd35019436a6d98cc54fa78db0930a1452ec1"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/7744ea4f-d88a-5d9c-b90c-75cf75a88e4d/download",
+      "contentSize": "356008 B",
+      "sha256": "63e3843f7ba7a97b2bcd0747efa903a6a6bafd17b07319f4839cc7faf162b651"
     },
     {
-      "@id": "5a1f9046-729d-5b9f-9dad-83aed0723034",
+      "@id": "dc097084-8d24-5d8e-b444-f7cf00dbbda5",
       "@type": "cr:FileObject",
-      "name": "standin_00732_001.png",
+      "name": "00002111_009.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/5a1f9046-729d-5b9f-9dad-83aed0723034/download",
-      "contentSize": "65865 B",
-      "sha256": "04c95abc8b1490aba880e2edc59df85739355e81de1b5d50bc603338a32d9238"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/dc097084-8d24-5d8e-b444-f7cf00dbbda5/download",
+      "contentSize": "390941 B",
+      "sha256": "76ec83c71a8198679f039a87a6749fdf1a28d1bb5a8a0e73bf760ef6de3414b6"
     },
     {
-      "@id": "e30b5fca-6dfc-5c2c-9396-bb829b32c104",
+      "@id": "24cb65d9-a69f-5af0-a0fc-877799c6c2df",
       "@type": "cr:FileObject",
-      "name": "standin_00738_002.png",
+      "name": "00002120_005.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/e30b5fca-6dfc-5c2c-9396-bb829b32c104/download",
-      "contentSize": "65865 B",
-      "sha256": "af379a95cc170098847dca0921f81131be6df56a2e15585b38d4a9f6eaa523fd"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/24cb65d9-a69f-5af0-a0fc-877799c6c2df/download",
+      "contentSize": "421376 B",
+      "sha256": "8809652295d8d592ca1472bb52649966e2228fac6ef30981aeeed891b1498adc"
     },
     {
-      "@id": "6ef28163-df00-5247-8a71-28fe41ac5299",
+      "@id": "b7e33383-c6a3-57b7-b41a-dc97a704d830",
       "@type": "cr:FileObject",
-      "name": "standin_00741_001.png",
+      "name": "00002122_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6ef28163-df00-5247-8a71-28fe41ac5299/download",
-      "contentSize": "65865 B",
-      "sha256": "67fa61c149c28cc389e3b12f4a0c12012dbab38e7a481a8754db161771e3afd5"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b7e33383-c6a3-57b7-b41a-dc97a704d830/download",
+      "contentSize": "431414 B",
+      "sha256": "81be0d2944346ac81df0f5605e70b6615284b3d7768da5e95fb16ac7e2bdc706"
     },
     {
-      "@id": "e4439cb2-1b24-544b-badc-76ccaeb8c9b0",
+      "@id": "89031be0-c649-5f16-8daa-8a83f69bc759",
       "@type": "cr:FileObject",
-      "name": "standin_00758_002.png",
+      "name": "00002157_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/e4439cb2-1b24-544b-badc-76ccaeb8c9b0/download",
-      "contentSize": "65865 B",
-      "sha256": "769c07cd2499d7f002b2a143efc02f8f0b6d92facba930c49eca83affc95f796"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/89031be0-c649-5f16-8daa-8a83f69bc759/download",
+      "contentSize": "371809 B",
+      "sha256": "791a7db370d575a51773bca3116563a7cf256fa157b9f1d5391d498388c13bb8"
     },
     {
-      "@id": "506ac106-caf5-5f4e-8183-5022a1d06699",
+      "@id": "6f63685b-d010-55c8-a2da-c5bd9438845b",
       "@type": "cr:FileObject",
-      "name": "standin_00768_000.png",
+      "name": "00002176_010.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/506ac106-caf5-5f4e-8183-5022a1d06699/download",
-      "contentSize": "65865 B",
-      "sha256": "4c1d81073f0f5e9d0619b26b871b86a0e01924252fb5b2947dca40d3957273c6"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6f63685b-d010-55c8-a2da-c5bd9438845b/download",
+      "contentSize": "390921 B",
+      "sha256": "5b00c74f9da3005fde93c583b70df45f70af4c50ebe55f837b7318555e405962"
     },
     {
-      "@id": "b3968f17-6f1e-5df0-ae9f-eb0b44a721f6",
+      "@id": "4891097f-d9af-597f-a14f-b07b5294505c",
       "@type": "cr:FileObject",
-      "name": "standin_00775_001.png",
+      "name": "00002177_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b3968f17-6f1e-5df0-ae9f-eb0b44a721f6/download",
-      "contentSize": "65865 B",
-      "sha256": "689ea79c090e4ffc0be85c6c3aa6f256cf136e946b7d6ccbe4953d0563f7b258"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4891097f-d9af-597f-a14f-b07b5294505c/download",
+      "contentSize": "458644 B",
+      "sha256": "f6d87f953d1c0745f64cf88836e1f9e59a429d84394e54a8e477977ba03e768b"
     },
     {
-      "@id": "64bb2c31-a597-5cad-b0c1-e3826b6ded46",
+      "@id": "c47fefe8-8550-5200-bb02-0c6fd1f83762",
       "@type": "cr:FileObject",
-      "name": "standin_00777_002.png",
+      "name": "00002201_005.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/64bb2c31-a597-5cad-b0c1-e3826b6ded46/download",
-      "contentSize": "65865 B",
-      "sha256": "9cbf1965acb7df0dfe32a6da860acc1daa467fc4e1f965978852503e91e2d6e0"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c47fefe8-8550-5200-bb02-0c6fd1f83762/download",
+      "contentSize": "443786 B",
+      "sha256": "16dc442179c3c6460ba5d03f75cf771b4fa10f97c85392bafa7e87e87e8e2dad"
     },
     {
-      "@id": "fbfbb4a3-a1f4-51cd-88bb-3fc556fb4678",
+      "@id": "d5a1a9db-80b6-5900-9fc1-8fac2ca2cc5c",
       "@type": "cr:FileObject",
-      "name": "standin_00778_001.png",
+      "name": "00002212_006.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/fbfbb4a3-a1f4-51cd-88bb-3fc556fb4678/download",
-      "contentSize": "65865 B",
-      "sha256": "338c55ed20b2e9863a48cf2e4d72a47069107ed35649286cfc2bac6734c68045"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/d5a1a9db-80b6-5900-9fc1-8fac2ca2cc5c/download",
+      "contentSize": "397207 B",
+      "sha256": "b5c3d20b90d70c8131832e0d4b1f213e44db81393567bd62ac83106d3d268539"
     },
     {
-      "@id": "29d31ae5-9f67-5109-9b7e-92aaa6eb0831",
+      "@id": "8af4f952-7a8b-597b-ba1e-fb895af6270b",
       "@type": "cr:FileObject",
-      "name": "standin_00779_001.png",
+      "name": "00002227_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/29d31ae5-9f67-5109-9b7e-92aaa6eb0831/download",
-      "contentSize": "65865 B",
-      "sha256": "26a97e3bc48e8f2a348691a653dd4fe86aa1ed615fbf278a1fb8331e0d29f138"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/8af4f952-7a8b-597b-ba1e-fb895af6270b/download",
+      "contentSize": "387860 B",
+      "sha256": "f169afb9ff07c81ab6331ebb1091b408bf2e7cb2844295a32e6b169c17f16e18"
     },
     {
-      "@id": "2409eef4-269c-5d8a-8d77-5753427233ef",
+      "@id": "aafe5453-4779-53f9-8eb9-6fbd7b967b49",
       "@type": "cr:FileObject",
-      "name": "standin_00780_001.png",
+      "name": "00002239_009.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/2409eef4-269c-5d8a-8d77-5753427233ef/download",
-      "contentSize": "65865 B",
-      "sha256": "07e9764d70a76968396f40b1753ace916c89131e5037312ff5e51460d60d2e3f"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/aafe5453-4779-53f9-8eb9-6fbd7b967b49/download",
+      "contentSize": "364076 B",
+      "sha256": "d7d3c6aa10da9742691132571be5e8cf97c12a21d7c245f11cffed9b6ba4918e"
     },
     {
-      "@id": "e3f30f8b-8b3d-5ce7-a09f-b8eec4b9f6b2",
+      "@id": "3aa0bc52-b314-5f50-bcac-2b2cc10098bc",
       "@type": "cr:FileObject",
-      "name": "standin_00802_001.png",
+      "name": "00002248_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/e3f30f8b-8b3d-5ce7-a09f-b8eec4b9f6b2/download",
-      "contentSize": "65865 B",
-      "sha256": "5d84451d73f05c295ee705d06b2c41a0e1455fcc99425ddfa7d366cff193d40c"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/3aa0bc52-b314-5f50-bcac-2b2cc10098bc/download",
+      "contentSize": "390585 B",
+      "sha256": "e84dc96c236b1763156ac40a34e5443232b142c049570d91a7d3cf683953abbc"
     },
     {
-      "@id": "2a8dafbf-8c35-59d2-91f3-603aa0a8426f",
+      "@id": "9fd31e26-77ec-5673-9a3a-cfbc519074ac",
       "@type": "cr:FileObject",
-      "name": "standin_00816_001.png",
+      "name": "00002262_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/2a8dafbf-8c35-59d2-91f3-603aa0a8426f/download",
-      "contentSize": "65865 B",
-      "sha256": "73f80fa57e1a59f0817acf3a095db20efcc169301f182285e14b32e2ee510b64"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/9fd31e26-77ec-5673-9a3a-cfbc519074ac/download",
+      "contentSize": "453148 B",
+      "sha256": "9a9aa5fe2580e9e75b13f2740dd9900521f994fdfe3fc08a923fd4d25ab1b532"
     },
     {
-      "@id": "df01bbf6-8a8c-5e11-9f2b-f3f2452dff18",
+      "@id": "a460ee14-1ee6-5c7e-81ba-cf611808eb77",
       "@type": "cr:FileObject",
-      "name": "standin_00826_002.png",
+      "name": "00002275_018.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/df01bbf6-8a8c-5e11-9f2b-f3f2452dff18/download",
-      "contentSize": "65865 B",
-      "sha256": "c008302ad1680dc0f8151d825e15d1c6f040675286695eeb2dfb74f9e4b563eb"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/a460ee14-1ee6-5c7e-81ba-cf611808eb77/download",
+      "contentSize": "454720 B",
+      "sha256": "58c190b9ac32e348945d7dea4c2711f094ea52d3e553b0f6f9d85732bf6bf299"
     },
     {
-      "@id": "09e7cbe1-4f5d-5a90-9250-fb9baf918775",
+      "@id": "17f83d2f-ab18-509b-a725-c11262f5a7a8",
       "@type": "cr:FileObject",
-      "name": "standin_00827_002.png",
+      "name": "00002316_005.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/09e7cbe1-4f5d-5a90-9250-fb9baf918775/download",
-      "contentSize": "65865 B",
-      "sha256": "aa44c0c1c4994317d73a0f82d16105f1c90cf5ae41c69570db2d940fd1ccdb21"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/17f83d2f-ab18-509b-a725-c11262f5a7a8/download",
+      "contentSize": "417084 B",
+      "sha256": "a7fd7bc40e2a0af1ecd23a2f9f0e24a504a0bc8f1c339bb81c42c6826911ae7b"
     },
     {
-      "@id": "83f6b32b-ad32-5b00-8ecb-85d1f518a5d2",
+      "@id": "e08d8770-ec07-5879-b6f0-cb6bf1627560",
       "@type": "cr:FileObject",
-      "name": "standin_00828_000.png",
+      "name": "00002331_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/83f6b32b-ad32-5b00-8ecb-85d1f518a5d2/download",
-      "contentSize": "65865 B",
-      "sha256": "c993e3f36ef24826eebd09b70fe3ae9bcd322553f85275b0d057377912b13189"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/e08d8770-ec07-5879-b6f0-cb6bf1627560/download",
+      "contentSize": "401416 B",
+      "sha256": "ef6c4f6df93fdc8d163defe0e375422ebdd75876fb5e55af2c2eb66f7a4f77ed"
     },
     {
-      "@id": "aecdfcda-ac57-584f-9105-9044b1bb7f29",
+      "@id": "1e08e3aa-aa01-52a3-a806-43a9affcd8ba",
       "@type": "cr:FileObject",
-      "name": "standin_00832_001.png",
+      "name": "00002343_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/aecdfcda-ac57-584f-9105-9044b1bb7f29/download",
-      "contentSize": "65865 B",
-      "sha256": "52696d1a49d6a706f52461f38b2560adff69721b73e300bb785623166f5d642e"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/1e08e3aa-aa01-52a3-a806-43a9affcd8ba/download",
+      "contentSize": "447870 B",
+      "sha256": "8a722401741e2227c3db40633d61abda4b2dad54d7828c36a6c5030f46be41c5"
     },
     {
-      "@id": "9aec6041-7dc0-5aae-82d7-62e221a66de9",
+      "@id": "222b3ad0-4650-5d1d-8089-925339dfa33c",
       "@type": "cr:FileObject",
-      "name": "standin_00838_001.png",
+      "name": "00002350_013.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/9aec6041-7dc0-5aae-82d7-62e221a66de9/download",
-      "contentSize": "65865 B",
-      "sha256": "8234606b1c878eadfd6dbb5b5e45c71710b98d469ecbb50f907dc75b1fb17704"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/222b3ad0-4650-5d1d-8089-925339dfa33c/download",
+      "contentSize": "427673 B",
+      "sha256": "91978b4871a9a9cfb8fae83e96316af44e0363ba51c4c299ab26347a9c32e1b7"
     },
     {
-      "@id": "e97bda97-5f6d-5944-a0a2-b09163dddd60",
+      "@id": "4a724f18-08e9-5c7f-a335-710cf01cc023",
       "@type": "cr:FileObject",
-      "name": "standin_00843_000.png",
+      "name": "00002359_019.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/e97bda97-5f6d-5944-a0a2-b09163dddd60/download",
-      "contentSize": "65865 B",
-      "sha256": "6bfd6fe174b7909362b9ac914a99962f36349222840a724fe8f83d7a6bd6a764"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4a724f18-08e9-5c7f-a335-710cf01cc023/download",
+      "contentSize": "452181 B",
+      "sha256": "076f425ad46e0e8b0a11848bebabfa4e611711ee9a4e1f7d1171f2269a51d1b2"
     },
     {
-      "@id": "6237e2f1-f9f1-5b20-a1a6-355ea1ff53ff",
+      "@id": "bacd17bb-b1f4-58f6-b30b-2f75bbd55b75",
       "@type": "cr:FileObject",
-      "name": "standin_00845_000.png",
+      "name": "00002425_010.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6237e2f1-f9f1-5b20-a1a6-355ea1ff53ff/download",
-      "contentSize": "65865 B",
-      "sha256": "f0dd46f6986804f14a7daddc07bda8ed40425d2ed13352a285f23a0199fd6692"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/bacd17bb-b1f4-58f6-b30b-2f75bbd55b75/download",
+      "contentSize": "466278 B",
+      "sha256": "6163b086c3adebd1650293d332cc0362e60a510f8ad9f354a6ef1cb376cba05b"
     },
     {
-      "@id": "39a6ed9f-b0cd-58ba-8145-a3e33048c8cc",
+      "@id": "b7413de9-e0af-549c-9eeb-ae5baa26680f",
       "@type": "cr:FileObject",
-      "name": "standin_00853_002.png",
+      "name": "00002435_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/39a6ed9f-b0cd-58ba-8145-a3e33048c8cc/download",
-      "contentSize": "65865 B",
-      "sha256": "1d61be589e4418f4c596f835735ce2c5b4a7490873a6f78965e19b818c1e1acf"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b7413de9-e0af-549c-9eeb-ae5baa26680f/download",
+      "contentSize": "444715 B",
+      "sha256": "f88c9a43570469d8ebf7bfcd5fa33b29f207e6ced3a72c10e6ab306e68b798b5"
     },
     {
-      "@id": "6bcb30d7-56dd-5aa0-b72c-48c1472d7073",
+      "@id": "3e28a8d3-c14f-5b5b-a8dc-23af24fd0e78",
       "@type": "cr:FileObject",
-      "name": "standin_00856_001.png",
+      "name": "00002437_008.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6bcb30d7-56dd-5aa0-b72c-48c1472d7073/download",
-      "contentSize": "65865 B",
-      "sha256": "0047138799da8ed8c34c2e97b1f38d09e514fe3eb7b06a62d6552ef006e75bdd"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/3e28a8d3-c14f-5b5b-a8dc-23af24fd0e78/download",
+      "contentSize": "386200 B",
+      "sha256": "315cb7ccaece213731ae3bae95ca21c3d4024c5937b267be95379400aea4c707"
     },
     {
-      "@id": "5ba20df8-b8eb-5e64-b8d1-87611ae13dc6",
+      "@id": "d0871d77-1a40-5d9f-81b9-3b3ccabd7a03",
       "@type": "cr:FileObject",
-      "name": "standin_00873_002.png",
+      "name": "00002439_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/5ba20df8-b8eb-5e64-b8d1-87611ae13dc6/download",
-      "contentSize": "65865 B",
-      "sha256": "7b62da1d547c5d33d89f1789444ec5e6d53e5153eece52b0799cbf6c7974273d"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/d0871d77-1a40-5d9f-81b9-3b3ccabd7a03/download",
+      "contentSize": "407203 B",
+      "sha256": "08ea46fdd4a9c3c6c883d6704bcc8f63b09d062fd3ad4ec8059b2b0c74070000"
     },
     {
-      "@id": "308ca1e9-570d-554b-8c3a-27d708294f0e",
+      "@id": "bdc2fd67-4965-5783-9302-04e03cccd089",
       "@type": "cr:FileObject",
-      "name": "standin_00876_001.png",
+      "name": "00002452_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/308ca1e9-570d-554b-8c3a-27d708294f0e/download",
-      "contentSize": "65865 B",
-      "sha256": "eb6e0c0386b854701971fe95f92a75cb42fee1844bdc2053a8f1afe8b359d422"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/bdc2fd67-4965-5783-9302-04e03cccd089/download",
+      "contentSize": "371375 B",
+      "sha256": "6831bfcc6479dbe87bd3ce7ed48e3710d2fa5f2680f84504dc2f877ad9e110a9"
     },
     {
-      "@id": "412c50b8-8aa9-5493-a6b3-6d6cffe044b8",
+      "@id": "8230358e-52d6-5326-90b6-706a5658a2af",
       "@type": "cr:FileObject",
-      "name": "standin_00901_000.png",
+      "name": "00002464_002.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/412c50b8-8aa9-5493-a6b3-6d6cffe044b8/download",
-      "contentSize": "65865 B",
-      "sha256": "96a4b1067891fc6be5c114db33d7e23218ba67a3cb43796ca74af3c39492719d"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/8230358e-52d6-5326-90b6-706a5658a2af/download",
+      "contentSize": "389100 B",
+      "sha256": "906cd77ca645a7e4b333ba0aba316fa4d037a9b8cee6287a8a69d875bd46b208"
     },
     {
-      "@id": "7e34caac-9634-5978-b1a2-75c7648ee26c",
+      "@id": "7059b6a1-8579-56e7-98fc-dc6735def770",
       "@type": "cr:FileObject",
-      "name": "standin_00903_002.png",
+      "name": "00002469_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/7e34caac-9634-5978-b1a2-75c7648ee26c/download",
-      "contentSize": "65865 B",
-      "sha256": "4ed255415f8b7e4eef97e628722305b98361ce202eb1d86b92b5582bc8d1249b"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/7059b6a1-8579-56e7-98fc-dc6735def770/download",
+      "contentSize": "411672 B",
+      "sha256": "d0d9715c7342547b63d50f113b2153544eefb5d99d8095356ac898e1ce78d2e7"
     },
     {
-      "@id": "1055de29-713b-5589-b600-7e859193e11f",
+      "@id": "eab40dc8-356e-5431-a66d-8bc4792101ab",
       "@type": "cr:FileObject",
-      "name": "standin_00910_001.png",
+      "name": "00002474_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/1055de29-713b-5589-b600-7e859193e11f/download",
-      "contentSize": "65865 B",
-      "sha256": "98be6294ffe109523ad31beda585829d22f61c166cb06a4e2bb7c60ae9ca0dad"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/eab40dc8-356e-5431-a66d-8bc4792101ab/download",
+      "contentSize": "389012 B",
+      "sha256": "cf12a0a9a700e417e7ad9bc9ae5792cac134d499fdcb2989d2698545d4f3ba61"
     },
     {
-      "@id": "a1561c51-8988-5d69-a13c-2c3829be25b2",
+      "@id": "05a3a3e7-6689-5eaf-8677-106143a5f0f9",
       "@type": "cr:FileObject",
-      "name": "standin_00912_000.png",
+      "name": "00002478_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/a1561c51-8988-5d69-a13c-2c3829be25b2/download",
-      "contentSize": "65865 B",
-      "sha256": "e74f91ab16ec65353f6f85436cee37e37309e6ac1a1e9f669a1674ff53b62b86"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/05a3a3e7-6689-5eaf-8677-106143a5f0f9/download",
+      "contentSize": "399495 B",
+      "sha256": "62a29e705768a1b53823ba3a385ab7228c3331c628bfb9aa690d1c663b8ca447"
     },
     {
-      "@id": "e04a8ed9-9df6-50cd-ae8f-16cff93a83f9",
+      "@id": "1dca611f-8d01-5659-9223-a9e1797f0542",
       "@type": "cr:FileObject",
-      "name": "standin_00914_000.png",
+      "name": "00002492_006.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/e04a8ed9-9df6-50cd-ae8f-16cff93a83f9/download",
-      "contentSize": "65865 B",
-      "sha256": "45b10f6153a8fedae303220d2412fe86c180a59b44b34efea0e2b6d070df96c4"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/1dca611f-8d01-5659-9223-a9e1797f0542/download",
+      "contentSize": "388018 B",
+      "sha256": "ee1c5163f3e95749e085faa02b6c545e690c6518c68a5b11880a69d00a5fc88f"
     },
     {
-      "@id": "317100ae-f575-57a7-b589-083cd843a214",
+      "@id": "b2de9de9-6e75-51ed-adb7-45b2d733e5cc",
       "@type": "cr:FileObject",
-      "name": "standin_00919_002.png",
+      "name": "00002497_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/317100ae-f575-57a7-b589-083cd843a214/download",
-      "contentSize": "65865 B",
-      "sha256": "8eb638e4beab7617db481bf14d523b1ff914da4076c7ef423ecd2d1e9e3068c5"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b2de9de9-6e75-51ed-adb7-45b2d733e5cc/download",
+      "contentSize": "395862 B",
+      "sha256": "872c479eb1f8ec9bb1656d59ca71a8502a39b714b299f67f4faab1ff4688a8ac"
     },
     {
-      "@id": "4eb9ad51-d040-5e10-a3ac-952658115505",
+      "@id": "d528b85f-f34d-51a0-b072-6da01ac8c83c",
       "@type": "cr:FileObject",
-      "name": "standin_00921_000.png",
+      "name": "00002509_002.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4eb9ad51-d040-5e10-a3ac-952658115505/download",
-      "contentSize": "65865 B",
-      "sha256": "78c608d4addbec810dc327fe2149e4b7ece740d76830e96c1edf311fbe32a28b"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/d528b85f-f34d-51a0-b072-6da01ac8c83c/download",
+      "contentSize": "438878 B",
+      "sha256": "53eec82864c8f5590cd1044e0d0017d7d19ded7bd56a9b78c615d398764bc7b1"
     },
     {
-      "@id": "217520b8-03b8-5928-9574-15396453828d",
+      "@id": "d380f870-0c42-511a-bb80-d0a944864204",
       "@type": "cr:FileObject",
-      "name": "standin_00925_000.png",
+      "name": "00002523_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/217520b8-03b8-5928-9574-15396453828d/download",
-      "contentSize": "65865 B",
-      "sha256": "9025d03d70132b9a001481ea8e335e3959c47b37df76fb9d35747f56ce9cbd9b"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/d380f870-0c42-511a-bb80-d0a944864204/download",
+      "contentSize": "380228 B",
+      "sha256": "94f51dfff00e0beb9204e94674fc355f2dbcd52b3cb3802cc50e3b44853bb318"
     },
     {
-      "@id": "1e693209-e1b6-570a-a379-b1d9e15dc822",
+      "@id": "ac3b598e-92e4-5047-8282-b0bcb104a65e",
       "@type": "cr:FileObject",
-      "name": "standin_00928_001.png",
+      "name": "00002524_016.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/1e693209-e1b6-570a-a379-b1d9e15dc822/download",
-      "contentSize": "65865 B",
-      "sha256": "540625e390c069e5557eebbcc76a365829c66b8b95ce2e4dc6ff77688809acad"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/ac3b598e-92e4-5047-8282-b0bcb104a65e/download",
+      "contentSize": "406578 B",
+      "sha256": "912491109fda1877da0ca0d6b73f897b2eaca74071b238295bff89093f8fe4cc"
     },
     {
-      "@id": "68626561-a852-54d0-885c-c47ae16bcf2a",
+      "@id": "159d0c3d-9cee-5627-9f0a-62c7d334045e",
       "@type": "cr:FileObject",
-      "name": "standin_00937_001.png",
+      "name": "00002567_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/68626561-a852-54d0-885c-c47ae16bcf2a/download",
-      "contentSize": "65865 B",
-      "sha256": "16c639b381e9fd7f1356f62ec932a1de2ccf5892748d979c5732b49ba9672975"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/159d0c3d-9cee-5627-9f0a-62c7d334045e/download",
+      "contentSize": "439704 B",
+      "sha256": "06eb9344df80b4c182db5415410538b9cac6ad8992547bc15b0cc58c8f0e96f6"
     },
     {
-      "@id": "6c1b30fc-c8b9-51a5-8936-4c2817f4d3b8",
+      "@id": "df92e5c9-820a-5fc6-9150-6a681cf090bf",
       "@type": "cr:FileObject",
-      "name": "standin_00944_001.png",
+      "name": "00002692_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6c1b30fc-c8b9-51a5-8936-4c2817f4d3b8/download",
-      "contentSize": "65865 B",
-      "sha256": "771876f89efb113d7bdfcc2eb941bef148098733b90dec9debcb8bc32c1b5195"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/df92e5c9-820a-5fc6-9150-6a681cf090bf/download",
+      "contentSize": "413501 B",
+      "sha256": "186286bf97e13edaba5ae10858c638ccd5845a56cde693bf2c35703fd5005c34"
     },
     {
-      "@id": "ec13ad37-5268-5d31-8661-2dcf4cc5aa48",
+      "@id": "c1601f79-8756-5f8b-86d5-c0fd31bc30ec",
       "@type": "cr:FileObject",
-      "name": "standin_00949_000.png",
+      "name": "00002704_008.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/ec13ad37-5268-5d31-8661-2dcf4cc5aa48/download",
-      "contentSize": "65865 B",
-      "sha256": "7fc3288b84d6d4e8532dadee83102f7202609130b99025e14f0cdc593a5e093b"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c1601f79-8756-5f8b-86d5-c0fd31bc30ec/download",
+      "contentSize": "365419 B",
+      "sha256": "43e05c8a78dafb738b2f98fe37c6560bf4b8adc1a8400bebee17cf892dd128c1"
     },
     {
-      "@id": "518679e9-96f4-5555-881e-d3f560820888",
+      "@id": "66d37c40-e4d6-552f-8adc-ff8463ccdf08",
       "@type": "cr:FileObject",
-      "name": "standin_00965_000.png",
+      "name": "00002720_016.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/518679e9-96f4-5555-881e-d3f560820888/download",
-      "contentSize": "65865 B",
-      "sha256": "3aaca8e20c9068d3520f2b44c889d11c5b37bf4fa87f0bc1bafd7f6ea4c0b466"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/66d37c40-e4d6-552f-8adc-ff8463ccdf08/download",
+      "contentSize": "403576 B",
+      "sha256": "1d589ad2fd52e6784384f5ce98acb75bf1cbfaccd08d637c9cb62138db6f6e1a"
     },
     {
-      "@id": "fb19c4b1-9e55-5049-b845-f216f37c4527",
+      "@id": "633d687b-6925-5e31-a6f6-ac6de7f9eb81",
       "@type": "cr:FileObject",
-      "name": "standin_00967_000.png",
+      "name": "00002742_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/fb19c4b1-9e55-5049-b845-f216f37c4527/download",
-      "contentSize": "65865 B",
-      "sha256": "cc25c5b7d98f6331a86a58398e6d05db21f4a366ae01c64ab02f6becb5474c4b"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/633d687b-6925-5e31-a6f6-ac6de7f9eb81/download",
+      "contentSize": "398013 B",
+      "sha256": "cc43b218a0af057f947cc1d2e72d9d9b4178fb25fec569389db117067970bcd1"
     },
     {
-      "@id": "6f1ec834-0dcb-52ea-a4e7-63ede88162ea",
+      "@id": "8c9fd88e-1438-55bb-a0f9-c47f4e1e13ce",
       "@type": "cr:FileObject",
-      "name": "standin_00991_000.png",
+      "name": "00002756_012.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6f1ec834-0dcb-52ea-a4e7-63ede88162ea/download",
-      "contentSize": "65865 B",
-      "sha256": "6f9b7b5045ae7b441a269130f008e2d2360c88e927808a30aa425dadb4e70615"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/8c9fd88e-1438-55bb-a0f9-c47f4e1e13ce/download",
+      "contentSize": "446517 B",
+      "sha256": "f311a58306e87c0f38e04a63ca549e86d405022a53b7ec52d2bd761a3ed15f11"
     },
     {
-      "@id": "2c86fb52-34cf-5cf5-9ca7-ee8ffa8a82d3",
+      "@id": "80e8b9ea-5927-5c0c-b3ca-2e3cbde8f149",
       "@type": "cr:FileObject",
-      "name": "standin_00998_001.png",
+      "name": "00002770_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/2c86fb52-34cf-5cf5-9ca7-ee8ffa8a82d3/download",
-      "contentSize": "65865 B",
-      "sha256": "00a165808c5a0704d0135604f440564898dacc381603fb44180990e8f09f6a55"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/80e8b9ea-5927-5c0c-b3ca-2e3cbde8f149/download",
+      "contentSize": "392944 B",
+      "sha256": "e33c203b1dccf0a39af4bb01251522017c3147d5641285b4c60ecd5216d17c9a"
     },
     {
-      "@id": "5fe4129e-2352-5d05-aa4c-218fecc6f0fc",
+      "@id": "4558281f-5a68-5495-acea-c37ad0a4c321",
       "@type": "cr:FileObject",
-      "name": "standin_00999_000.png",
+      "name": "00002773_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/5fe4129e-2352-5d05-aa4c-218fecc6f0fc/download",
-      "contentSize": "65865 B",
-      "sha256": "cc3edb378b7830f79142f7c60bd7e0beba650472178c2e95095f2fba92d5e034"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4558281f-5a68-5495-acea-c37ad0a4c321/download",
+      "contentSize": "446684 B",
+      "sha256": "a0bcf8023cbc26a7f5076a9b887ed7d5ab737ae6f2c3399992b414bebb88e6f3"
     },
     {
-      "@id": "6375678a-7d63-5012-a595-e163e4dfe3ed",
+      "@id": "b8279a77-8471-5d9b-baf9-8a3e5d10c726",
       "@type": "cr:FileObject",
-      "name": "standin_01008_001.png",
+      "name": "00002792_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6375678a-7d63-5012-a595-e163e4dfe3ed/download",
-      "contentSize": "65865 B",
-      "sha256": "dd2faf58fa1aa38ea3ecd7ce8a8b7ba8810fb8ed135e75bc2544a1c6ac589c51"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b8279a77-8471-5d9b-baf9-8a3e5d10c726/download",
+      "contentSize": "367754 B",
+      "sha256": "b1aab1348e96bcf88f367a27eeb1ee54f1e9e1f657236b296769146e6d1ee968"
     },
     {
-      "@id": "85b5de05-8e3c-5be4-a4c8-95c8712d348d",
+      "@id": "c819833d-fc77-5c4a-983f-a652fc8e4950",
       "@type": "cr:FileObject",
-      "name": "standin_01014_001.png",
+      "name": "00002807_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/85b5de05-8e3c-5be4-a4c8-95c8712d348d/download",
-      "contentSize": "65865 B",
-      "sha256": "14540d567a9b41c564e941d906b3761663e340b65e453ae1fcb461a71e58dc5f"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c819833d-fc77-5c4a-983f-a652fc8e4950/download",
+      "contentSize": "592845 B",
+      "sha256": "c86f78e8719a6c42f5cc29fb680ccaa0826dd72180ef636ab7066a7877b5062d"
     },
     {
-      "@id": "874125e7-5c35-5a68-b877-1b071135cc43",
+      "@id": "193ce171-e39f-5424-9941-30369a4a5297",
       "@type": "cr:FileObject",
-      "name": "standin_01015_002.png",
+      "name": "00002835_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/874125e7-5c35-5a68-b877-1b071135cc43/download",
-      "contentSize": "65865 B",
-      "sha256": "0719895c8bfca379cd934199c67a2d561385c325ebc9c68a3eb82dc38ba7eb5b"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/193ce171-e39f-5424-9941-30369a4a5297/download",
+      "contentSize": "458603 B",
+      "sha256": "aefb5eeb33aa7c4c1fce35edf9977b91d74c64317a60b570e781520767b4a808"
     },
     {
-      "@id": "79acf915-dfa7-5d30-b534-f00bbe3f2edb",
+      "@id": "1bd97e9d-426c-588a-a2f1-8d578b3ab7b7",
       "@type": "cr:FileObject",
-      "name": "standin_01019_001.png",
+      "name": "00002840_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/79acf915-dfa7-5d30-b534-f00bbe3f2edb/download",
-      "contentSize": "65865 B",
-      "sha256": "7bd09575df4b7c268b4addbd5e28f3d9420d2f6c4c1a10b68e377a6b888e30a5"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/1bd97e9d-426c-588a-a2f1-8d578b3ab7b7/download",
+      "contentSize": "422361 B",
+      "sha256": "4841a3a6606368e23c727bb69733bc8eafb4620ed5c840b2f4ac952c0af7d1f8"
     },
     {
-      "@id": "86ff0fb5-2cea-5d2d-a38e-9003ad96ea68",
+      "@id": "5a6a738d-047c-5371-bff3-d1db5e764e8c",
       "@type": "cr:FileObject",
-      "name": "standin_01020_000.png",
+      "name": "00002843_014.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/86ff0fb5-2cea-5d2d-a38e-9003ad96ea68/download",
-      "contentSize": "65865 B",
-      "sha256": "672ab288c1bdd822f339911ddb1169d2f938f771ef17033b76de61ae14a7ca75"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/5a6a738d-047c-5371-bff3-d1db5e764e8c/download",
+      "contentSize": "408950 B",
+      "sha256": "ea8d01a8e2947b1737ee63e3de7ca8e71d379d167b3195eb4c5e7d5c2c81a341"
     },
     {
-      "@id": "26599968-f8ea-5472-ba08-b18bff0a9d17",
+      "@id": "68915960-831d-5fbf-a9e0-fe76047f4415",
       "@type": "cr:FileObject",
-      "name": "standin_01030_000.png",
+      "name": "00002846_007.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/26599968-f8ea-5472-ba08-b18bff0a9d17/download",
-      "contentSize": "65865 B",
-      "sha256": "101faaa9e04a913059ad64fc9a5173e647ba8ee4bf216229b3e53c2f6f1ea8bc"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/68915960-831d-5fbf-a9e0-fe76047f4415/download",
+      "contentSize": "431353 B",
+      "sha256": "dd1dc010dab663e001a1b98333e49141d76e67ea092b33b7de9f4123b46f733b"
     },
     {
-      "@id": "7d94ead6-6634-5a92-baaf-7a3308f4da27",
+      "@id": "f22c7ac1-526f-59cb-847c-cea6265dad41",
       "@type": "cr:FileObject",
-      "name": "standin_01031_001.png",
+      "name": "00002878_011.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/7d94ead6-6634-5a92-baaf-7a3308f4da27/download",
-      "contentSize": "65865 B",
-      "sha256": "50d46fe5afd044c917b6fe58b6881d7765345ebde14ea80d1fa8871318d07e6f"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/f22c7ac1-526f-59cb-847c-cea6265dad41/download",
+      "contentSize": "414837 B",
+      "sha256": "2ce0f498bead9b0e681de589ac2cba5421caf48cfe31ea0c4b637776290b4d67"
     },
     {
-      "@id": "9ab0bb45-805e-5768-8087-3a669560bf6c",
+      "@id": "847b6056-c5dc-55ee-a012-f291f12ad2fc",
       "@type": "cr:FileObject",
-      "name": "standin_01032_001.png",
+      "name": "00002947_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/9ab0bb45-805e-5768-8087-3a669560bf6c/download",
-      "contentSize": "65865 B",
-      "sha256": "b4aafad0fcbd454a17ce711d4e5e3a6b0902dcdc2f4144771c91867480bbc483"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/847b6056-c5dc-55ee-a012-f291f12ad2fc/download",
+      "contentSize": "447223 B",
+      "sha256": "eebb53f6fc0d7d3789c650665bd29698e75203bf10eb40673d4ba90ca1da446f"
     },
     {
-      "@id": "a7150e4d-8f83-5c53-812d-76f91af5680a",
+      "@id": "5d7060dc-e8a4-5a62-bccf-33a1da5b0651",
       "@type": "cr:FileObject",
-      "name": "standin_01034_000.png",
+      "name": "00002955_008.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/a7150e4d-8f83-5c53-812d-76f91af5680a/download",
-      "contentSize": "65865 B",
-      "sha256": "7dbc5df09fbd23d730f6f2f3ca2901b2a0ced354993a630bceb1b8b493895407"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/5d7060dc-e8a4-5a62-bccf-33a1da5b0651/download",
+      "contentSize": "431043 B",
+      "sha256": "5fdc8ae9cc270dba43120a8f99fad1482784cdbd26aca76a077ad6bc5cfb3b64"
     },
     {
-      "@id": "da0b873b-60d9-5050-b9de-1f1bc928db86",
+      "@id": "8d85ceeb-cf26-56d6-8600-cf4beced4fe5",
       "@type": "cr:FileObject",
-      "name": "standin_01042_000.png",
+      "name": "00002958_002.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/da0b873b-60d9-5050-b9de-1f1bc928db86/download",
-      "contentSize": "65865 B",
-      "sha256": "117728660b7a336c58762813354ce7cde2250a1e0ed891adac48724216270c02"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/8d85ceeb-cf26-56d6-8600-cf4beced4fe5/download",
+      "contentSize": "420275 B",
+      "sha256": "0673586177fa3d52ca4622345c6efa225b070ae18a1a361ecf2b8c7c0f9645e7"
     },
     {
-      "@id": "f867a255-84a5-51ae-aa84-f39e5eae77d4",
+      "@id": "b4afe78e-2553-53c4-b576-0e16f770a932",
       "@type": "cr:FileObject",
-      "name": "standin_01045_000.png",
+      "name": "00002969_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/f867a255-84a5-51ae-aa84-f39e5eae77d4/download",
-      "contentSize": "65865 B",
-      "sha256": "aad6230f468cd5d3340f948e4a3a46f563cf109868509ea4303588ff4392900f"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b4afe78e-2553-53c4-b576-0e16f770a932/download",
+      "contentSize": "384614 B",
+      "sha256": "4f1fea98e312ac2744dd92fea95bcb7e937607e22eca01f423fef186a2ccd6db"
     },
     {
-      "@id": "14eb6896-21e2-5a15-ba34-d19883b4f39b",
+      "@id": "1f1f61fc-590b-5755-8025-b6ebd55c3c96",
       "@type": "cr:FileObject",
-      "name": "standin_01050_000.png",
+      "name": "00002983_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/14eb6896-21e2-5a15-ba34-d19883b4f39b/download",
-      "contentSize": "65865 B",
-      "sha256": "e527366769eb11b96e7364401bfd04885d0440e13030b10ed0400f877f2003ef"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/1f1f61fc-590b-5755-8025-b6ebd55c3c96/download",
+      "contentSize": "376115 B",
+      "sha256": "ac4cd0e68bee177c51c8ee97ddd3d240d57a28d98108fdf103948de089a0f4f4"
     },
     {
-      "@id": "b40e1644-333f-5b6f-b112-1685dc8c37aa",
+      "@id": "576f8c61-7f00-5dc5-8479-9130d9d9e6f7",
       "@type": "cr:FileObject",
-      "name": "standin_01056_001.png",
+      "name": "00003002_006.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b40e1644-333f-5b6f-b112-1685dc8c37aa/download",
-      "contentSize": "65865 B",
-      "sha256": "d9325d3845e847994c2e53bdd59c359b72ea92833a2803497e1e384b392e1561"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/576f8c61-7f00-5dc5-8479-9130d9d9e6f7/download",
+      "contentSize": "430557 B",
+      "sha256": "5d8acec0051f6ca4c11991e040389a59b5684689b34b409737d942e9ec0cb0c9"
     },
     {
-      "@id": "20376f6f-0df2-578f-aad1-1333a4bae30d",
+      "@id": "e7c38291-3923-5916-8f2c-350b7a92178a",
       "@type": "cr:FileObject",
-      "name": "standin_01058_001.png",
+      "name": "00003009_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/20376f6f-0df2-578f-aad1-1333a4bae30d/download",
-      "contentSize": "65865 B",
-      "sha256": "3b513cab2b6886886d04c41d04bb1221e43902a973b6e0d320086c731dfc4aa1"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/e7c38291-3923-5916-8f2c-350b7a92178a/download",
+      "contentSize": "410296 B",
+      "sha256": "16e64ddffad151037de0571e83f769ad989ba4caa5ae803e885cd92101a4c13c"
     },
     {
-      "@id": "1b65bca3-b4ea-5194-a1c8-1857e9b2f01b",
+      "@id": "1a06342a-8a2c-50d7-b058-9f7aade02c51",
       "@type": "cr:FileObject",
-      "name": "standin_01065_001.png",
+      "name": "00003017_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/1b65bca3-b4ea-5194-a1c8-1857e9b2f01b/download",
-      "contentSize": "65865 B",
-      "sha256": "14ed8121f6a1b1a594042b41cf2027d7156f4e9c831d69ae7352614b9f456281"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/1a06342a-8a2c-50d7-b058-9f7aade02c51/download",
+      "contentSize": "390787 B",
+      "sha256": "9c3dd6b552011f28eaaf497477b54ca645b7b654d2f571a6b5990f468e2895f9"
     },
     {
-      "@id": "4c5d613d-a933-52b0-bb73-32376bbd2139",
+      "@id": "4c6847a5-d0b5-5df5-9bf2-caebd10fd51c",
       "@type": "cr:FileObject",
-      "name": "standin_01076_002.png",
+      "name": "00003031_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4c5d613d-a933-52b0-bb73-32376bbd2139/download",
-      "contentSize": "65865 B",
-      "sha256": "af1c7ab0abc796b10f8bfce64c144e72de5c95db717e1946ce345936e842056c"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4c6847a5-d0b5-5df5-9bf2-caebd10fd51c/download",
+      "contentSize": "438345 B",
+      "sha256": "2ae2ce3257abb679e391dccdada93e3408f1dc16649d67fe754dd14f0bb9e540"
     },
     {
-      "@id": "27948ee3-3fb1-51f4-8d18-79c09889a7e0",
+      "@id": "81d7d658-21f4-55c9-8c43-550b69e3e8bf",
       "@type": "cr:FileObject",
-      "name": "standin_01087_000.png",
+      "name": "00003046_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/27948ee3-3fb1-51f4-8d18-79c09889a7e0/download",
-      "contentSize": "65865 B",
-      "sha256": "b213dc65ec06db1a0fe54e0117d20d3ae942526a3fe74d0b25b4996989ba999f"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/81d7d658-21f4-55c9-8c43-550b69e3e8bf/download",
+      "contentSize": "415093 B",
+      "sha256": "9ed8bddd762911961d56959fdca85f3f75870386db0c20d17ffcf3f7419335b3"
     },
     {
-      "@id": "2224df40-9d9e-5c93-a1e6-046c18f08e5f",
+      "@id": "5531421e-19a1-5c7c-8e7c-532241130e8a",
       "@type": "cr:FileObject",
-      "name": "standin_01090_000.png",
+      "name": "00003064_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/2224df40-9d9e-5c93-a1e6-046c18f08e5f/download",
-      "contentSize": "65865 B",
-      "sha256": "55732fb364d6348cb087bf3ec39185ecd02508713b754a7e55e38bee227b2826"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/5531421e-19a1-5c7c-8e7c-532241130e8a/download",
+      "contentSize": "407212 B",
+      "sha256": "82d8caf384a4fe550a7257eb8d732318e8f5b9c9b2c70b86af07f7bc9c5d15fe"
     },
     {
-      "@id": "19fc0075-87ee-503c-9274-0f4bf8fa719e",
+      "@id": "410e35e0-54e6-563b-9290-48dbf246f21d",
       "@type": "cr:FileObject",
-      "name": "standin_01105_001.png",
+      "name": "00003072_016.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/19fc0075-87ee-503c-9274-0f4bf8fa719e/download",
-      "contentSize": "65865 B",
-      "sha256": "a7d6f40e8cdf1f731be9ff45a780fea55bf0a4ddf6ef298a17a538b465eb2e98"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/410e35e0-54e6-563b-9290-48dbf246f21d/download",
+      "contentSize": "352417 B",
+      "sha256": "1a0f1685b9c312c9af70a0d2e26694ba605190b81c79f5ad5b07cf52ac9fd708"
     },
     {
-      "@id": "c609e251-ba3b-51cf-a4a6-c5a76fe3c6db",
+      "@id": "af6dd221-6662-55a9-abd2-1a886e8773a0",
       "@type": "cr:FileObject",
-      "name": "standin_01109_001.png",
+      "name": "00003083_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c609e251-ba3b-51cf-a4a6-c5a76fe3c6db/download",
-      "contentSize": "65865 B",
-      "sha256": "dfd33a58ba6b598943cff37d406c299395f08d20de2d1fefae2d83b7a0498b92"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/af6dd221-6662-55a9-abd2-1a886e8773a0/download",
+      "contentSize": "384241 B",
+      "sha256": "676f65ce63af214228fa8a42163f072e0cba59a40f67ac3c6f845d3678c42f3f"
     },
     {
-      "@id": "88c56f82-5a44-5d32-9322-6e0aa77f9719",
+      "@id": "4e155ebc-7c62-50f1-89cc-e5dc02b0f1e8",
       "@type": "cr:FileObject",
-      "name": "standin_01123_000.png",
+      "name": "00003104_008.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/88c56f82-5a44-5d32-9322-6e0aa77f9719/download",
-      "contentSize": "65865 B",
-      "sha256": "60b078e34a766d3a62dcbe5760688d5a448ad2be3dfa92d1f616d05342468fd9"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4e155ebc-7c62-50f1-89cc-e5dc02b0f1e8/download",
+      "contentSize": "445390 B",
+      "sha256": "f43c63b8d638ed56cd3e58a15917f693cb0fb26d115462423a2089cb22ded470"
     },
     {
-      "@id": "8cd53d2b-d391-5e02-9131-d04dde3ad1b0",
+      "@id": "aea91b28-6d8e-5423-8c29-7a92caa286c2",
       "@type": "cr:FileObject",
-      "name": "standin_01125_002.png",
+      "name": "00003219_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/8cd53d2b-d391-5e02-9131-d04dde3ad1b0/download",
-      "contentSize": "65865 B",
-      "sha256": "97a326df0a36c4346b89ac85c75d00263eb80053f5938ccf89a597c7f9e0aee5"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/aea91b28-6d8e-5423-8c29-7a92caa286c2/download",
+      "contentSize": "384898 B",
+      "sha256": "21488e80c897752e54a5cc1412789c9f1026f1de927dd6c957048da23d798e87"
     },
     {
-      "@id": "44c23b0a-93a0-5335-aeb8-982bf877115b",
+      "@id": "5c78a66c-e6a1-5524-ad1e-2d9191537a28",
       "@type": "cr:FileObject",
-      "name": "standin_01130_000.png",
+      "name": "00003220_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/44c23b0a-93a0-5335-aeb8-982bf877115b/download",
-      "contentSize": "65865 B",
-      "sha256": "fbfedc6c1c1cfb39c33d7deb5f87d255c0f22cf8e0a954cf687b2b94c89f5b7c"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/5c78a66c-e6a1-5524-ad1e-2d9191537a28/download",
+      "contentSize": "373378 B",
+      "sha256": "8753b793bd3097368f92f64559afa5b7733dfac0d71f1bbfece9735ed3bf3ed5"
     },
     {
-      "@id": "b5d2035a-b4e1-59d8-aff0-546eebc54d64",
+      "@id": "b54d64dd-2a83-577c-9190-29850c908a35",
       "@type": "cr:FileObject",
-      "name": "standin_01137_001.png",
+      "name": "00003231_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b5d2035a-b4e1-59d8-aff0-546eebc54d64/download",
-      "contentSize": "65865 B",
-      "sha256": "0e14ddd53e7055734c0fce073147c9ff3ec9f5cba3a3ba114949004317893a5c"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b54d64dd-2a83-577c-9190-29850c908a35/download",
+      "contentSize": "455550 B",
+      "sha256": "e048863260def08a7e38cfbb880685a3bb7aeef500d574d6517e4bfd9dfde9c6"
     },
     {
-      "@id": "2a19b16c-e56f-57e9-a055-54f39bd91fb3",
+      "@id": "b4fdeb11-932d-5c0e-8c09-233d81bec24d",
       "@type": "cr:FileObject",
-      "name": "standin_01144_002.png",
+      "name": "00003254_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/2a19b16c-e56f-57e9-a055-54f39bd91fb3/download",
-      "contentSize": "65865 B",
-      "sha256": "ba5941fcc8c2ac450fcef0d4b192d2f439411dbdaa1024bcf1e087007c25338b"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b4fdeb11-932d-5c0e-8c09-233d81bec24d/download",
+      "contentSize": "424003 B",
+      "sha256": "29914f90a1619de8b7cac4a349c7b9aaf1f55b150cc44a42c5a426e86645d96f"
     },
     {
-      "@id": "a758597f-0c3f-54e3-a19e-9e6be20622b9",
+      "@id": "6f58fe4a-b177-531a-a311-6df985aebb55",
       "@type": "cr:FileObject",
-      "name": "standin_01145_000.png",
+      "name": "00003300_011.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/a758597f-0c3f-54e3-a19e-9e6be20622b9/download",
-      "contentSize": "65865 B",
-      "sha256": "58e2e993f15f9c0ac187811367a0c913ce6363e64e61a46b0662300283d1de2f"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6f58fe4a-b177-531a-a311-6df985aebb55/download",
+      "contentSize": "385046 B",
+      "sha256": "665dfbe94155d62042e8aeb01d789358ffd26167273e11158952eff77970facd"
     },
     {
-      "@id": "aa15dc86-564b-5517-a83d-2264114e1f05",
+      "@id": "7bd2f765-b99b-5b86-b76c-4d5ed631e86e",
       "@type": "cr:FileObject",
-      "name": "standin_01146_000.png",
+      "name": "00003329_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/aa15dc86-564b-5517-a83d-2264114e1f05/download",
-      "contentSize": "65865 B",
-      "sha256": "cf18f3aae21990a733c1fd67d44eb6814a4f541ce563c66bfcc45b888c7cb624"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/7bd2f765-b99b-5b86-b76c-4d5ed631e86e/download",
+      "contentSize": "392757 B",
+      "sha256": "0b0ccf5a789f9b45a57d61e54f571f39694a67589931e9461a55ccc7b1f4dca9"
     },
     {
-      "@id": "2c38e824-a45f-50c8-aec4-87579b66b9e1",
+      "@id": "5b5fba04-51ab-501a-8c82-eff6e8d22197",
       "@type": "cr:FileObject",
-      "name": "standin_01149_001.png",
+      "name": "00003332_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/2c38e824-a45f-50c8-aec4-87579b66b9e1/download",
-      "contentSize": "65865 B",
-      "sha256": "0c811061fe0911415d5f566632bea8ef6bcf36bd8afa8bb80af08ddfddd98543"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/5b5fba04-51ab-501a-8c82-eff6e8d22197/download",
+      "contentSize": "366336 B",
+      "sha256": "eb2f09a2eeea1484e2ebfce947c73717cb12c7f8d479c948f8f2eb8f697e3762"
     },
     {
-      "@id": "d30b1f30-6692-59c1-8fb0-5f655354d863",
+      "@id": "56c18377-07d8-50e4-b8f1-452e572fe64e",
       "@type": "cr:FileObject",
-      "name": "standin_01153_000.png",
+      "name": "00003333_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/d30b1f30-6692-59c1-8fb0-5f655354d863/download",
-      "contentSize": "65865 B",
-      "sha256": "adb80ccfe5d5415794626e9722a6a46a70220918ac2aba8d1c29ec4e5c165f19"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/56c18377-07d8-50e4-b8f1-452e572fe64e/download",
+      "contentSize": "358729 B",
+      "sha256": "4ca1a452351a98c117def3b39f8385cd92ea39e3e211f4beeec9a527e6b2ce45"
     },
     {
-      "@id": "3370b25d-120b-50ff-9ca2-d22fbee2dedb",
+      "@id": "c8a87ffc-a8b2-5b7d-9ec4-e6328866c45c",
       "@type": "cr:FileObject",
-      "name": "standin_01155_000.png",
+      "name": "00003335_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/3370b25d-120b-50ff-9ca2-d22fbee2dedb/download",
-      "contentSize": "65865 B",
-      "sha256": "07081985c39972128d4e499885097eed11aa2524b862a3e459db3926a051da9a"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c8a87ffc-a8b2-5b7d-9ec4-e6328866c45c/download",
+      "contentSize": "386895 B",
+      "sha256": "b2bb401d6906416248b8702afa7b0a10f14735ac505af6ee3c452200d6780e46"
     },
     {
-      "@id": "2e48603e-0da6-5216-a7c7-5628c34255a1",
+      "@id": "892ff105-9a65-5c66-842d-f3f0869f5016",
       "@type": "cr:FileObject",
-      "name": "standin_01160_001.png",
+      "name": "00003343_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/2e48603e-0da6-5216-a7c7-5628c34255a1/download",
-      "contentSize": "65865 B",
-      "sha256": "f65a6a01d0192f5503502882a9ee00385d064fc7b52c675e0b511bd7826b34b3"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/892ff105-9a65-5c66-842d-f3f0869f5016/download",
+      "contentSize": "399597 B",
+      "sha256": "070760e2a066c771b869e305bc601f70f1e1a4bb3a0f01c88095d6d8a81b4f74"
     },
     {
-      "@id": "acabedd9-01de-5afd-9a50-0d5b9b7eb35e",
+      "@id": "2a12031e-f727-5cc4-b3d1-b7ed69aaf26d",
       "@type": "cr:FileObject",
-      "name": "standin_01163_000.png",
+      "name": "00003351_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/acabedd9-01de-5afd-9a50-0d5b9b7eb35e/download",
-      "contentSize": "65865 B",
-      "sha256": "cf3a36c2d10edfdf4c27c961ca40332b47c35af58f6bff3a508e4e614c15093f"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/2a12031e-f727-5cc4-b3d1-b7ed69aaf26d/download",
+      "contentSize": "452778 B",
+      "sha256": "9f6be724c0545bff167d97b7e080158aee4319f349dbb71e26a7d4e14c9db5f3"
     },
     {
-      "@id": "388f584f-690f-5161-a8fd-64ae22a79d95",
+      "@id": "170219bd-5113-56ae-97c9-f933945486ca",
       "@type": "cr:FileObject",
-      "name": "standin_01167_000.png",
+      "name": "00003378_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/388f584f-690f-5161-a8fd-64ae22a79d95/download",
-      "contentSize": "65865 B",
-      "sha256": "3450c0dedd9ff1a4281406d35481e9883c9f11424505e343e870ba11e0fb0c15"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/170219bd-5113-56ae-97c9-f933945486ca/download",
+      "contentSize": "448613 B",
+      "sha256": "884d6772f0e702693c9b45a413279b678c0eb7d43ec485d76beb146843d7a75f"
     },
     {
-      "@id": "d4d66d59-0f2e-582d-b2a5-099074d19556",
+      "@id": "ad9d8430-0b78-54a9-8dae-632c0d39f1f3",
       "@type": "cr:FileObject",
-      "name": "standin_01189_000.png",
+      "name": "00003381_002.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/d4d66d59-0f2e-582d-b2a5-099074d19556/download",
-      "contentSize": "65865 B",
-      "sha256": "3d5931b4959db02cb5898234cf2be6bf170f0b6446f02279271b493c0127bc35"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/ad9d8430-0b78-54a9-8dae-632c0d39f1f3/download",
+      "contentSize": "405781 B",
+      "sha256": "9450c38530f6e73f46ef15ec1a9da0e471fe37e6d3b330a82e80ee7c643eafea"
     },
     {
-      "@id": "14759ec9-dae0-5c63-97d1-58f0649a521f",
+      "@id": "ef278d1b-4187-5a12-8b9e-0a884b24d987",
       "@type": "cr:FileObject",
-      "name": "standin_01219_002.png",
+      "name": "00003407_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/14759ec9-dae0-5c63-97d1-58f0649a521f/download",
-      "contentSize": "65865 B",
-      "sha256": "e1425a8ff5255ef957967c83206e01ba151bb153e8418d509608bcf3e03060a3"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/ef278d1b-4187-5a12-8b9e-0a884b24d987/download",
+      "contentSize": "427362 B",
+      "sha256": "b935549c7b224fbc0c328bfcd9e1fa0624f34b6c2f7c4931208958816c8005a7"
     },
     {
-      "@id": "6fcb0494-561b-59f1-b94e-c19aa83aa136",
+      "@id": "60304eaf-c2b0-5c21-af2d-f36b64ceeb38",
       "@type": "cr:FileObject",
-      "name": "standin_01221_000.png",
+      "name": "00003423_015.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6fcb0494-561b-59f1-b94e-c19aa83aa136/download",
-      "contentSize": "65865 B",
-      "sha256": "3752b7e6772037b869eae47fe4d39a49263d74877fe3500eee570ff198f16d3b"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/60304eaf-c2b0-5c21-af2d-f36b64ceeb38/download",
+      "contentSize": "454558 B",
+      "sha256": "d234045f53ed80bf602fd55bcd5f5dae5d3f12d60b24b8483dca714b73fa1889"
     },
     {
-      "@id": "01d07593-4b22-56ed-a164-7cf3984e92b8",
+      "@id": "77410004-abc0-5ca4-8ed0-083ed6a14817",
       "@type": "cr:FileObject",
-      "name": "standin_01227_000.png",
+      "name": "00003436_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/01d07593-4b22-56ed-a164-7cf3984e92b8/download",
-      "contentSize": "65865 B",
-      "sha256": "d63d8f5361315043d654890d229d42c5c91c0b22453c47d95218640d75204b53"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/77410004-abc0-5ca4-8ed0-083ed6a14817/download",
+      "contentSize": "414282 B",
+      "sha256": "807734a28888b71b96afd1174fb0922d5d5778075a8ac91e639216adb00b9c13"
     },
     {
-      "@id": "f6c5c6d6-a238-5397-9dd2-e71477b47b73",
+      "@id": "cf68479f-3482-5865-a7c1-3e989b593abf",
       "@type": "cr:FileObject",
-      "name": "standin_01228_002.png",
+      "name": "00003462_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/f6c5c6d6-a238-5397-9dd2-e71477b47b73/download",
-      "contentSize": "65865 B",
-      "sha256": "5495e7c09c75bb190cab02b844fe9bc74baaefbc3e646cea32ce892457686142"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/cf68479f-3482-5865-a7c1-3e989b593abf/download",
+      "contentSize": "407819 B",
+      "sha256": "de0c5109a2fa530fb1f1e34b47ae32f9f7cfeb7f26a9e3e5b1bc59c3245e1f8d"
     },
     {
-      "@id": "f7722843-77c1-5dbe-9233-2b3fd5a98720",
+      "@id": "4a0436cd-9ef5-568f-9150-9926784882ba",
       "@type": "cr:FileObject",
-      "name": "standin_01238_000.png",
+      "name": "00003491_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/f7722843-77c1-5dbe-9233-2b3fd5a98720/download",
-      "contentSize": "65865 B",
-      "sha256": "512484473f53554e636b4ac2e90f7a7a7876e31dd79610be18c44250adb79aee"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4a0436cd-9ef5-568f-9150-9926784882ba/download",
+      "contentSize": "388749 B",
+      "sha256": "04a42f8d1b957c003185f4b0fbaf03cd73ff7f92992c2e36f3e95fdcbcdefedc"
     },
     {
-      "@id": "fe64a838-fa16-594c-a694-fda750710fa9",
+      "@id": "6b7faf67-1b69-50d8-90a6-4592ae3641ce",
       "@type": "cr:FileObject",
-      "name": "standin_01239_002.png",
+      "name": "00003510_016.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/fe64a838-fa16-594c-a694-fda750710fa9/download",
-      "contentSize": "65865 B",
-      "sha256": "0bb05b6e2c803cd4746a3ad5606f461bbfe1e4df6fc777afe9dc390f248e5558"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/6b7faf67-1b69-50d8-90a6-4592ae3641ce/download",
+      "contentSize": "418087 B",
+      "sha256": "1c7d902b9ecdaf6063fc99a36b8d6ae048a42cfbd486a13303e55b54a836d5ae"
     },
     {
-      "@id": "78a2e768-8735-56f4-a9ca-579e4cc25f3e",
+      "@id": "15737926-395b-55ac-9859-e4e7cbc72101",
       "@type": "cr:FileObject",
-      "name": "standin_01252_000.png",
+      "name": "00003610_022.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/78a2e768-8735-56f4-a9ca-579e4cc25f3e/download",
-      "contentSize": "65865 B",
-      "sha256": "79c586629987161435f0aab4b3e1791e401e84edb0384d855ca66af0998c7b22"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/15737926-395b-55ac-9859-e4e7cbc72101/download",
+      "contentSize": "421771 B",
+      "sha256": "e0cb5f3c8d3e7ce4e8d8870d37cd3ab9e2ebfa3af16a294be4fdf05be1548d3a"
     },
     {
-      "@id": "fac58a91-7546-5e1b-ba90-27714e81df60",
+      "@id": "cbf47b64-cfbb-519c-8bd4-5722442230f1",
       "@type": "cr:FileObject",
-      "name": "standin_01256_000.png",
+      "name": "00003621_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/fac58a91-7546-5e1b-ba90-27714e81df60/download",
-      "contentSize": "65865 B",
-      "sha256": "0d9eb1ba77ed6aeebc5c3e4001fc2d8077e5c0ad50012aee5b7a682c564b132d"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/cbf47b64-cfbb-519c-8bd4-5722442230f1/download",
+      "contentSize": "444807 B",
+      "sha256": "e2810031ab5ca7a64d502110770e55b93187e15b2c85755d5590ef808ecc6976"
     },
     {
-      "@id": "ea83a498-43ec-53f4-8983-5b4f239fa5bc",
+      "@id": "06bdbb7b-c81e-5983-ba5b-aaba30be9837",
       "@type": "cr:FileObject",
-      "name": "standin_01263_002.png",
+      "name": "00003628_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/ea83a498-43ec-53f4-8983-5b4f239fa5bc/download",
-      "contentSize": "65865 B",
-      "sha256": "d4e868916034eae7ff925bfbe1518c9db7b603abd49ae409f5ccf842d133fa8a"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/06bdbb7b-c81e-5983-ba5b-aaba30be9837/download",
+      "contentSize": "351404 B",
+      "sha256": "aa41f2abd9bb41085c3646b2f3a7f825ea6a954c73834572511ac89a42a96d86"
     },
     {
-      "@id": "cee61abc-41fb-570d-9c77-28fdce84d8d7",
+      "@id": "feab8577-b473-51fe-86b0-4cc087f31f28",
       "@type": "cr:FileObject",
-      "name": "standin_01270_001.png",
+      "name": "00003629_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/cee61abc-41fb-570d-9c77-28fdce84d8d7/download",
-      "contentSize": "65865 B",
-      "sha256": "70d5cce478c3085b8911b85cab03c37c4ce8d7c056a2287d8903a8cd840cbbaa"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/feab8577-b473-51fe-86b0-4cc087f31f28/download",
+      "contentSize": "404874 B",
+      "sha256": "4cb0ba67d7e310ce5c466c4ea9bff24b93e636154890ff4671a03889449db2a5"
     },
     {
-      "@id": "2e03881f-a329-503d-98f8-e509b5f27761",
+      "@id": "c65255c7-f59b-5763-a33a-a03a1e07b628",
       "@type": "cr:FileObject",
-      "name": "standin_01284_000.png",
+      "name": "00003635_005.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/2e03881f-a329-503d-98f8-e509b5f27761/download",
-      "contentSize": "65865 B",
-      "sha256": "a1e409378d13c511cd49a987d36b1f2cd036e967edd8845378d3f514efe270b9"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c65255c7-f59b-5763-a33a-a03a1e07b628/download",
+      "contentSize": "330598 B",
+      "sha256": "6280ddf065036fc904cd66a8433612a7a2ee58c01d5009206efba4dd28011d8d"
     },
     {
-      "@id": "462e4ea3-41fc-53ee-92b6-1211f7387775",
+      "@id": "a0f9f192-f61c-5174-b676-d7640c5fe9a2",
       "@type": "cr:FileObject",
-      "name": "standin_01302_000.png",
+      "name": "00003683_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/462e4ea3-41fc-53ee-92b6-1211f7387775/download",
-      "contentSize": "65865 B",
-      "sha256": "9bc505a7589152aafcf104c2d7d0101d6c4e782346926dde2c0372334152dcae"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/a0f9f192-f61c-5174-b676-d7640c5fe9a2/download",
+      "contentSize": "405845 B",
+      "sha256": "09969189e20125b9b4a4678ebf324c5f0ea5424ba11f7e0c65e4c542e32cd46d"
     },
     {
-      "@id": "fc2098b6-02f4-50b0-b712-6f51a6a8d1e8",
+      "@id": "c6b72d62-94d0-5e7b-8a55-cf4776e3449e",
       "@type": "cr:FileObject",
-      "name": "standin_01311_002.png",
+      "name": "00003693_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/fc2098b6-02f4-50b0-b712-6f51a6a8d1e8/download",
-      "contentSize": "65865 B",
-      "sha256": "5af03c10d505705840c7ac639259a4dad45a4d1991a2ec1e911040554047776a"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/c6b72d62-94d0-5e7b-8a55-cf4776e3449e/download",
+      "contentSize": "391666 B",
+      "sha256": "ac50e6db1a730a9e4b7b6d80000e834da5b419feae4eb9da44d73e56accbe9b9"
     },
     {
-      "@id": "8fcb48da-9ee4-54f6-84f3-44b6c759624a",
+      "@id": "f941ca90-e35e-575a-a723-5a4af246df4b",
       "@type": "cr:FileObject",
-      "name": "standin_01322_000.png",
+      "name": "00003705_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/8fcb48da-9ee4-54f6-84f3-44b6c759624a/download",
-      "contentSize": "65865 B",
-      "sha256": "76428973c6332329dafbdd2a8a80f22d8b6146ac80ba72d2a1de9c3fc51db2d8"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/f941ca90-e35e-575a-a723-5a4af246df4b/download",
+      "contentSize": "368627 B",
+      "sha256": "db678c8027a0ea7e25a8e7901701aa15cc4731d9510fff477a704fe77579dd3f"
     },
     {
-      "@id": "3b858d34-6524-59d8-bdfc-6282d45dca19",
+      "@id": "3a1c90ef-d960-5a22-90d4-be7b2ae288e4",
       "@type": "cr:FileObject",
-      "name": "standin_01326_001.png",
+      "name": "00003719_008.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/3b858d34-6524-59d8-bdfc-6282d45dca19/download",
-      "contentSize": "65865 B",
-      "sha256": "ac3b2d5cd1fa21b9fca8254144d5b49b4b34e1ea1d8d2afae8a7396bd10562f2"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/3a1c90ef-d960-5a22-90d4-be7b2ae288e4/download",
+      "contentSize": "439397 B",
+      "sha256": "abbeaebd57c6e05523b6ba4cc848549eb12bee1eaf5ef8beb7e7e3e020b0abc3"
     },
     {
-      "@id": "7f290a32-48a4-52fd-be68-451b31eb967b",
+      "@id": "4859b7d4-9819-50cf-a0d3-2f1b10906bc5",
       "@type": "cr:FileObject",
-      "name": "standin_01336_000.png",
+      "name": "00003722_016.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/7f290a32-48a4-52fd-be68-451b31eb967b/download",
-      "contentSize": "65865 B",
-      "sha256": "517999d6ad3ce0ed563ee8fa2fab4ccd5846089629bfdfe717f52a8c07fea43c"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4859b7d4-9819-50cf-a0d3-2f1b10906bc5/download",
+      "contentSize": "446622 B",
+      "sha256": "4736e88754563f8c5e2540acfd9573f3da76c6503e30c773c76badc13eae65c2"
     },
     {
-      "@id": "5b5b34b2-c16f-5153-ac04-c3c9197a8256",
+      "@id": "f796369d-fdc8-589a-a0ef-7af3926f597c",
       "@type": "cr:FileObject",
-      "name": "standin_01338_000.png",
+      "name": "00003733_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/5b5b34b2-c16f-5153-ac04-c3c9197a8256/download",
-      "contentSize": "65865 B",
-      "sha256": "642999db883b5384af501a3b3eaa971d12e81c6473c1e2fd61a9462e6d7823c3"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/f796369d-fdc8-589a-a0ef-7af3926f597c/download",
+      "contentSize": "380633 B",
+      "sha256": "1593dd579f570e6eb93680e701487d4cb754da66bccc0526874beb35fdee8732"
     },
     {
-      "@id": "7ada2f83-cf6a-5a10-811e-1cb33d669d1c",
+      "@id": "1239128b-461d-56c4-8dc2-283565c265f7",
       "@type": "cr:FileObject",
-      "name": "standin_01344_001.png",
+      "name": "00003743_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/7ada2f83-cf6a-5a10-811e-1cb33d669d1c/download",
-      "contentSize": "65865 B",
-      "sha256": "6ab997ac71d12221b14183cd2734c5d144ccf68bdfc030b1201579f3b76e8ca6"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/1239128b-461d-56c4-8dc2-283565c265f7/download",
+      "contentSize": "365117 B",
+      "sha256": "18d02332b2e2a66be4173590e7b524e997b5e8c3f3a546140407c0f954624257"
     },
     {
-      "@id": "db0049c1-9ade-5f21-83ea-f3932004411a",
+      "@id": "504df0a1-3670-5aec-b7d1-eb60ebfb5a2b",
       "@type": "cr:FileObject",
-      "name": "standin_01349_001.png",
+      "name": "00003761_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/db0049c1-9ade-5f21-83ea-f3932004411a/download",
-      "contentSize": "65865 B",
-      "sha256": "1849cdc6e9ee11dd6ffe9db5ef42a70a0fa1b57110ca47da7e33b47f8c21d565"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/504df0a1-3670-5aec-b7d1-eb60ebfb5a2b/download",
+      "contentSize": "367000 B",
+      "sha256": "6336eb1948d25a47b7888d6480a338c948bcd33cfca588528b0e421a717a68e9"
     },
     {
-      "@id": "dd6cc736-d09b-5385-99f0-cbc5b0dbdedc",
+      "@id": "b4176a12-e176-5c59-88f5-4d7f600c987d",
       "@type": "cr:FileObject",
-      "name": "standin_01350_000.png",
+      "name": "00003771_002.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/dd6cc736-d09b-5385-99f0-cbc5b0dbdedc/download",
-      "contentSize": "65865 B",
-      "sha256": "d2a7ed10caca3730bb0b304f63b5698054ad51efcdf490d3d5ef5b127e43fb54"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/b4176a12-e176-5c59-88f5-4d7f600c987d/download",
+      "contentSize": "403336 B",
+      "sha256": "fd7390ffed5b9545368384a2da46f0a03d19c35d9998af5ed729224e5763aa9d"
     },
     {
-      "@id": "4c6f1f89-4db8-5f73-a752-54fc20fbe3a2",
+      "@id": "4c5393cc-1d74-5e34-b52a-0335c7890072",
       "@type": "cr:FileObject",
-      "name": "standin_01353_001.png",
+      "name": "00003830_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4c6f1f89-4db8-5f73-a752-54fc20fbe3a2/download",
-      "contentSize": "65865 B",
-      "sha256": "72927e8da7bcc64b39dbab0b10b0db81a4b004fb357887e32646e615965a5102"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/4c5393cc-1d74-5e34-b52a-0335c7890072/download",
+      "contentSize": "396108 B",
+      "sha256": "e1ed36f7e00a933297e3f714ca8a26ac6f4723c5e6481cad4ef809c97f8b8d3a"
     },
     {
-      "@id": "bb676f9b-d1bc-5939-a643-b3f0173ad941",
+      "@id": "fad64d90-daf6-5af0-8fd5-c803b7bebce3",
       "@type": "cr:FileObject",
-      "name": "standin_01371_002.png",
+      "name": "00003867_019.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/bb676f9b-d1bc-5939-a643-b3f0173ad941/download",
-      "contentSize": "65865 B",
-      "sha256": "5d12bea4a7e286fbf12d504b535ab9b031761ad7bf1d4ce4b4104b6134136ae9"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/fad64d90-daf6-5af0-8fd5-c803b7bebce3/download",
+      "contentSize": "404589 B",
+      "sha256": "0416543eb113ccf9659bab6287ff182a0522ff3946096b972efec85019298f8f"
     },
     {
-      "@id": "95c77368-fb0a-50af-a2e9-4a89ce796056",
+      "@id": "159d0f52-3a5c-5553-b541-8ece9e6d638a",
       "@type": "cr:FileObject",
-      "name": "standin_01372_001.png",
+      "name": "00003876_003.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/95c77368-fb0a-50af-a2e9-4a89ce796056/download",
-      "contentSize": "65865 B",
-      "sha256": "0fb1149634e032a46c52e9cac814506646278f1d54bd08129113e97891d2d444"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/159d0f52-3a5c-5553-b541-8ece9e6d638a/download",
+      "contentSize": "435144 B",
+      "sha256": "c29579b6781f047cd9d4b3bb5fdd32a81e3976f936f4ac93fb4c3923388a1831"
     },
     {
-      "@id": "cef2a361-4711-5509-ba98-10084b690f85",
+      "@id": "32932740-5d6c-548e-b858-4acaf258b705",
       "@type": "cr:FileObject",
-      "name": "standin_01379_001.png",
+      "name": "00003887_004.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/cef2a361-4711-5509-ba98-10084b690f85/download",
-      "contentSize": "65865 B",
-      "sha256": "29dbadd0d179d0c99310fbf18a1c7fcc52f80c0600a70c8430aec8648de13a26"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/32932740-5d6c-548e-b858-4acaf258b705/download",
+      "contentSize": "436185 B",
+      "sha256": "94317c79f750b1daca6f23a4223828fe6611da3b348b2d113720a4897032e151"
     },
     {
-      "@id": "994829cf-42aa-5918-8909-8b3ad7786bef",
+      "@id": "1ed495d1-01be-5383-b82b-97d765ff78a9",
       "@type": "cr:FileObject",
-      "name": "standin_01383_000.png",
+      "name": "00003893_000.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/994829cf-42aa-5918-8909-8b3ad7786bef/download",
-      "contentSize": "65865 B",
-      "sha256": "a38fd4ef165ad72fc6acdd3389fccdb1b650f72c1328b3a525910735e112e0f6"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/1ed495d1-01be-5383-b82b-97d765ff78a9/download",
+      "contentSize": "418599 B",
+      "sha256": "e6ce1ad173d408eded4f3d9d910b2d3bbfa42136db6ef78f340bc3ab44e142e6"
     },
     {
-      "@id": "59d68e58-60e4-5529-83f9-2ef58b3638df",
+      "@id": "31fc15f4-2ea0-564a-b61c-33b06c1f49f4",
       "@type": "cr:FileObject",
-      "name": "standin_01386_000.png",
+      "name": "00003910_002.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/59d68e58-60e4-5529-83f9-2ef58b3638df/download",
-      "contentSize": "65865 B",
-      "sha256": "7d9bfd39085c18d34f09916e960615ab238be1abbc2235f962599509a05c0455"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/31fc15f4-2ea0-564a-b61c-33b06c1f49f4/download",
+      "contentSize": "390444 B",
+      "sha256": "df366964d806c6357109b7bd8b4271c6f46cb4a544739b7bf3eed4366a80f6b9"
     },
     {
-      "@id": "2d6a4eee-c5d3-5cfb-8f95-ae415966843d",
+      "@id": "aba4259c-b0ae-5fcc-90de-7124187118c1",
       "@type": "cr:FileObject",
-      "name": "standin_01396_001.png",
+      "name": "00003916_001.png",
       "encodingFormat": "image/png",
-      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/2d6a4eee-c5d3-5cfb-8f95-ae415966843d/download",
-      "contentSize": "65865 B",
-      "sha256": "931bdfc3bdead8e1f0b0e47edfe2283a7fd91763cf911dd7eca52706d79096f2"
+      "contentUrl": "/v2/catalog/datasets/nih-chestxray14-workshop/distributions/aba4259c-b0ae-5fcc-90de-7124187118c1/download",
+      "contentSize": "349880 B",
+      "sha256": "29979e0d9d789d744d5f8d136c3fc9195813928a262482400c8c5c624576168a"
     }
   ],
   "recordSet": [
@@ -1918,16 +1918,15 @@
   "bio:imagingModality": [{ "@type": "sc:DefinedTerm", "name": "X-ray" }],
   "bio:bodyRegion": [{ "@type": "sc:DefinedTerm", "name": "Chest" }],
   "bio:anonymizationLevel": "DEIDENTIFIED",
-  "bio:synthetic": true,
   "rai:dataCollection": "Selection rule: 200 images drawn with a fixed seed (20261217) from the images of the metadata file that have a reference label, a patient aged 18 or over, sex recorded as F or M and a PA projection. Six strata (sex by age band: 18-39, 40-59, 60+) of equal size to within one image, 40% of each with the finding; at most one image per patient. 60 of them, with the same balance, form the reading subset.",
-  "rai:dataCollectionTimeframe": "Slice prepared on 2026-11-20",
-  "rai:dataAnnotationProtocol": "The reference label (airspace opacity present or absent) is invented for the stand-in and has no relation to the placeholder images.",
+  "rai:dataCollectionTimeframe": "Slice prepared on 2026-12-02",
+  "rai:dataAnnotationProtocol": "The reference label (pleural effusion present or absent) is the one NIH mined from the radiology report by text processing. It is a weak label: nobody read the image to assign it.",
   "rai:personalSensitiveInformation": "Sex and age band are published per image. Age in years, the patient identifier and every other column of the source metadata are left out.",
   "bio:labelProtocol": {
-    "version": "Invented labels of the synthetic stand-in",
-    "labelScale": "0 = airspace opacity absent; 1 = present",
+    "version": "NIH ChestX-ray14 report-mined labels",
+    "labelScale": "0 = pleural effusion absent; 1 = present",
     "gradersPerItem": 1,
-    "graderQualification": "none: generated by a script",
+    "graderQualification": "none: the label was mined from the radiology report by text processing, not assigned by a reader of the image",
     "perRaterLabelsRetained": false
   },
   "prov:wasDerivedFrom": {
@@ -1940,8 +1939,8 @@
       "@type": ["prov:Activity", "https://w3id.org/dpv/ai#DataCollection"],
       "@id": "#activity-workshop-slice-v1",
       "name": "Selection of a 200-image slice of NIH ChestX-ray14, one image per patient, balanced by sex and age band, at most 1024 px on the longest side",
-      "prov:startedAtTime": "2026-11-20T00:00:00Z",
-      "prov:endedAtTime": "2026-11-20T00:00:00Z",
+      "prov:startedAtTime": "2026-12-02T00:00:00Z",
+      "prov:endedAtTime": "2026-12-02T00:00:00Z",
       "prov:used": "https://doi.org/10.1109/CVPR.2017.369",
       "prov:wasAssociatedWith": {
         "@type": "prov:SoftwareAgent",
@@ -1956,7 +1955,7 @@
       "prov:used": {
         "@type": "prov:Entity",
         "@id": "#guideline-reference-labels",
-        "name": "Invented labels of the synthetic stand-in",
+        "name": "NIH ChestX-ray14 report-mined labels",
         "version": "1"
       },
       "prov:wasAssociatedWith": [{ "@type": "prov:SoftwareAgent", "prov:hadRole": "Annotator" }]

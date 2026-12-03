@@ -84,7 +84,11 @@
     "download": "download",
     "downloadAria": "Download {file} from platform storage",
     "open": "open",
-    "openAria": "Open {file} on upstream host (opens in new tab)"
+    "openAria": "Open {file} on upstream host (opens in new tab)",
+    "showing": "Showing the first {shown, number} of {total, number} files.",
+    "showingAll": "Showing all {total, number} files.",
+    "showAll": "Show all {total, number} files",
+    "showFirst": "Show only the first {shown, number} files"
   },
   "versions": {
     "title": "Version history",
@@ -188,5 +192,16 @@
     "roles": "Used for: {roles}",
     "riskTier": "Risk tier {tier}",
     "version": "v{version}"
+  },
+  "use": {
+    "title": "Use this dataset",
+    "intro": "Load it in Python with <code>mlcroissant</code>, the Croissant library the PyTorch and TensorFlow loaders are built on. The platform checks that its Croissant manifests load with it.",
+    "introRestricted": "This dataset is not public. Download it through the platform first (Download all, with the manifest), then load <code>croissant.json</code> from the unpacked folder with <code>mlcroissant</code>, the Croissant library the PyTorch and TensorFlow loaders are built on.",
+    "codeLabel": "Python code to load this dataset",
+    "copy": "Copy code",
+    "copied": "Copied",
+    "install": "Install with <code>pip install mlcroissant</code>.",
+    "missingChecksums": "Croissant loaders such as mlcroissant need a checksum (SHA-256 or MD5) for each file, and {count, plural, one {this file has} other {these # files have}} none in the manifest:",
+    "missingChecksumsFix": "Until the host adds the checksums in a new version, the files can be downloaded from their links in the Files card."
   }
 }

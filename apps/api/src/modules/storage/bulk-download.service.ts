@@ -9,6 +9,7 @@ import {
   NotFoundException,
   PayloadTooLargeException,
 } from '@nestjs/common';
+import { toLoadableManifest } from '@oci/croissant';
 import type { DatasetSlug } from '@oci/shared-types';
 import type { CognitoAccessTokenPayload } from 'aws-jwt-verify/jwt-model';
 import { ZipFile } from 'yazl';
@@ -105,6 +106,8 @@ export class BulkDownloadService {
     slug: DatasetSlug;
     includeManifest: boolean;
     user: CognitoAccessTokenPayload | undefined;
+    /** The platform's origin as the caller reached it; see `toLoadableManifest`. */
+    origin?: string;
   }): Promise<BulkDownloadPlan> {
     const owner = await this.catalog.findOwnerBySlug(args.slug);
     if (!owner) throw new NotFoundException(`dataset "${args.slug}" not found`);
@@ -146,6 +149,7 @@ export class BulkDownloadService {
         s3Bucket: true,
         s3Key: true,
         contentSizeBytes: true,
+        contentHash: true,
       },
       // Stable archive ordering — reruns produce the same layout, which
       // also makes the `-2`/`-3` de-duplication suffixes deterministic.
@@ -157,6 +161,7 @@ export class BulkDownloadService {
       s3Bucket: string | null;
       s3Key: string | null;
       contentSizeBytes: bigint | null;
+      contentHash?: string | null;
     }>;
 
     // ADR-0026: held DICOM files go into the archive of their host and
@@ -170,6 +175,10 @@ export class BulkDownloadService {
 
     const taken = new Set<string>();
     const entries: BulkDownloadEntry[] = [];
+    // For the manifest in the archive (#826): each file it ships, by
+    // Croissant @id, under its name in the archive, with its checksum.
+    const localFiles = new Map<string, string>();
+    const checksums = new Map<string, string>();
     let totalBytes = 0;
     let unknownSizeCount = 0;
 
@@ -189,6 +198,8 @@ export class BulkDownloadService {
       if (sizeBytes === null) unknownSizeCount += 1;
       else totalBytes += sizeBytes;
 
+      localFiles.set(row.croissantId, filename);
+      if (row.contentHash) checksums.set(row.croissantId, row.contentHash.toLowerCase());
       entries.push({
         distributionId: row.id,
         filename,
@@ -233,7 +244,13 @@ export class BulkDownloadService {
       slug: dataset.slug,
       datasetName: manifestString(version.croissant, 'name') ?? dataset.slug,
       version: version.version,
-      croissant: withoutHeldDistributions(version.croissant, held),
+      // Loadable from the unpacked folder (#826): mlcroissant reads a
+      // contentUrl without a scheme as a file next to the manifest.
+      croissant: toLoadableManifest(
+        withoutHeldDistributions(version.croissant, held),
+        args.origin ?? 'https://oci.ai4h.net',
+        { localFiles, checksums },
+      ),
       includeManifest: args.includeManifest,
       entries,
       totalBytes,

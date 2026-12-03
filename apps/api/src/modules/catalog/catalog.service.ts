@@ -9,7 +9,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@oci/database';
-import { validate as validateCroissant, extractDuoTerms, extractModalities } from '@oci/croissant';
+import {
+  validate as validateCroissant,
+  extractDuoTerms,
+  extractModalities,
+  toLoadableManifest,
+} from '@oci/croissant';
 import type {
   AccessTier,
   CommercialUseTerms,
@@ -269,6 +274,28 @@ export class CatalogService {
       throw new NotFoundException(`dataset "${slug}" has no published manifest yet`);
     }
     return ds.croissant;
+  }
+
+  /**
+   * The manifest as the Croissant loaders read it (#826): `manifest` through
+   * `toLoadableManifest`, with the sha256 of the files the platform hosts
+   * for the ones the manifest gives no checksum for. What `GET
+   * …/croissant` serves. The stored manifest and its hash are unchanged.
+   */
+  async loadableManifest(
+    slug: DatasetSlug,
+    origin: string,
+    user?: CognitoAccessTokenPayload,
+  ): Promise<unknown> {
+    const ds = await this.detail(slug, user);
+    if (!ds.croissant) {
+      throw new NotFoundException(`dataset "${slug}" has no published manifest yet`);
+    }
+    const checksums = new Map<string, string>();
+    for (const d of ds.distributions) {
+      if (d.contentHash) checksums.set(d.croissantId, d.contentHash.toLowerCase());
+    }
+    return toLoadableManifest(ds.croissant, origin, { checksums });
   }
 
   async create(req: CreateDatasetRequest, user: CognitoAccessTokenPayload): Promise<DatasetDetail> {

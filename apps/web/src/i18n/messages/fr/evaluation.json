@@ -131,6 +131,17 @@
       "fillIn": "Dans la colonne label, saisissez 1 lorsque l’anomalie est présente ({positive}) et 0 lorsqu’elle est absente.",
       "scoreHint": "La colonne score est facultative : c’est la confiance du modèle dans la présence de l’anomalie, un nombre de 0 à 1, par exemple 0,83. Donnez-la pour chaque élément et le résultat comprendra une ASC ; laissez-la vide et l’élément sera noté sur sa seule étiquette.",
       "templateDescription": "Un fichier tableur avec une ligne pour chacun des {items} de cette tâche, une colonne vide pour vos étiquettes et une colonne facultative pour les scores."
+    },
+    "twoClass": {
+      "title": "Sensibilité et spécificité",
+      "description": "Cette tâche a deux classes : son résultat se lit donc aussi comme un test diagnostique, la classe 1 étant positive et la classe 0 négative. La sensibilité est le rappel de la classe 1, la spécificité le rappel de la classe 0, la valeur prédictive positive la précision de la classe 1 et la valeur prédictive négative la précision de la classe 0. Les effectifs sont retrouvés exactement à partir des résultats par classe ; chaque taux est accompagné de son intervalle de confiance à 95 % (méthode de Wilson).",
+      "sensitivity": "Le rappel de la classe 1 : parmi les éléments positifs (classe 1), la part à laquelle ce fichier a donné l’étiquette 1.",
+      "specificity": "Le rappel de la classe 0 : parmi les éléments négatifs (classe 0), la part à laquelle ce fichier a donné l’étiquette 0.",
+      "positivePredictiveValue": "La précision de la classe 1 : parmi les éléments auxquels ce fichier a donné l’étiquette 1, la part réellement positive. Dépend de la fréquence de l’anomalie dans cet ensemble.",
+      "negativePredictiveValue": "La précision de la classe 0 : parmi les éléments auxquels ce fichier a donné l’étiquette 0, la part réellement négative. Dépend de la fréquence de l’anomalie dans cet ensemble.",
+      "positive": "Positif : classe 1",
+      "negative": "Négatif : classe 0",
+      "countsLabel": "Effectifs des éléments notés selon la classe de référence et la classe soumise"
     }
   },
   "formatReport": {
