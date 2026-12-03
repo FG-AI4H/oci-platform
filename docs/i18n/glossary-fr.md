@@ -190,12 +190,18 @@ Added with the evaluation pages. Every row is a draft.
 | Counts (the 2 × 2 table)                                                 | Effectifs                                                                          | new    |          |
 | Not estimable / not reported                                             | Non estimable / non communiqué                                                     | new    |          |
 | Subgroup / results by subgroup                                           | Sous-groupe / résultats par sous-groupe                                            | new    |          |
+| Sex / female / male (the workshop task’s subgroup labels¹, #880)         | Sexe / femme / homme                                                               | new    |          |
+| Age band: 18 to 39, 40 to 59, 60 and over (the same¹)                    | Tranche d’âge : 18 à 39 ans, 40 à 59 ans, 60 ans et plus                           | new    |          |
 | Withheld (a figure or group not published)                               | Masqué                                                                             | new    |          |
 | n/a (in a table cell)                                                    | n.d.                                                                               | new    |          |
 | Percentage points (difference)                                           | Points de pourcentage, « pts »                                                     | new    |          |
 | Published / provisional / withdrawn / retracted / before method versions | Publié / provisoire / retiré / rétracté / avant les versions de méthode (a result) | new    |          |
 | Before method versions (a result with no method version)                 | Avant les versions de méthode                                                      | new    |          |
 | Quota: resets on                                                         | Remise à zéro le                                                                   | new    |          |
+
+¹ Task data, not interface strings: a task’s author declares its subgroup labels and their
+translations with the task. The workshop task’s are set in `scripts/radiology-workshop/content.ts`
+(`subgroupFields`), not in the message files.
 
 ## Evaluation methods and their review
 

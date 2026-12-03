@@ -465,6 +465,40 @@ describe.skipIf(!dockerAvailable)(
         expect(await lines()).toEqual(before);
       });
 
+      it('get the French translations of their labels once on a task seeded before #880', async () => {
+        const seeded = await prisma.evaluationTask.findUniqueOrThrow({ where: { slug: TASK } });
+        // The fields as first seeded: the same keys, values and labels, no translations.
+        const untranslated = (
+          seeded.subgroupFields as {
+            translations?: unknown;
+            values: { translations?: unknown }[];
+          }[]
+        ).map(({ translations: _field, values, ...field }) => ({
+          ...field,
+          values: values.map(({ translations: _value, ...value }) => value),
+        }));
+        await prisma.evaluationTask.update({
+          where: { slug: TASK },
+          data: { subgroupFields: untranslated },
+        });
+        replaySeedFile(db.url, profileSql);
+        const task = await prisma.evaluationTask.findUniqueOrThrow({ where: { slug: TASK } });
+        expect(task.subgroupFields).toEqual(seeded.subgroupFields);
+        const fields = task.subgroupFields as {
+          translations: { fr: string };
+          values: { translations: { fr: string } }[];
+        }[];
+        expect(
+          fields.map((f) => [f.translations.fr, f.values.map((v) => v.translations.fr)]),
+        ).toEqual([
+          ['Sexe', ['Femme', 'Homme']],
+          ['Tranche d’âge', ['18 à 39 ans', '40 à 59 ans', '60 ans et plus']],
+        ]);
+        const before = await lines();
+        replaySeedFile(db.url, profileSql);
+        expect(await lines()).toEqual(before);
+      });
+
       it('fail the seed, naming item ids only, when the stored values differ', async () => {
         const task = await prisma.evaluationTask.findUniqueOrThrow({ where: { slug: TASK } });
         const stored = task.subgroupValues as Record<string, { sex: string; ageBand: string }>;
@@ -626,6 +660,14 @@ describe.skipIf(!dockerAvailable)(
         const bySex = { accuracy: 0.9, items: 100 };
         expect(accuracyBy(a, 'sex')).toEqual({ F: bySex, M: bySex });
         expect(accuracyBy(b, 'sex')).toEqual({ F: bySex, M: bySex });
+        // #880: each label carries its French translation, for the French interface.
+        const band = b.subgroups?.fields.find((f) => f.key === 'ageBand');
+        expect(band?.translations).toEqual({ fr: 'Tranche d’âge' });
+        expect(band?.cells.map((c) => c.translations?.fr)).toEqual([
+          '18 à 39 ans',
+          '40 à 59 ans',
+          '60 ans et plus',
+        ]);
       });
 
       it('model C is refused by the format check, with what to fix', async () => {

@@ -7,6 +7,7 @@ import type {
   TaskKindScores,
 } from '@oci/shared-types';
 import type { Formatters } from '../../../../../../i18n/format';
+import { subgroupLabel } from '../../../../../../components/evaluation/subgroup-label';
 
 /**
  * The evidence summary's figures as the page prints them (#652): which
@@ -295,7 +296,8 @@ export function subgroupViews(
   const overallCount = scoredItems(scores);
   return results.fields.map((field) => ({
     key: field.key,
-    label: field.label,
+    // The task's own words, in the interface language when it gives one (#880).
+    label: subgroupLabel(field, f.locale),
     columns,
     rows: [
       {
@@ -308,10 +310,16 @@ export function subgroupViews(
       ...field.cells.map(
         (cell): SubgroupRowView =>
           cell.status === 'SUPPRESSED'
-            ? { key: cell.value, label: cell.label, kind: 'suppressed', items: null, figures: [] }
+            ? {
+                key: cell.value,
+                label: subgroupLabel(cell, f.locale),
+                kind: 'suppressed',
+                items: null,
+                figures: [],
+              }
             : {
                 key: cell.value,
-                label: cell.label,
+                label: subgroupLabel(cell, f.locale),
                 kind: 'group',
                 items: {
                   scored: f.number(cell.scoredCount),

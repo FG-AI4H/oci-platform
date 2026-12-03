@@ -42,6 +42,7 @@ import {
   ReviewStatusBadge,
 } from '../../../components/evaluation/review-status-badge';
 import { getEvaluationI18n } from '../../../components/evaluation/server-i18n';
+import { subgroupLabel } from '../../../components/evaluation/subgroup-label';
 
 /**
  * Evaluation task detail (ADR-0017, Phase C-lite). Anonymous —
@@ -272,7 +273,9 @@ export default async function EvaluationTaskDetailPage({
                 {hasSubgroups ? (
                   <DefinitionItem term={i18n.t('subgroup.task.fieldsTerm')}>
                     {i18n.t('subgroup.task.fields', {
-                      list: detail.subgroupFields.map((sf) => sf.label.toLowerCase()).join(', '),
+                      list: detail.subgroupFields
+                        .map((sf) => subgroupLabel(sf, f.locale).toLowerCase())
+                        .join(', '),
                     })}
                   </DefinitionItem>
                 ) : null}
