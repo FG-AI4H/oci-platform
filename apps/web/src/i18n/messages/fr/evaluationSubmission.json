@@ -45,7 +45,14 @@
     "recall": "Rappel",
     "f1": "F1",
     "items": "Éléments",
-    "notApplicable": "Sans objet : aucun élément de cette classe"
+    "notApplicable": "Sans objet : aucun élément de cette classe",
+    "twoClassNote": "Avec deux classes, le rappel de la classe 1 est la sensibilité et le rappel de la classe 0 la spécificité ; la précision de la classe 1 est la valeur prédictive positive (VPP) et celle de la classe 0 la valeur prédictive négative (VPN). Chaque ligne l’indique.",
+    "role": {
+      "sensitivity": "sensibilité",
+      "specificity": "spécificité",
+      "positivePredictiveValue": "VPP",
+      "negativePredictiveValue": "VPN"
+    }
   },
   "method": {
     "title": "Méthode d’évaluation",

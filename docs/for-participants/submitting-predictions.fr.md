@@ -85,7 +85,18 @@ Sous chaque taux :
 
 La carte « Effectifs » montre les quatre cases dont viennent ces taux : vrais positifs, faux négatifs, faux positifs, vrais négatifs. Pour une tâche de gradation, la mesure principale est le « Kappa pondéré (QWK) », l’accord avec les grades de référence.
 
-La carte « Résultats par sous-groupe », quand la tâche en a, donne les mêmes mesures par groupe de patients. Les petits groupes n’y sont pas montrés : voir [Lire une synthèse des preuves](../for-governance/reading-an-evidence-summary.fr.md#5-résultats-par-sous-groupe).
+**Tâche de classification à deux classes.** Quand les classes sont 0 et 1, comme pour `nih-chestxray14-finding` (0 : anomalie absente, 1 : présente), la carte « Métriques » donne « F1 macro », « Exactitude équilibrée », « Exactitude », « F1 micro » et « Couverture ». La carte « Sensibilité et spécificité », au-dessus de « Résultats par classe », lit le même résultat comme un test diagnostique, la classe 1 étant positive :
+
+| Mesure                               | Dans « Résultats par classe »                      |
+| ------------------------------------ | -------------------------------------------------- |
+| « Sensibilité »                      | le « Rappel » de la classe 1, noté « sensibilité » |
+| « Spécificité »                      | le « Rappel » de la classe 0, noté « spécificité » |
+| « Valeur prédictive positive (VPP) » | la « Précision » de la classe 1, notée « VPP »     |
+| « Valeur prédictive négative (VPN) » | la « Précision » de la classe 0, notée « VPN »     |
+
+Chaque taux a son « IC 95 % » et ses effectifs, par exemple _45 sur 60_. Sous les quatre taux, un tableau croise « Positif : classe 1 » et « Négatif : classe 0 » : vrais positifs, faux négatifs, faux positifs, vrais négatifs. Dans « Résultats par classe », la mention est écrite sous le chiffre : « sensibilité » sous le « Rappel » de la classe 1, « spécificité » sous celui de la classe 0. Si les effectifs ne peuvent pas être retrouvés exactement à partir du résultat par classe, la carte « Sensibilité et spécificité » n’apparaît pas ; les mentions du tableau restent.
+
+La carte « Résultats par sous-groupe », quand la tâche en a, donne les mêmes mesures par groupe de patients. Les petits groupes n’y sont pas montrés : voir [Lire une synthèse des preuves](../for-governance/reading-an-evidence-summary.fr.md#5-résultats-par-sous-groupe).
 
 Ces mesures se comparent aux autres résultats de la même tâche, et d’aucune autre.
 
