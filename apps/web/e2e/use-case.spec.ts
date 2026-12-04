@@ -34,6 +34,15 @@ async function signInAs(page: Page, user: string, roles: string) {
   await expect(page).toHaveURL(/\/(dashboard)?$/);
 }
 
+test('the use-case page is linked from the footer of every page', async ({ page }) => {
+  await page.goto('/catalog');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Find by use case' }).click();
+  await expect(page).toHaveURL(/\/use-case$/);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Start from a use case' }),
+  ).toBeVisible();
+});
+
 test('the same dataset is compatible for research and in conflict for a commercial use', async ({
   page,
 }) => {
