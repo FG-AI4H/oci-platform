@@ -30,3 +30,7 @@ export type CognitoAccessToken = {
   token_use: 'access';
   exp: number;
 };
+
+// Signed Sandbox artefacts: model packages and results snapshots (ADR-0023, #630).
+export { verifySignedArtefact } from './signed-artefact.js';
+export type { SignedArtefactJwks, SignedArtefactVerification } from './signed-artefact.js';

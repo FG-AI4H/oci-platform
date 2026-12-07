@@ -12,6 +12,7 @@ WORKDIR /repo
 RUN corepack enable
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml turbo.json ./
 COPY apps/web/package.json apps/web/
+COPY packages/audit/package.json packages/audit/
 COPY packages/auth/package.json packages/auth/
 COPY packages/croissant/package.json packages/croissant/
 COPY packages/database/package.json packages/database/
@@ -31,6 +32,7 @@ COPY packages packages
 COPY apps/web apps/web
 RUN pnpm --filter @oci/shared-types build \
  && pnpm --filter @oci/croissant build \
+ && pnpm --filter @oci/audit build \
  && pnpm --filter @oci/auth build \
  && pnpm --filter @oci/ui build \
  && pnpm --filter @oci/web build

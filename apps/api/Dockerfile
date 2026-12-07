@@ -34,9 +34,9 @@ COPY packages packages
 COPY apps/api apps/api
 RUN pnpm --filter @oci/database build \
  && pnpm --filter @oci/shared-types build \
+ && pnpm --filter @oci/audit build \
  && pnpm --filter @oci/auth build \
  && pnpm --filter @oci/croissant build \
- && pnpm --filter @oci/audit build \
  && pnpm --filter @oci/annotation-quality build \
  && pnpm --filter @oci/dicom build \
  && pnpm --filter @oci/api build \

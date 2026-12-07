@@ -5361,3 +5361,32 @@ export const tokens = {
   /** Phase E will add: DMXP transaction envelope, FederatedConnector */
   /** PR E.2 will add: RemoteDataset, ListDatasetsQuery.source */
 };
+
+// AI for Good Sandbox model package, profile aiforgood-sandbox-model-package/0.1
+// (ADR-0023, #630): the contract both issuing platforms are tested against.
+export {
+  SANDBOX_MODEL_PACKAGE_PROFILE,
+  SANDBOX_MODEL_PACKAGE_SECTIONS,
+  SandboxAssuranceResultSchema,
+  SandboxAssuranceSectionSchema,
+  SandboxDataAndLineageSectionSchema,
+  SandboxEvaluationDatasetRefSchema,
+  SandboxInterfacesSectionSchema,
+  SandboxModelPackageSchema,
+  SandboxModelPackageStatusSchema,
+  SandboxModelSectionSchema,
+  SandboxOperationsSectionSchema,
+  SandboxRightsAndTrustSectionSchema,
+  SandboxRuntimeSectionSchema,
+  SandboxSignatureSchema,
+  SandboxSovereigntySectionSchema,
+  SandboxTrainingDatasetRefSchema,
+  UnsignedSandboxModelPackageSchema,
+  sandboxModelPackageJsonSchema,
+} from './sandbox-model-package.js';
+export type {
+  SandboxModelPackage,
+  SandboxModelPackageStatus,
+  SandboxSignature,
+  UnsignedSandboxModelPackage,
+} from './sandbox-model-package.js';
