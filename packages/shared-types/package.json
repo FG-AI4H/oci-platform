@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
-    "clean": "rm -rf dist .turbo tsconfig.tsbuildinfo"
+    "clean": "rm -rf dist .turbo tsconfig.tsbuildinfo",
+    "schema:write": "tsc -p tsconfig.json && node scripts/write-json-schemas.mjs && prettier --write schemas"
   },
   "dependencies": {
     "zod": "^4.6.7"

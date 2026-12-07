@@ -1,0 +1,76 @@
+{
+  "profile": "aiforgood-sandbox-model-package/0.1",
+  "@context": { "@vocab": "https://schema.org/", "cr": "http://mlcommons.org/croissant/" },
+  "@type": "SoftwareApplication",
+  "id": "https://issuer.example/api/public/model-packages/42/",
+  "status": "published",
+  "issuedAt": "2026-11-20T09:30:00.000000+00:00",
+  "model": {
+    "name": "Chest X-ray triage baseline",
+    "version": "1.0.0",
+    "summary": "Example package for tests. Not a real model.",
+    "artefactRef": "https://models.example/chest-xr-triage/1.0.0",
+    "challenge": {
+      "id": 7,
+      "title": "Example chest X-ray challenge",
+      "url": "https://issuer.example/web/challenges/challenge-page/7"
+    },
+    "team": "Example team"
+  },
+  "runtime": {
+    "imageDigest": "sha256:4f1c2a7e9b3d5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcd",
+    "cpu": 2,
+    "memoryMb": 4096,
+    "gpu": 0,
+    "sbomRef": null
+  },
+  "interfaces": { "ioSchemaRef": "predictions file", "submissionFormat": "predictions file" },
+  "dataAndLineage": {
+    "trainingDatasets": [
+      {
+        "@id": "https://data.example/datasets/chest-xr/croissant.json",
+        "manifestSha256": "9a8b7c6d5e4f30211203f4e5d6c7b8a90a1b2c3d4e5f60718293a4b5c6d7e8f9"
+      }
+    ],
+    "evaluationDatasets": [
+      {
+        "phase": "Final",
+        "datasetSplit": "Test",
+        "testAnnotationSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      }
+    ]
+  },
+  "rightsAndTrust": {
+    "licence": "Apache-2.0",
+    "provider": "Example team",
+    "signedBy": "Example issuer",
+    "jwks": "https://issuer.example/.well-known/jwks.json"
+  },
+  "assurance": {
+    "route": "evalai-worker",
+    "results": [
+      {
+        "phase": "Final",
+        "datasetSplit": "Test",
+        "phaseSplitId": 12,
+        "labels": ["AUROC", "Sensitivity"],
+        "values": { "AUROC": 0.912, "Sensitivity": 0.87 },
+        "rank": 1,
+        "scoredAt": "2026-11-18T14:02:11+00:00",
+        "evaluationScriptSha256": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+        "testAnnotationSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "submissionId": 1234
+      }
+    ],
+    "provisional": false
+  },
+  "operations": {
+    "deployment": null,
+    "monitoring": null,
+    "note": "Operated by the provider; the platform evaluates and attests only."
+  },
+  "sovereignty": {
+    "jurisdictions": ["CH", "EU"],
+    "transferLimits": "Training data may not leave the EU."
+  }
+}

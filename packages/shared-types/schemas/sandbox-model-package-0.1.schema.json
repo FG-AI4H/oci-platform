@@ -1,0 +1,454 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "profile": {
+      "type": "string",
+      "const": "aiforgood-sandbox-model-package/0.1"
+    },
+    "@context": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "@type": {
+      "type": "string",
+      "const": "SoftwareApplication"
+    },
+    "id": {
+      "type": "string",
+      "format": "uri"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["published", "withdrawn"]
+    },
+    "issuedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string"
+        },
+        "artefactRef": {
+          "type": "string",
+          "format": "uri"
+        },
+        "challenge": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              ]
+            },
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "required": ["id", "title", "url"]
+        },
+        "team": {
+          "type": "string"
+        }
+      },
+      "required": ["name", "version", "summary", "artefactRef", "challenge", "team"]
+    },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "imageDigest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cpu": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "memoryMb": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gpu": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sbomRef": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["imageDigest", "cpu", "memoryMb", "gpu", "sbomRef"]
+    },
+    "interfaces": {
+      "type": "object",
+      "properties": {
+        "ioSchemaRef": {
+          "type": ["string", "null"]
+        },
+        "submissionFormat": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["ioSchemaRef", "submissionFormat"]
+    },
+    "dataAndLineage": {
+      "type": "object",
+      "properties": {
+        "trainingDatasets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "@id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "manifestSha256": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": ["@id", "manifestSha256"]
+          }
+        },
+        "evaluationDatasets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "phase": {
+                "type": "string"
+              },
+              "datasetSplit": {
+                "type": "string"
+              },
+              "testAnnotationSha256": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": ["phase", "datasetSplit", "testAnnotationSha256"]
+          }
+        }
+      },
+      "required": ["trainingDatasets", "evaluationDatasets"]
+    },
+    "rightsAndTrust": {
+      "type": "object",
+      "properties": {
+        "licence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider": {
+          "type": "string"
+        },
+        "signedBy": {
+          "type": "string"
+        },
+        "jwks": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": ["licence", "provider", "signedBy"]
+    },
+    "assurance": {
+      "type": "object",
+      "properties": {
+        "route": {
+          "type": "string",
+          "minLength": 1
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "phase": {
+                "type": "string"
+              },
+              "datasetSplit": {
+                "type": "string"
+              },
+              "phaseSplitId": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                ]
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "values": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": ["number", "string", "null"]
+                }
+              },
+              "rank": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "scoredAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "evaluationScriptSha256": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "testAnnotationSha256": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "submissionId": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                ]
+              }
+            },
+            "required": [
+              "phase",
+              "datasetSplit",
+              "phaseSplitId",
+              "labels",
+              "values",
+              "rank",
+              "scoredAt",
+              "evaluationScriptSha256",
+              "testAnnotationSha256",
+              "submissionId"
+            ]
+          }
+        },
+        "provisional": {
+          "type": "boolean"
+        }
+      },
+      "required": ["route", "results", "provisional"]
+    },
+    "operations": {
+      "type": "object",
+      "properties": {
+        "deployment": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "monitoring": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": ["deployment", "monitoring", "note"]
+    },
+    "sovereignty": {
+      "type": "object",
+      "properties": {
+        "jurisdictions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "transferLimits": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["jurisdictions", "transferLimits"]
+    },
+    "signature": {
+      "type": "object",
+      "properties": {
+        "alg": {
+          "type": "string",
+          "const": "ES256"
+        },
+        "kid": {
+          "type": "string",
+          "minLength": 1
+        },
+        "jws": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
+        },
+        "jcs_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": ["alg", "kid", "jws", "jcs_sha256"]
+    }
+  },
+  "required": [
+    "profile",
+    "@context",
+    "@type",
+    "id",
+    "status",
+    "issuedAt",
+    "model",
+    "runtime",
+    "interfaces",
+    "dataAndLineage",
+    "rightsAndTrust",
+    "assurance",
+    "operations",
+    "sovereignty",
+    "signature"
+  ],
+  "$id": "https://oci.ai4h.net/schemas/sandbox-model-package-0.1.schema.json",
+  "title": "AI for Good Sandbox model package (aiforgood-sandbox-model-package/0.1)",
+  "description": "A signed model package in the AI for Good Sandbox profile. The signature is an ES256 compact JWS over the RFC 8785 canonical form of the package without its signature member."
+}

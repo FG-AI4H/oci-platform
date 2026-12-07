@@ -27,3 +27,5 @@ __pycache__/
 
 # Tool config files (no parser)
 .trivyignore
+# Signed by the AI for Good challenge platform (#630): keep the exact bytes it served
+packages/shared-types/fixtures/sandbox-model-package/fork-*.json
