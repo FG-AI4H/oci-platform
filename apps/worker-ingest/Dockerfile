@@ -14,6 +14,7 @@ COPY apps/worker-ingest/package.json apps/worker-ingest/
 COPY packages/croissant/package.json packages/croissant/
 COPY packages/database/package.json packages/database/
 COPY packages/shared-types/package.json packages/shared-types/
+COPY packages/audit/package.json packages/audit/
 COPY packages/auth/package.json packages/auth/
 COPY packages/ui/package.json packages/ui/
 COPY packages/eslint-config/package.json packages/eslint-config/
