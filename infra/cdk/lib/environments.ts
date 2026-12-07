@@ -1,4 +1,5 @@
 import * as cdk from 'aws-cdk-lib';
+import type { CapacityWindow } from './capacity-window.js';
 
 export type EnvName = 'dev' | 'int' | 'prod';
 
@@ -15,7 +16,17 @@ export interface OciEnvConfig {
     deletionProtection: boolean;
   };
   /** ECS Fargate scaling */
-  fargate: { minTasks: number; maxTasks: number; cpu: number; memory: number };
+  fargate: {
+    minTasks: number;
+    maxTasks: number;
+    cpu: number;
+    memory: number;
+    /**
+     * Periods with more API and web tasks than usual, applied by scheduled
+     * actions (see `capacity-window.ts`). Empty outside an event.
+     */
+    capacityWindows: readonly CapacityWindow[];
+  };
   /**
    * Sealed-execution runner (`apps/worker-eval`, ADR-0018 Mode 2). Sizes the
    * runner task and defines the operational envelope the SQS visibility
@@ -127,7 +138,28 @@ const ENVIRONMENTS: Record<EnvName, Omit<OciEnvConfig, 'envName'>> = {
     // when the data is non-prod. To tear the stack down intentionally, flip
     // this to false via a one-shot CDK deploy first, then `cdk destroy`.
     aurora: { minCapacity: 0.5, maxCapacity: 2, multiAz: false, deletionProtection: true },
-    fargate: { minTasks: 1, maxTasks: 2, cpu: 512, memory: 1024 },
+    fargate: {
+      minTasks: 1,
+      maxTasks: 2,
+      cpu: 512,
+      memory: 1024,
+      // December 2026 radiology workshop (#849): rehearsal on 9 December,
+      // the workshop on 17 and 18, with about 25 people signed in at once.
+      // Measured on dev on 7 December with the lighter dataset page: 25
+      // simultaneous loads of the workshop dataset page took 2.5 to 3.3 s
+      // (median) on one task, against 0.34 s on a local production build.
+      // Three tasks of each service, four at most, from 8 to 18 December;
+      // remove this entry after the workshop.
+      capacityWindows: [
+        {
+          name: 'workshop-2026-12',
+          firstDay: '2026-12-08',
+          lastDay: '2026-12-18',
+          minTasks: 3,
+          maxTasks: 4,
+        },
+      ],
+    },
     // Sealed execution on dev carries the IDRiD demo slice and the
     // malicious-image test matrix. `maxRunSeconds` is deliberately the same
     // 1800 s as the API-side platform default
@@ -164,7 +196,7 @@ const ENVIRONMENTS: Record<EnvName, Omit<OciEnvConfig, 'envName'>> = {
     domainName: 'int.oci.ai4h.net',
     removalPolicy: cdk.RemovalPolicy.SNAPSHOT,
     aurora: { minCapacity: 0.5, maxCapacity: 4, multiAz: true, deletionProtection: true },
-    fargate: { minTasks: 2, maxTasks: 4, cpu: 1024, memory: 2048 },
+    fargate: { minTasks: 2, maxTasks: 4, cpu: 1024, memory: 2048, capacityWindows: [] },
     // int rehearses the real challenge envelope at the platform default run
     // cap, with prod's double sizing for the runner itself.
     evalRunner: {
@@ -191,7 +223,7 @@ const ENVIRONMENTS: Record<EnvName, Omit<OciEnvConfig, 'envName'>> = {
     domainName: 'oci.ai4h.net',
     removalPolicy: cdk.RemovalPolicy.RETAIN,
     aurora: { minCapacity: 1, maxCapacity: 16, multiAz: true, deletionProtection: true },
-    fargate: { minTasks: 3, maxTasks: 12, cpu: 2048, memory: 4096 },
+    fargate: { minTasks: 3, maxTasks: 12, cpu: 2048, memory: 4096, capacityWindows: [] },
     // prod carries competitive submissions: an hour of wall clock, 6 GiB and
     // 2 vCPU for the participant container, 2 GiB left for the runner. The
     // derived visibility timeout (3600 + 600 pull + 120 outbox = 4320 s) is

@@ -19,6 +19,7 @@ import * as wafv2 from 'aws-cdk-lib/aws-wafv2';
 import { Construct } from 'constructs';
 import { NagSuppressions } from 'cdk-nag';
 import type { OciEnvConfig } from './environments.js';
+import { applyCapacityWindows } from './capacity-window.js';
 
 /**
  * Rules of the AWS managed core rule set whose action this web ACL changes
@@ -423,6 +424,7 @@ export class ApiStack extends cdk.Stack {
       targetGroup: fargate.targetGroup,
       requestsPerTarget: 1000,
     });
+    applyCapacityWindows(scaling, props.cfg.fargate.capacityWindows, props.cfg.fargate);
 
     // DB connectivity (network only — IAM database auth is wired in Phase A2
     // via a separate stack to avoid creating a cycle between data + api).

@@ -10,6 +10,7 @@ import { Construct } from 'constructs';
 import { NagSuppressions } from 'cdk-nag';
 import { grantGuardDutyAgentEcrPull } from './api-stack.js';
 import type { OciEnvConfig } from './environments.js';
+import { applyCapacityWindows } from './capacity-window.js';
 
 export interface WebStackProps extends cdk.StackProps {
   cfg: OciEnvConfig;
@@ -152,6 +153,7 @@ export class WebStack extends cdk.Stack {
     });
     scaling.scaleOnCpuUtilization('CpuScaling', { targetUtilizationPercent: 60 });
     scaling.scaleOnMemoryUtilization('MemoryScaling', { targetUtilizationPercent: 70 });
+    applyCapacityWindows(scaling, props.cfg.fargate.capacityWindows, props.cfg.fargate);
 
     // Web target group on port 3000 with a root health check (the Next.js
     // home page returns 200; no dedicated /health route on the web side).
