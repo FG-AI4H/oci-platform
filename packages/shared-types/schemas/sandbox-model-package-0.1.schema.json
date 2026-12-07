@@ -243,7 +243,9 @@
       "properties": {
         "route": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "How the scores were produced. Free text in profile 0.1. Known values: \"evalai-worker\" and \"remote-worker\" (AI for Good challenge platform), \"oci-sealed\" (OCI). A host may set another value.",
+          "examples": ["evalai-worker", "remote-worker", "oci-sealed"]
         },
         "results": {
           "type": "array",

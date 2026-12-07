@@ -112,11 +112,17 @@ export const SandboxAssuranceResultSchema = z.object({
 
 export const SandboxAssuranceSectionSchema = z.object({
   /**
-   * How the scores were produced. The fork emits `evalai-worker` or
-   * `remote-worker` unless the host set another route; OCI will use
-   * `oci-sealed` (#586). Free text, so a new route doesn't break verification.
+   * How the scores were produced. Free text in 0.1, so a new route doesn't
+   * break verification; a later profile version may close the list.
    */
-  route: z.string().min(1),
+  route: z
+    .string()
+    .min(1)
+    .meta({
+      description:
+        'How the scores were produced. Free text in profile 0.1. Known values: "evalai-worker" and "remote-worker" (AI for Good challenge platform), "oci-sealed" (OCI). A host may set another value.',
+      examples: ['evalai-worker', 'remote-worker', 'oci-sealed'],
+    }),
   results: z.array(SandboxAssuranceResultSchema),
   /** True while the challenge has not ended (ADR-0019 D5). */
   provisional: z.boolean(),

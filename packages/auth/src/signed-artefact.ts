@@ -27,8 +27,18 @@ export interface SignedArtefactVerification {
   /** The signature is good and covers this exact document. */
   valid: boolean;
   /**
-   * The artefact says it has been withdrawn. Reported whatever the signature:
-   * a withdrawn artefact with a valid signature is valid **and** revoked.
+   * The artefact **itself** says it has been withdrawn (`status: "withdrawn"`).
+   * Reported whatever the signature: a withdrawn artefact with a valid
+   * signature is valid **and** revoked.
+   *
+   * This verifier is offline, so `false` does **not** mean the artefact is
+   * still published. A signed copy cannot revoke itself: the challenge
+   * platform doesn't re-sign on withdraw, and an old copy saying `published`
+   * stays valid forever. Whether an artefact has been withdrawn is a question
+   * for its issuer (on the challenge platform, HTTP 410 and
+   * `X-Package-Status: withdrawn` on `package.json`). That check belongs to
+   * the caller, e.g. the verify page (#631); ADR-0023 D6 is being amended to
+   * say so.
    */
   revoked: boolean;
   /** `signature.kid` as the artefact states it; null when absent. */
