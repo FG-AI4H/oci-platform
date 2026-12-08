@@ -215,11 +215,12 @@ describe.skipIf(!dockerAvailable)(
         replaySeedFile(db.url, profileSql);
 
         const dataset = await prisma.dataset.findUniqueOrThrow({ where: { slug: DATASET } });
-        expect([dataset.visibility, dataset.status, dataset.accessTier]).toEqual([
-          'PUBLIC',
-          'PUBLISHED',
-          'OPEN',
-        ]);
+        expect([
+          dataset.visibility,
+          dataset.status,
+          dataset.accessTier,
+          dataset.commercialUseTerms,
+        ]).toEqual(['PUBLIC', 'PUBLISHED', 'OPEN', 'CASE_BY_CASE']);
         const version = await prisma.datasetVersion.findFirstOrThrow({
           where: { datasetId: dataset.id },
         });
@@ -309,6 +310,22 @@ describe.skipIf(!dockerAvailable)(
       });
 
       it('changes no row when replayed', async () => {
+        const before = await lines();
+        replaySeedFile(db.url, profileSql);
+        expect(await lines()).toEqual(before);
+      });
+
+      it('stops claiming commercial use on a record seeded before #896, once', async () => {
+        // The record as the profile left it before #896: the NIH README states no terms.
+        await prisma.dataset.update({
+          where: { slug: DATASET },
+          data: { commercialUseTerms: 'OK' },
+        });
+
+        replaySeedFile(db.url, profileSql);
+        const dataset = await prisma.dataset.findUniqueOrThrow({ where: { slug: DATASET } });
+        expect(dataset.commercialUseTerms).toBe('CASE_BY_CASE');
+
         const before = await lines();
         replaySeedFile(db.url, profileSql);
         expect(await lines()).toEqual(before);
