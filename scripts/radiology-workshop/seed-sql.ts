@@ -191,7 +191,9 @@ BEGIN
     ${text(datasetName(selection))},
     ${text(datasetDescription(selection))},
     ${text(SEED_USER_ID)}, 'PUBLIC', 'PUBLISHED',
-    'OPEN', 'OK', ARRAY['X-ray'],
+    -- The NIH README states no terms of use, so commercial use is not
+    -- claimed: whoever wants it checks the source (#896).
+    'OPEN', 'CASE_BY_CASE', ARRAY['X-ray'],
     '1.1', payload, ARRAY['DUO_0000004']::text[], CURRENT_TIMESTAMP
   )
   ON CONFLICT (slug) DO UPDATE SET
@@ -200,8 +202,10 @@ BEGIN
     croissant = EXCLUDED.croissant,
     conformance_version = EXCLUDED.conformance_version,
     duo_terms = EXCLUDED.duo_terms,
+    commercial_use_terms = EXCLUDED.commercial_use_terms,
     updated_at = CURRENT_TIMESTAMP
-  WHERE "datasets".croissant IS DISTINCT FROM EXCLUDED.croissant
+  WHERE ("datasets".croissant IS DISTINCT FROM EXCLUDED.croissant
+      OR "datasets".commercial_use_terms IS DISTINCT FROM EXCLUDED.commercial_use_terms)
     -- Not once someone has published on top of the seed (#738).
     AND NOT EXISTS (
       SELECT 1 FROM "catalog"."dataset_versions" v

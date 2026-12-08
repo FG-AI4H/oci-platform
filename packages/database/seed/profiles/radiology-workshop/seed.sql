@@ -48,7 +48,9 @@ BEGIN
     'NIH ChestX-ray14: workshop slice (200 chest radiographs)',
     'A 200-image slice of the NIH ChestX-ray14 collection, prepared for the December 2026 radiology workshop: frontal chest radiographs of adults, one per patient, balanced by sex and age band, at most 1024 px on the longest side. The reference labels of the evaluation task are held by the evaluation service and are not published. The reference label (pleural effusion present or absent) is the one NIH mined from the radiology report by text processing. It is a weak label: nobody read the image to assign it. Source: https://nihcc.app.box.com/v/ChestXray-NIHCC. The images are provided by the NIH Clinical Center, which is the data provider. Cite: Xiaosong Wang, Yifan Peng, Le Lu, Zhiyong Lu, Mohammadhadi Bagheri, Ronald M. Summers. ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks on Weakly-Supervised Classification and Localization of Common Thorax Diseases. IEEE CVPR 2017, pp. 3462-3471.',
     '00000000-0000-4000-8000-000000000099', 'PUBLIC', 'PUBLISHED',
-    'OPEN', 'OK', ARRAY['X-ray'],
+    -- The NIH README states no terms of use, so commercial use is not
+    -- claimed: whoever wants it checks the source (#896).
+    'OPEN', 'CASE_BY_CASE', ARRAY['X-ray'],
     '1.1', payload, ARRAY['DUO_0000004']::text[], CURRENT_TIMESTAMP
   )
   ON CONFLICT (slug) DO UPDATE SET
@@ -57,8 +59,10 @@ BEGIN
     croissant = EXCLUDED.croissant,
     conformance_version = EXCLUDED.conformance_version,
     duo_terms = EXCLUDED.duo_terms,
+    commercial_use_terms = EXCLUDED.commercial_use_terms,
     updated_at = CURRENT_TIMESTAMP
-  WHERE "datasets".croissant IS DISTINCT FROM EXCLUDED.croissant
+  WHERE ("datasets".croissant IS DISTINCT FROM EXCLUDED.croissant
+      OR "datasets".commercial_use_terms IS DISTINCT FROM EXCLUDED.commercial_use_terms)
     -- Not once someone has published on top of the seed (#738).
     AND NOT EXISTS (
       SELECT 1 FROM "catalog"."dataset_versions" v
