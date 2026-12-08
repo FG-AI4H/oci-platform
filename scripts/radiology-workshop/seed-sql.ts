@@ -194,7 +194,7 @@ BEGIN
     -- The NIH README states no terms of use, so commercial use is not
     -- claimed: whoever wants it checks the source (#896).
     'OPEN', 'CASE_BY_CASE', ARRAY['X-ray'],
-    '1.1', payload, ARRAY['DUO_0000004']::text[], CURRENT_TIMESTAMP
+    '1.1', payload, ARRAY[]::text[], CURRENT_TIMESTAMP
   )
   ON CONFLICT (slug) DO UPDATE SET
     name = EXCLUDED.name,

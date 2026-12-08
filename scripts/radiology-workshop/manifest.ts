@@ -264,26 +264,11 @@ export function buildManifest(selection: Selection, bundled: readonly HostedFile
         name: 'OCI Platform (GI-AI4H): re-publisher of the workshop slice',
       },
     ],
-    'odrl:hasOffer': {
-      '@type': 'odrl:Offer',
-      '@id': '#offer-source-terms',
-      'odrl:permission': [
-        {
-          'odrl:action': ['odrl:use', 'odrl:distribute', 'odrl:derive'],
-          'odrl:target': DATASET_SLUG,
-          'odrl:duty': [{ 'odrl:action': 'odrl:attribute' }],
-        },
-      ],
-    },
-    'cr:consentCode': [
-      {
-        '@type': 'sc:DefinedTerm',
-        '@id': 'http://purl.obolibrary.org/obo/DUO_0000004',
-        termCode: 'DUO_0000004',
-        name: 'no restriction',
-        inDefinedTermSet: 'http://purl.obolibrary.org/obo/duo.owl',
-      },
-    ],
+    // No `odrl:hasOffer` and no `cr:consentCode` (#898): the README shipped in
+    // the source download states no terms of use, so the record neither
+    // offers a permission nor declares a data-use (DUO) term. What the source
+    // does ask for, a citation and an acknowledgement, is in `dct:rights`,
+    // `citeAs` and the description.
   };
 }
 
