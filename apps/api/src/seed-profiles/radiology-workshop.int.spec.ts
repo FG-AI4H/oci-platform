@@ -331,6 +331,53 @@ describe.skipIf(!dockerAvailable)(
         expect(await lines()).toEqual(before);
       });
 
+      it('declares no data-use term and offers no permission, on a record seeded before #898 too', async () => {
+        const stored = async () => {
+          const dataset = await prisma.dataset.findUniqueOrThrow({ where: { slug: DATASET } });
+          const version = await prisma.datasetVersion.findFirstOrThrow({
+            where: { datasetId: dataset.id },
+          });
+          return { dataset, version };
+        };
+        const claims = (manifest: unknown) =>
+          Object.keys(manifest as Record<string, unknown>).filter((key) =>
+            ['cr:consentCode', 'consentCode', 'odrl:hasOffer', 'hasOffer', 'usageInfo'].includes(
+              key,
+            ),
+          );
+
+        // What the seed writes: the NIH README states no terms of use.
+        const fresh = await stored();
+        expect(fresh.dataset.duoTerms).toEqual([]);
+        expect(claims(fresh.dataset.croissant)).toEqual([]);
+        expect(claims(fresh.version.croissant)).toEqual([]);
+
+        // The record as the profile left it before #898.
+        const before898 = {
+          ...(fresh.dataset.croissant as Record<string, unknown>),
+          'cr:consentCode': [{ '@type': 'sc:DefinedTerm', termCode: 'DUO_0000004' }],
+          'odrl:hasOffer': { '@type': 'odrl:Offer' },
+        };
+        await prisma.dataset.update({
+          where: { id: fresh.dataset.id },
+          data: { duoTerms: ['DUO_0000004'], croissant: before898 },
+        });
+        await prisma.datasetVersion.update({
+          where: { id: fresh.version.id },
+          data: { croissant: before898 },
+        });
+
+        replaySeedFile(db.url, profileSql);
+        const corrected = await stored();
+        expect(corrected.dataset.duoTerms).toEqual([]);
+        expect(claims(corrected.dataset.croissant)).toEqual([]);
+        expect(claims(corrected.version.croissant)).toEqual([]);
+
+        const before = await lines();
+        replaySeedFile(db.url, profileSql);
+        expect(await lines()).toEqual(before);
+      });
+
       it('gives a campaign seeded before #646 its labels and its reading tasks, once', async () => {
         // The campaign as the profile left it before #646: no labels, no task.
         const { id } = await prisma.annotationCampaign.findUniqueOrThrow({
