@@ -1,0 +1,15 @@
+{
+  "https://api.example.org": {
+    "keys": [
+      {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "qcqRn4uR-A22nE4RiYU4Sl4I2ONUBtZuhoY1CeneQ9Q",
+        "y": "Smr-qYsmTbc359SASNEQP8TeX5c55KQvAIGNXtN2xUs",
+        "kid": "iSpo9mXRsYIzpekoU8RrJ_Tk-43vs6pSl2CcO3ez6CE",
+        "use": "sig",
+        "alg": "ES256"
+      }
+    ]
+  }
+}

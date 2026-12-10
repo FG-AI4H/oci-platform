@@ -28,6 +28,7 @@ import { PredictionModule } from './modules/prediction/prediction.module.js';
 import { ToolsetModule } from './modules/toolset/toolset.module.js';
 import { ReportingModule } from './modules/reporting/reporting.module.js';
 import { UseCaseModule } from './modules/use-case/use-case.module.js';
+import { VerifyModule } from './modules/verify/verify.module.js';
 import { HealthController } from './health.controller.js';
 import { MeController } from './me/me.controller.js';
 
@@ -71,6 +72,8 @@ import { MeController } from './me/me.controller.js';
     ReportingModule,
     UseCaseModule,
     EvaluationModule,
+    // Verify signed Sandbox artefacts, public (#631).
+    VerifyModule,
     // Phase D: ReportingModule
   ],
   controllers: [HealthController, MeController],

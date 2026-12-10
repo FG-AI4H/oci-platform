@@ -43,6 +43,7 @@ import signIn from './en/signIn.json';
 import toolsetForm from './en/toolsetForm.json';
 import toolsets from './en/toolsets.json';
 import useCase from './en/useCase.json';
+import verify from './en/verify.json';
 
 const en = {
   AccessRequest: accessRequest,
@@ -82,6 +83,7 @@ const en = {
   ToolsetForm: toolsetForm,
   Toolsets: toolsets,
   UseCase: useCase,
+  Verify: verify,
 };
 
 export type Messages = typeof en;

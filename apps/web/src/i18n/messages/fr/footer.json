@@ -6,6 +6,7 @@
   "catalog": "Catalogue",
   "models": "Modèles",
   "toolsets": "Outils",
+  "verify": "Vérifier un artefact signé",
   "dashboard": "Tableau de bord",
   "resources": "Ressources",
   "help": "Aide",
