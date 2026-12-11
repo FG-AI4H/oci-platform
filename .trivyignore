@@ -45,6 +45,25 @@ CVE-2026-45447
 CVE-2026-84782
 
 # -----------------------------------------------------------------------------
+# libc6 (Debian 12 / distroless gcr.io/distroless/nodejs24-debian12)
+# Installed: 2.36-9+deb12u13    Fixed: 2.36-9+deb12u15
+# Added 2026-12-11 (#906): CVE-2026-136270 (libc6 HIGH), privilege escalation in
+# AT_SECURE programs through the OUTPUT_CHARSET environment variable.
+# Rationale: the flaw needs a program the loader runs in secure mode, that is a
+# setuid or setgid binary. The distroless base has none (0 of its 1788 files
+# carries either bit, checked 2026-12-11 on digest sha256:14d42e25…), it has no
+# shell, and every image built on it runs as uid 65532 (nonroot). Our images
+# add application files only. The migrate image is Alpine (musl) and is not
+# affected.
+# Why now: the fix is in Debian but not in the distroless base (still
+# 2.36-9+deb12u13 on 2026-12-11), and the HIGH gate was blocking every deploy,
+# including an urgent one during the December 2026 workshop.
+# Time-limited: the entry expires on 2027-01-11 and the finding blocks again
+# from that day. Remove it earlier if the scheduled suppression audit reports
+# that distroless ships the patch.
+CVE-2026-136270 exp:2027-01-11
+
+# -----------------------------------------------------------------------------
 # undici (npm) — image scan only (build-images), not the CI filesystem scan.
 # Installed: 6.26.0    Fixed: 6.27.0
 # CVE-2026-12151: DoS via unbounded memory growth over WebSocket.
