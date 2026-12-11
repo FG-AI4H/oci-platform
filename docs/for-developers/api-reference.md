@@ -19,6 +19,35 @@ Every `path` is checked against the generated OpenAPI document in `capabilities.
 
 This page is the human-readable summary. Fields and constraints are derived from the Zod schemas in `@oci/shared-types`; that package is the source of truth.
 
+## Verify a signed artefact (#631)
+
+### `POST /v2/verify`
+
+Checks a signed AI for Good Sandbox artefact, a model package (`aiforgood-sandbox-model-package/0.1`) or a frozen results snapshot (`aiforgood-results-snapshot/0.1`), from OCI or the AI for Good challenge platform. Public, no auth, `Cache-Control: no-store`, 10 requests per minute per client IP. The web page `/verify` calls it.
+
+Body (`VerifyArtefactRequestSchema`): exactly one of
+
+- `{ "document": { … } }`: the artefact's JSON, signature included, up to 1 MB;
+- `{ "url": "https://…" }`: where the issuer serves it. `https:` only, no user name or password, and its origin must be a trusted issuer.
+
+How it decides:
+
+1. **Issuer.** The origin of the document's `id`, if that origin is on the trusted-issuer list (`TRUSTED_ARTEFACT_ISSUERS`). A URL the document names (`jwks`, `rightsAndTrust.jwks`) is never followed.
+2. **Key set.** `<issuer>/.well-known/jwks.json`, cached for 10 minutes; an unknown `kid` refetches it once, at most every 30 seconds per issuer.
+3. **Signature.** `verifySignedArtefact` from `@oci/auth` (#630): ES256 compact JWS over the RFC 8785 form of the document without `signature`, key chosen by `kid`.
+4. **Withdrawal.** A signed copy can't revoke itself, so the issuer is asked at `<id>package.json` or `<id>snapshot.json`: HTTP 410 or `X-Package-Status: withdrawn` means withdrawn. When the request's `url` is that address, its answer is reused.
+
+Every request to an issuer: 5 s for the whole exchange, at most 1 MB of body, redirects followed only within the same origin (at most 3), `Accept: application/json`.
+
+Response 200 (`VerifyArtefactResult`): `valid`, `revoked`, `issuer`, `issuerStatus` (`published`, `withdrawn`, `not-found`, `unreachable`, `not-checked`), `kid`, `profile`, `kind` (`model-package`, `results-snapshot` or `null`), `issuedAt` (a snapshot's `takenAt`), `jcsSha256`, `pins` and `reasons[]` (plain words, empty when valid).
+
+- `pins` of a model package: `{ imageDigest, datasets: [{ "@id", manifestSha256 }] }` (the training dataset manifests).
+- `pins` of a results snapshot: `{ evaluationScriptSha256, testAnnotationSha256 }`.
+
+A withdrawn artefact with a good signature is `valid: true, revoked: true`. A document whose `id` is not on a trusted origin is `valid: false` with `issuerStatus: "not-checked"`, and nothing is fetched.
+
+Errors: `400` for a body that fails the schema or a `url` on an untrusted origin; `422` when the `url` answers something other than a JSON object (404, a redirect to another origin, more than 1 MB); `502` when the issuer, or its key set, can't be reached (no verdict was reached); `429` over the rate limit.
+
 ## Authentication
 
 `Authorization: Bearer <token>` on every endpoint that has `@UseGuards(CognitoJwtGuard)`.

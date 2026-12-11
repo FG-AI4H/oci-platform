@@ -28,6 +28,7 @@ export const CLIENT_NAMESPACES = [
   'Settings',
   'SignIn',
   'ToolsetForm',
+  'Verify',
 ] as const satisfies readonly (keyof Messages)[];
 
 export function clientMessages(messages: Messages): Partial<Messages> {
