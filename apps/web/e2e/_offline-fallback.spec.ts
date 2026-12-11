@@ -131,8 +131,14 @@ async function pause(page: Page, ms = 1_200): Promise<void> {
 }
 
 async function signIn(page: Page, account: Account): Promise<void> {
-  await page.context().clearCookies();
-  await page.goto('/signin?callbackUrl=%2Fdashboard');
+  // A response still in flight can set the session cookie again after it was
+  // cleared, and the sign-in page then redirects to the dashboard: try again.
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await page.context().clearCookies();
+    await page.goto('/signin?callbackUrl=%2Fdashboard');
+    if (await page.getByLabel('Utilisateur').isVisible()) break;
+    await page.waitForTimeout(500);
+  }
   await page.getByLabel('Utilisateur').fill(account.user);
   await page.getByLabel('Rôles').fill(account.roles);
   await pause(page, 600);
@@ -578,8 +584,8 @@ test('session 4: evaluate', async ({ browser }) => {
     // 4.6 A and B side by side, then the task page with every result.
     await page.goto(results.b);
     await untilScored(page);
-    // The subgroup labels come from the dataset's metadata, in English.
-    const over60 = page.getByRole('row', { name: /^60 and over/ }).first();
+    // The subgroup labels follow the interface language (#880).
+    const over60 = page.getByRole('row', { name: /^60 ans et plus/ }).first();
     await over60.scrollIntoViewIfNeeded();
     await expect(over60).toBeVisible();
     await pause(page, 3_000);
