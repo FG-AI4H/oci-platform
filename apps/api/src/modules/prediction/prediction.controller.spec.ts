@@ -81,6 +81,14 @@ function cardRow(status: string) {
     biasMitigationApproaches: null,
     ongoingMaintenance: null,
     securityPosture: null,
+    // What its Sandbox model package needs (#586), so a reviewer may publish it.
+    artefactRef: 'https://models.example/acme-triage/1.0.0',
+    imageDigest: null,
+    licence: 'Apache-2.0',
+    ioSchema: null,
+    runtime: null,
+    sbomRef: null,
+    publishedAt: status === 'PUBLISHED' || status === 'WITHDRAWN' ? NOW : null,
     createdAt: NOW,
     updatedAt: NOW,
   };
@@ -97,6 +105,8 @@ const audit = { emitSync: vi.fn() };
 // No linked results (#587): this spec is about who may read what.
 const evidence = {
   performanceFor: vi.fn(async () => ({ entries: [], retracted: 0, notEstimable: 0 })),
+  packageEvidenceFor: vi.fn(async () => ({ results: [], ranContainer: false })),
+  taskExists: vi.fn(async () => true),
 };
 const intendedUse = { validate: vi.fn((ius: unknown) => ius) };
 // The datasets the caller may see (#820): none, unless a test says otherwise.
@@ -275,6 +285,49 @@ describe('/v2/prediction/model-cards authorization', () => {
       }
     });
   });
+  describe('Sandbox model package (#586)', () => {
+    const getPackage = (headers: Record<string, string> = {}) =>
+      app.inject({
+        method: 'GET',
+        url: '/v2/prediction/model-cards/acme-triage-v1/package',
+        headers,
+      });
+
+    it('serves a published card’s package anonymously', async () => {
+      repo.findBySlug.mockResolvedValue(cardRow('PUBLISHED'));
+
+      const res = await getPackage();
+
+      expect(res.statusCode, res.body).toBe(200);
+      expect(res.headers['x-package-status']).toBe('published');
+      expect(res.json()).toMatchObject({
+        profile: 'aiforgood-sandbox-model-package/0.1',
+        status: 'published',
+      });
+    });
+
+    it('answers 410 anonymously for a withdrawn card, with the package marked withdrawn', async () => {
+      repo.findBySlug.mockResolvedValue(cardRow('WITHDRAWN'));
+
+      const res = await getPackage();
+
+      expect(res.statusCode).toBe(410);
+      expect(res.headers['x-package-status']).toBe('withdrawn');
+      expect(res.json()).toMatchObject({ status: 'withdrawn' });
+    });
+
+    it.each([
+      ['DRAFT', {}, 404],
+      ['DRAFT', STRANGER, 404],
+      ['DRAFT', SUBMITTER, 409],
+      ['SUBMITTED', REVIEWER, 409],
+    ] as const)('a %s card, asked by %o: %i', async (status, headers, expected) => {
+      repo.findBySlug.mockResolvedValue(cardRow(status));
+
+      expect((await getPackage(headers)).statusCode).toBe(expected);
+    });
+  });
+
   describe('edit (#651)', () => {
     const patch = (headers: Record<string, string>, payload: unknown) =>
       app.inject({

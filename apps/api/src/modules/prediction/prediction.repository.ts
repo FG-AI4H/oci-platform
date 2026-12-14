@@ -3,6 +3,8 @@ import { Prisma, type ModelCard, type ModelCardDatasetRef as DatasetRefRow } fro
 import type {
   IntendedUseStatement,
   ModelCardDatasetRef,
+  ModelCardIoSchema,
+  ModelCardRuntime,
   ModelCardDatasetRole,
   ModelCardEvaluatedOn,
   ModelCardForDataset,
@@ -87,6 +89,13 @@ export function toModelCardResponse(
     biasMitigationApproaches: row.biasMitigationApproaches,
     ongoingMaintenance: row.ongoingMaintenance,
     securityPosture: row.securityPosture,
+    artefactRef: row.artefactRef,
+    imageDigest: row.imageDigest,
+    licence: row.licence,
+    ioSchema: (row.ioSchema ?? null) as ModelCardIoSchema | null,
+    runtime: (row.runtime ?? null) as ModelCardRuntime | null,
+    sbomRef: row.sbomRef,
+    publishedAt: row.publishedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -120,6 +129,13 @@ export function toPublicModelCard(card: ModelCardResponse): PublicModelCard {
     knownBiasesOrEthicalConsiderations: card.knownBiasesOrEthicalConsiderations,
     biasMitigationApproaches: card.biasMitigationApproaches,
     ongoingMaintenance: card.ongoingMaintenance,
+    artefactRef: card.artefactRef,
+    imageDigest: card.imageDigest,
+    licence: card.licence,
+    ioSchema: card.ioSchema,
+    runtime: card.runtime,
+    sbomRef: card.sbomRef,
+    publishedAt: card.publishedAt,
     createdAt: card.createdAt,
     updatedAt: card.updatedAt,
   };
@@ -148,6 +164,12 @@ export interface CreateModelCardArgs {
   biasMitigationApproaches: string | null;
   ongoingMaintenance: string | null;
   securityPosture: string | null;
+  artefactRef: string | null;
+  imageDigest: string | null;
+  licence: string | null;
+  ioSchema: ModelCardIoSchema | null;
+  runtime: ModelCardRuntime | null;
+  sbomRef: string | null;
 }
 
 /** The editable content of a card (#651): every field optional, `undefined` = unchanged. */
@@ -209,6 +231,14 @@ export class PredictionRepository {
         biasMitigationApproaches: args.biasMitigationApproaches,
         ongoingMaintenance: args.ongoingMaintenance,
         securityPosture: args.securityPosture,
+        artefactRef: args.artefactRef,
+        imageDigest: args.imageDigest,
+        licence: args.licence,
+        ioSchema:
+          args.ioSchema === null ? undefined : (args.ioSchema as unknown as Prisma.InputJsonValue),
+        runtime:
+          args.runtime === null ? undefined : (args.runtime as unknown as Prisma.InputJsonValue),
+        sbomRef: args.sbomRef,
       },
     });
   }
@@ -284,6 +314,20 @@ export class PredictionRepository {
     }
     if (args.ongoingMaintenance !== undefined) data.ongoingMaintenance = args.ongoingMaintenance;
     if (args.securityPosture !== undefined) data.securityPosture = args.securityPosture;
+    if (args.artefactRef !== undefined) data.artefactRef = args.artefactRef;
+    if (args.imageDigest !== undefined) data.imageDigest = args.imageDigest;
+    if (args.licence !== undefined) data.licence = args.licence;
+    if (args.ioSchema !== undefined) {
+      data.ioSchema =
+        args.ioSchema === null
+          ? Prisma.DbNull
+          : (args.ioSchema as unknown as Prisma.InputJsonValue);
+    }
+    if (args.runtime !== undefined) {
+      data.runtime =
+        args.runtime === null ? Prisma.DbNull : (args.runtime as unknown as Prisma.InputJsonValue);
+    }
+    if (args.sbomRef !== undefined) data.sbomRef = args.sbomRef;
     return this.prisma.client.modelCard.update({ where: { id }, data, include: WITH_REFS });
   }
 
@@ -296,10 +340,19 @@ export class PredictionRepository {
     });
   }
 
-  async updateStatus(id: string, status: ModelCardStatus): Promise<ModelCardWithRefs> {
+  /**
+   * Move a card. Moving it to PUBLISHED stamps `publishedAt` with `at`, the
+   * package's `issuedAt` (#586); a withdrawn card keeps the time it was
+   * published.
+   */
+  async updateStatus(
+    id: string,
+    status: ModelCardStatus,
+    at: Date = new Date(),
+  ): Promise<ModelCardWithRefs> {
     return this.prisma.client.modelCard.update({
       where: { id },
-      data: { status },
+      data: status === 'PUBLISHED' ? { status, publishedAt: at } : { status },
       include: WITH_REFS,
     });
   }

@@ -253,6 +253,7 @@ export class CatalogService {
         latestVersion: ds.latestVersion,
         // `versions` is newest first (see `findBySlug`).
         latestManifestSha256: ds.versions[0]?.croissantHash ?? null,
+        ...sharingTerms(ds.croissant),
       });
     }
     return facts;
@@ -546,6 +547,31 @@ export interface DatasetReferenceFacts {
   licence: string | null;
   latestVersion: string | null;
   latestManifestSha256: string | null;
+  /**
+   * BIOCroissant `crossBorderSharingPermitted` of the current manifest; null
+   * when it says nothing. The Sandbox model package derives its transfer
+   * limits from it (#586, ADR-0023 D4).
+   */
+  crossBorderSharingPermitted: boolean | null;
+  /** BIOCroissant `jurisdictionsEligible` of the current manifest; empty when absent. */
+  jurisdictionsEligible: string[];
+}
+
+/** The BIOCroissant cross-border terms of a manifest, read defensively. */
+function sharingTerms(
+  croissant: unknown,
+): Pick<DatasetReferenceFacts, 'crossBorderSharingPermitted' | 'jurisdictionsEligible'> {
+  const doc = (croissant ?? {}) as {
+    crossBorderSharingPermitted?: unknown;
+    jurisdictionsEligible?: unknown;
+  };
+  return {
+    crossBorderSharingPermitted:
+      typeof doc.crossBorderSharingPermitted === 'boolean' ? doc.crossBorderSharingPermitted : null,
+    jurisdictionsEligible: Array.isArray(doc.jurisdictionsEligible)
+      ? doc.jurisdictionsEligible.filter((j): j is string => typeof j === 'string')
+      : [],
+  };
 }
 
 /** Distinct values, most frequent first; ties keep first-seen order. */

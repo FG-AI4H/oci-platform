@@ -8,7 +8,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { AuditEmitter } from '@oci/audit';
-import type { ModelFactsLabel } from '@oci/shared-types';
+import { SANDBOX_MODEL_PACKAGE_PROFILE, type ModelFactsLabel } from '@oci/shared-types';
 import {
   allowedTransitionsFrom,
   canEditModelCard,
@@ -27,6 +27,7 @@ import {
   type ModelCardDatasetRefInput,
   type ModelCardDatasetRole,
   type ModelCardEvaluatedOn,
+  type ModelCardIoSchema,
   type ModelCardResponse,
   type ModelCardSummary,
   type PublicModelCard,
@@ -49,6 +50,22 @@ import {
 import { toModelIndex, type ModelIndex } from './model-index.js';
 import { buildModelFactsLabel } from './renderers/model-facts-label.js';
 import { renderModelFactsMarkdown } from './renderers/render-model-facts-markdown.js';
+import {
+  modelCardPackageGaps,
+  renderSandboxModelPackage,
+  sandboxModelPackageJcsSha256,
+  type ModelCardPackageGap,
+} from './renderers/sandbox-model-package.js';
+
+/**
+ * A card's Sandbox model package as served (#586): `withdrawn` is answered
+ * with HTTP 410 and the package marked withdrawn, as the challenge platform
+ * does.
+ */
+export interface ModelCardPackageResult {
+  status: 'published' | 'withdrawn';
+  body: Record<string, unknown>;
+}
 
 /**
  * Prediction service (#260, ADR-0013 amended + ADR-0015).
@@ -92,6 +109,7 @@ export class PredictionService {
     if (clash) throw new ConflictException(`Model card slug '${body.slug}' already exists`);
 
     const datasetRefs = await this.datasetRefArgs(body.datasetRefs, user, []);
+    await this.checkIoSchema(body.ioSchema);
 
     const actorUserId = cognitoSubAsUuid(user.sub);
     const created = await this.repo.create({
@@ -117,6 +135,12 @@ export class PredictionService {
       biasMitigationApproaches: body.biasMitigationApproaches ?? null,
       ongoingMaintenance: body.ongoingMaintenance ?? null,
       securityPosture: body.securityPosture ?? null,
+      artefactRef: body.artefactRef ?? null,
+      imageDigest: body.imageDigest ?? null,
+      licence: body.licence ?? null,
+      ioSchema: body.ioSchema ?? null,
+      runtime: body.runtime ?? null,
+      sbomRef: body.sbomRef ?? null,
     });
 
     await this.audit.emitSync({
@@ -174,6 +198,7 @@ export class PredictionService {
       body.datasetRefs === undefined
         ? undefined
         : await this.datasetRefArgs(body.datasetRefs, user, existing.datasetRefs);
+    await this.checkIoSchema(body.ioSchema);
     const updated = await this.repo.update(existing.id, {
       ...body,
       intendedUse: ius,
@@ -249,14 +274,45 @@ export class PredictionService {
       );
     }
 
-    const updated = await this.repo.updateStatus(existing.id, to);
+    // Publishing issues the card's Sandbox model package (#586, ADR-0023
+    // D7): a card the package cannot be rendered from is not published, and
+    // the audit event holds the hash of the package as issued.
+    let updated: ModelCardWithRefs;
+    let packageJcsSha256: string | null = null;
+    if (to === 'PUBLISHED') {
+      const evidence = await this.evidence.packageEvidenceFor(existing.id);
+      const gaps = modelCardPackageGaps(existing, evidence);
+      if (gaps.length > 0) throw packageGapsConflict(slug, gaps, 'publish');
+      const at = new Date();
+      updated = await this.repo.updateStatus(existing.id, to, at);
+      packageJcsSha256 = sandboxModelPackageJcsSha256(
+        renderSandboxModelPackage({
+          card: updated,
+          evidence,
+          datasets: await this.anonymousDatasetFacts(updated),
+          origin: packageOrigin(),
+          status: 'published',
+          issuedAt: at,
+        }),
+      );
+    } else {
+      updated = await this.repo.updateStatus(existing.id, to);
+    }
     await this.audit.emitSync({
       module: 'prediction',
       action: 'modelcard.status.changed',
       subjectType: 'model-card',
       subjectId: updated.id,
       actorUserId,
-      payload: { slug: updated.slug, from, to, reason: body.reason ?? null },
+      payload: {
+        slug: updated.slug,
+        from,
+        to,
+        reason: body.reason ?? null,
+        ...(packageJcsSha256 !== null
+          ? { packageProfile: SANDBOX_MODEL_PACKAGE_PROFILE, packageJcsSha256 }
+          : {}),
+      },
     });
 
     this.logger.log(`prediction.modelcard.status.changed slug=${slug} ${from}->${to}`);
@@ -294,6 +350,57 @@ export class PredictionService {
 
   async modelFactsMarkdown(slug: string, user?: CognitoAccessTokenPayload): Promise<string> {
     return renderModelFactsMarkdown(await this.modelFactsLabel(slug, user));
+  }
+
+  /**
+   * The card's AI for Good Sandbox model package (#586, ADR-0023 D8).
+   *
+   *   - PUBLISHED: the package, to anyone.
+   *   - WITHDRAWN: the package marked `withdrawn`, to anyone, answered with
+   *     410 by the controller. The package was public once, and a verifier
+   *     that fetched it must be able to learn it was withdrawn without
+   *     signing in (#631), as on the challenge platform.
+   *   - DRAFT or SUBMITTED: the card's own read rules, so a 404 for anyone
+   *     who may not see the card, and a 409 for those who may: nothing has
+   *     been issued.
+   *
+   * A card published before its package fields existed may lack them: 409,
+   * naming them. Only a card returned to DRAFT can be edited, and a
+   * published card cannot be, so the fix is a new version of the card.
+   */
+  async sandboxModelPackage(
+    slug: string,
+    user?: CognitoAccessTokenPayload,
+  ): Promise<ModelCardPackageResult> {
+    const found = await this.repo.findBySlug(slug);
+    const issued =
+      found !== null &&
+      found.publishedAt !== null &&
+      (found.status === 'PUBLISHED' || found.status === 'WITHDRAWN');
+    const row = issued ? found : await this.findVisible(slug, user);
+    if (!issued || row.publishedAt === null) {
+      throw new ConflictException(
+        row.status === 'PUBLISHED' || row.status === 'WITHDRAWN'
+          ? // Only a row written around the API (a seed) can be here.
+            `Model card '${slug}' has no record of when it was published, so no package can be issued`
+          : `Model card '${slug}' is ${row.status}; a package is issued only once the card is published`,
+      );
+    }
+
+    const evidence = await this.evidence.packageEvidenceFor(row.id);
+    const gaps = modelCardPackageGaps(row, evidence);
+    if (gaps.length > 0) throw packageGapsConflict(slug, gaps, 'package');
+
+    const status = row.status === 'WITHDRAWN' ? 'withdrawn' : 'published';
+    const body = renderSandboxModelPackage({
+      card: row,
+      evidence,
+      datasets: await this.anonymousDatasetFacts(row),
+      origin: packageOrigin(),
+      status,
+      issuedAt: row.publishedAt,
+    });
+    return { status, body };
   }
 
   /**
@@ -396,7 +503,7 @@ export class PredictionService {
           externalName: ref.externalName,
           note: ref.note,
           manifestVersion: null,
-          manifestSha256: null,
+          manifestSha256: ref.manifestSha256,
           dataset: null,
         };
       }
@@ -483,7 +590,8 @@ export class PredictionService {
           role: ref.role,
           datasetSlug: null,
           manifestVersion: null,
-          manifestSha256: null,
+          // The provider's own hash of an external manifest (#586).
+          manifestSha256: ref.manifestSha256 ?? null,
           externalUrl: ref.externalUrl ?? null,
           externalName: ref.externalName ?? null,
           note: ref.note ?? null,
@@ -501,6 +609,33 @@ export class PredictionService {
         note: ref.note ?? null,
       };
     });
+  }
+
+  /**
+   * The facts of the catalogue datasets a card declares, as an anonymous
+   * reader sees them: the package is the same public document for everyone
+   * (#586), so a dataset only some readers may see is not named in it.
+   */
+  private async anonymousDatasetFacts(
+    row: ModelCardWithRefs,
+  ): Promise<Map<string, DatasetReferenceFacts>> {
+    const slugs = row.datasetRefs.flatMap((r) => (r.datasetSlug ? [r.datasetSlug] : []));
+    return slugs.length > 0 ? this.catalog.referenceFacts(slugs) : new Map();
+  }
+
+  /**
+   * An I/O contract taken from an evaluation task must name a task that
+   * exists (#586). A slug that does not is a 400, like an unknown dataset.
+   */
+  private async checkIoSchema(io: ModelCardIoSchema | null | undefined): Promise<void> {
+    if (io?.kind !== 'task') return;
+    if (!(await this.evidence.taskExists(io.taskSlug))) {
+      throw new BadRequestException({
+        message: `No evaluation task '${io.taskSlug}' to take the I/O contract from`,
+        // For the form, which points at the field concerned (#586).
+        unknownEvaluationTask: io.taskSlug,
+      });
+    }
   }
 
   /**
@@ -561,6 +696,45 @@ function publicFacts(facts: DatasetReferenceFacts): ModelCardDatasetFacts {
     licence: facts.licence,
     latestVersion: facts.latestVersion,
   };
+}
+
+/**
+ * The public origin the package names itself under (#586). Configuration,
+ * never the request's Host header: the package hash written when a card is
+ * published must be the hash of the package served afterwards, whoever asks.
+ */
+function packageOrigin(): string {
+  const configured = process.env.OCI_API_URL?.trim();
+  const origin = configured || `http://localhost:${process.env.PORT ?? 3000}`;
+  return origin.replace(/\/+$/, '');
+}
+
+function packageGapLabel(gap: ModelCardPackageGap): string {
+  switch (gap) {
+    case 'artefactRef':
+      return 'an artefact reference';
+    case 'licence':
+      return 'a licence';
+    case 'imageDigest':
+      return 'an image digest (a linked result ran a container)';
+  }
+}
+
+function packageGapsConflict(
+  slug: string,
+  gaps: ReadonlyArray<ModelCardPackageGap>,
+  when: 'publish' | 'package',
+): ConflictException {
+  const labels = gaps.map(packageGapLabel);
+  const named =
+    labels.length > 1 ? `${labels.slice(0, -1).join(', ')} and ${labels.at(-1)}` : labels.join('');
+  return new ConflictException({
+    message:
+      when === 'publish'
+        ? `Model card '${slug}' cannot be published: its Sandbox model package needs ${named}. Return it to DRAFT for the submitter to add them.`
+        : `Model card '${slug}' has no Sandbox model package: it was published without ${named}.`,
+    missingPackageFields: [...gaps],
+  });
 }
 
 function isModelCardReviewer(user: CognitoAccessTokenPayload): boolean {
