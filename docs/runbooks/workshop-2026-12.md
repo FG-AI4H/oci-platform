@@ -13,6 +13,8 @@ This sheet says, session by session, who does what (by role), on which page and 
 
 **Update of 11 December 2026.** Sessions 1 to 4b were run by the recorded walk of the [offline fallback](./workshop-2026-12-offline.md), on the local stack built from `7571581`, in French, with the roles below: all six passed. This sheet is corrected from that run. It was not a run on `dev`, not a run with people, and no session is timed.
 
+**Update of 14 December 2026.** Friday's order changed at the host's request, and its sessions are numbered in running order. The drafting of the national evaluation framework is now session 6, in the morning with the decision-makers; the project team's report-back is now session 7, at 14:00. The invited guest's address is cancelled, so session 5 starts at 09:45. Thursday's opening is given by a representative of the host ministry. The evaluation-method reviewer is confirmed for session 4b only (16:30–17:45): the reviewer signs in at the 16:15 break, and step 4.1, which shows draft card B from the reviewer's browser, moves to 16:30 unless another account can open that draft.
+
 Times are local to the venue. The audit trail's filters take UTC.
 
 ## The two days at a glance
@@ -20,7 +22,7 @@ Times are local to the venue. The audit trail's filters take UTC.
 | Day    | Time        | Session                                                                                                        | Platform                                 |
 | ------ | ----------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | Thu 17 | 08:30       | Welcome, sign-in at the desk                                                                                   | [Sign-in](#0830-welcome-and-sign-in)     |
-| Thu 17 | 09:00–09:15 | Opening of the practical day (host's head of radiology and the facilitator)                                    | none                                     |
+| Thu 17 | 09:00–09:15 | Opening of the practical day (a representative of the host ministry and the facilitator)                       | none                                     |
 | Thu 17 | 09:15–10:15 | 1. Use case: emergency brain CT; clinical question, exam database, intended use, risk                          | [Session 1](#session-1-use-case)         |
 | Thu 17 | 10:30–11:45 | 2. Describe and publish a dataset: provenance, access conditions                                               | [Session 2](#session-2-dataset)          |
 | Thu 17 | 11:45–13:00 | 3. Reading campaign: managers start and follow it; three radiologists read                                     | [Session 3](#session-3-reading-campaign) |
@@ -29,11 +31,11 @@ Times are local to the venue. The audit trail's filters take UTC.
 | Thu 17 | 16:30–17:45 | 4, continued: read the evidence (evidence summary, method review, audit trail)                                 | [Session 4b](#session-4-continued)       |
 | Thu 17 | 17:45–18:30 | Review of the day; the team prepares Friday's report-back                                                      | [Review](#1745-review-of-the-day)        |
 | Thu 17 | evening     | Keep what the room produced. **No reset.**                                                                     | [Evening](#thursday-evening)             |
-| Fri 18 | 09:00–10:00 | Ministry opening; ITU / GI-AI4H; address by an invited ministry guest                                          | none                                     |
-| Fri 18 | 10:00–11:00 | 5. Evaluating a health AI before deployment, regulatory landmarks (facilitator's talk)                         | none, or the PDFs                        |
-| Fri 18 | 11:15–12:00 | 6. The project team's report-back, a real case end to end, **live on `dev`**                                   | [Session 6](#session-6-report-back)      |
-| Fri 18 | 12:00–12:45 | Questions and answers                                                                                          | none                                     |
-| Fri 18 | 14:00–15:30 | 7. National evaluation framework, drafting                                                                     | none                                     |
+| Fri 18 | 09:00–09:45 | Ministry opening; ITU / GI-AI4H                                                                                | none                                     |
+| Fri 18 | 09:45–11:00 | 5. Evaluating a health AI before deployment, regulatory landmarks (facilitator's talk), then questions         | none, or the PDFs                        |
+| Fri 18 | 11:15–12:45 | 6. National evaluation framework, drafting in three groups                                                     | none                                     |
+| Fri 18 | 14:00–14:45 | 7. The project team's report-back, a real case end to end, **live on `dev`**                                   | [Session 7](#session-7-report-back)      |
+| Fri 18 | 14:45–15:30 | Questions and answers                                                                                          | none                                     |
 | Fri 18 | 15:45–16:45 | 8. Pilot project and decision: model-to-data, **from a diagram**                                               | [Session 8](#session-8-pilot)            |
 | Fri 18 | 16:45–17:15 | Closing                                                                                                        | none                                     |
 | Fri 18 | evening     | Freeze off, final snapshot ([stable environment](./workshop-2026-12-stable-environment.md#after-the-workshop)) | [After](#after-the-workshop)             |
@@ -281,7 +283,7 @@ Decide the branch on Friday 4 December and write it in the [Rehearsal record](#r
 
 **17:45–18:30.** The team prepares Friday's report-back.
 
-1. The team chooses, by role, who presents each part of [session 6](#session-6-report-back): a pair for the dataset, a reading manager and the arbiter for the campaign, an engineer for the two models, the reviewer or a read-only account for the evidence.
+1. The team chooses, by role, who presents each part of [session 7](#session-7-report-back): a pair for the dataset, a reading manager and the arbiter for the campaign, an engineer for the two models, the reviewer or a read-only account for the evidence.
 2. They choose the pages: one practice dataset, the campaign, one A result and one B result, their evidence summaries. The facilitator bookmarks them in the presenter browser, in walk-through order.
 3. From now on, no more readings, submissions or card changes: Friday shows Thursday as it ended.
 
@@ -294,7 +296,7 @@ Friday's report-back shows Thursday's real results, so Thursday is kept as it is
 | E1  | **Do not run the reset.** It would delete the room's submissions, readings and arbitration.                                                                                                                                                                                                                                                                         | Friday shows them.                                                                                                      |
 | E2  | The freeze stays on. No `override_freeze` deploy unless `dev` is broken, and then only after E5.                                                                                                                                                                                                                                                                    | A deploy replaces running tasks and replays the seed.                                                                   |
 | E3  | If the arbitration queue is empty, a reading manager presses « Terminer » on the campaign: its figures stop moving. If not, leave it « en cours ».                                                                                                                                                                                                                  | Friday's agreement figures are the ones the team saw.                                                                   |
-| E4  | Capture the fallback on the facilitator's laptop: the two evidence PDFs; screenshots of the dataset record, the campaign page with « Accord entre lecteurs », the task's results, an A and a B result page with « Résultats par sous-groupe », the method's review record, the audit trail with « Intacte »; the CSV export. Branch B: no screenshot of a CT image. | Session 6 survives a slow or unreachable `dev`. Keep these on the laptop: not in the repository, not on a shared drive. |
+| E4  | Capture the fallback on the facilitator's laptop: the two evidence PDFs; screenshots of the dataset record, the campaign page with « Accord entre lecteurs », the task's results, an A and a B result page with « Résultats par sous-groupe », the method's review record, the audit trail with « Intacte »; the CSV export. Branch B: no screenshot of a CT image. | Session 7 survives a slow or unreachable `dev`. Keep these on the laptop: not in the repository, not on a shared drive. |
 | E5  | Take the end-of-day snapshot ([stable environment, "Snapshot"](./workshop-2026-12-stable-environment.md#snapshot)) and write its name in the record.                                                                                                                                                                                                                | A restore point with Thursday's work in it.                                                                             |
 | E6  | Print the two evidence summaries, one copy per decision-maker expected on Friday.                                                                                                                                                                                                                                                                                   | Two A4 pages each, to keep.                                                                                             |
 
@@ -306,22 +308,22 @@ Friday's report-back shows Thursday's real results, so Thursday is kept as it is
 2. Presenter account signed in, French, the bookmarks of the review of the day open in tabs in walk-through order.
 3. Fallback folder open on the desktop, printed summaries on the table.
 
-### Sessions 5 and 7
+### Sessions 5 and 6
 
-Session 5 (10:00–11:00) is the facilitator's talk; session 7 (14:00–15:30) is drafting. The platform is not used. If a slide needs the platform, use the PDFs: the risk-level table (session 1), an evidence summary's section 6, the method review record.
+Session 5 (09:45–11:00) is the facilitator's talk; session 6 (11:15–12:45) is drafting. The platform is not used. If a slide needs the platform, use the PDFs: the risk-level table (session 1), an evidence summary's section 6, the method review record.
 
-### Session 6: report-back
+### Session 7: report-back
 
-**11:15–12:00. The project team shows one real case end to end, live on `dev`, on the presenter account.**
+**14:00–14:45. The project team shows one real case end to end, live on `dev`, on the presenter account.**
 
 | #   | Minutes     | Presented by                       | Page                                                                                                             | The point                                                                                                                           |
 | --- | ----------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| W1  | 11:15–11:20 | Facilitator                        | The draft card of session 1 (`/models/atelier-tdm-cerebral-urgences`)                                            | The use case, its intended use and its derived risk level.                                                                          |
-| W2  | 11:20–11:27 | A pair                             | Their dataset record; then `/catalog/nih-chestxray14-workshop`                                                   | Provenance and conditions of use are part of the record. Brain CT exams stay at the host; the practice ran on public data.          |
-| W3  | 11:27–11:37 | A reading manager and the arbiter  | The campaign page: « Avancement », « Accord entre lecteurs », « Envoyées en arbitrage »; the CSV export          | Three readers per image, agreement measured, every disagreement settled with a written reason. Branch B: figures only, no CT image. |
-| W4  | 11:37–11:47 | An engineer                        | `/evaluation/nih-chestxray14-finding`, then the A and B result pages, « Résultats par sous-groupe »              | Same overall figures; B worse in 60+. Published only after an independent method review.                                            |
-| W5  | 11:47–11:55 | The reviewer or a read-only member | B's « Synthèse des preuves » (section 6), the method's review record, « Piste d'audit » → « Vérifier la chaîne » | What an authority receives, and what it does not prove.                                                                             |
-| W6  | 11:55–12:00 | The team                           | none                                                                                                             | What the team would need for a pilot: the question for session 8.                                                                   |
+| W1  | 14:00–14:05 | Facilitator                        | The draft card of session 1 (`/models/atelier-tdm-cerebral-urgences`)                                            | The use case, its intended use and its derived risk level.                                                                          |
+| W2  | 14:05–14:12 | A pair                             | Their dataset record; then `/catalog/nih-chestxray14-workshop`                                                   | Provenance and conditions of use are part of the record. Brain CT exams stay at the host; the practice ran on public data.          |
+| W3  | 14:12–14:22 | A reading manager and the arbiter  | The campaign page: « Avancement », « Accord entre lecteurs », « Envoyées en arbitrage »; the CSV export          | Three readers per image, agreement measured, every disagreement settled with a written reason. Branch B: figures only, no CT image. |
+| W4  | 14:22–14:32 | An engineer                        | `/evaluation/nih-chestxray14-finding`, then the A and B result pages, « Résultats par sous-groupe »              | Same overall figures; B worse in 60+. Published only after an independent method review.                                            |
+| W5  | 14:32–14:40 | The reviewer or a read-only member | B's « Synthèse des preuves » (section 6), the method's review record, « Piste d'audit » → « Vérifier la chaîne » | What an authority receives, and what it does not prove.                                                                             |
+| W6  | 14:40–14:45 | The team                           | none                                                                                                             | What the team would need for a pilot: the question for session 8.                                                                   |
 
 **If it fails.** A page takes more than a few seconds, or `dev` does not answer: switch to the fallback folder at once, in the same order, and say so. Do not troubleshoot in front of the room; do not restore anything during the session.
 
