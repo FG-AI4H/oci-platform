@@ -6,6 +6,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import type { AuditEmitter } from '@oci/audit';
 import { SANDBOX_MODEL_PACKAGE_PROFILE, type ModelFactsLabel } from '@oci/shared-types';
@@ -35,6 +36,10 @@ import {
 } from '@oci/shared-types';
 import type { CognitoAccessTokenPayload } from 'aws-jwt-verify/jwt-model';
 import { cognitoSubAsUuid } from '../../auth/cognito-sub.js';
+import {
+  ArtefactSigningKeyService,
+  ArtefactSigningUnavailableError,
+} from '../artefact-signing/artefact-signing-key.service.js';
 import { AUDIT_EMITTER } from '../audit/audit.module.js';
 import { CatalogService, type DatasetReferenceFacts } from '../catalog/catalog.service.js';
 import { ModelCardEvidenceService } from '../evaluation/model-card-evidence.service.js';
@@ -54,6 +59,7 @@ import {
   modelCardPackageGaps,
   renderSandboxModelPackage,
   sandboxModelPackageJcsSha256,
+  signSandboxModelPackage,
   type ModelCardPackageGap,
 } from './renderers/sandbox-model-package.js';
 
@@ -87,6 +93,7 @@ export class PredictionService {
     @Inject(AUDIT_EMITTER) private readonly audit: AuditEmitter,
     @Inject(ModelCardEvidenceService) private readonly evidence: ModelCardEvidenceService,
     @Inject(CatalogService) private readonly catalog: CatalogService,
+    @Inject(ArtefactSigningKeyService) private readonly signingKey: ArtefactSigningKeyService,
   ) {}
 
   async submit(
@@ -367,6 +374,12 @@ export class PredictionService {
    * A card published before its package fields existed may lack them: 409,
    * naming them. Only a card returned to DRAFT can be edited, and a
    * published card cannot be, so the fix is a new version of the card.
+   *
+   * The package is signed with the platform's ES256 key (ADR-0023 D6), whose
+   * `kid` is in `/.well-known/jwks.json`. With no key to sign with, 503:
+   * the schema has no unsigned package, and serving one would invite trust
+   * nothing backs. Publishing never needs the key: the audit event holds
+   * `jcs_sha256`, which doesn't depend on the signature.
    */
   async sandboxModelPackage(
     slug: string,
@@ -400,7 +413,18 @@ export class PredictionService {
       status,
       issuedAt: row.publishedAt,
     });
-    return { status, body };
+    try {
+      return {
+        status,
+        body: await signSandboxModelPackage(body, (payload) => this.signingKey.signJws(payload)),
+      };
+    } catch (err) {
+      if (!(err instanceof ArtefactSigningUnavailableError)) throw err;
+      this.logger.error(`prediction.modelcard.package.unsigned slug=${slug}: ${err.message}`);
+      throw new ServiceUnavailableException(
+        `The model package of '${slug}' cannot be signed right now, so it is not served. Try again later.`,
+      );
+    }
   }
 
   /**

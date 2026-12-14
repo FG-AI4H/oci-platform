@@ -189,8 +189,36 @@ export function renderSandboxModelPackage(
 
 /** Hex SHA-256 of the RFC 8785 form of the package without `signature` (ADR-0023 D6). */
 export function sandboxModelPackageJcsSha256(pkg: Record<string, unknown>): string {
+  return createHash('sha256').update(canonicalPackageBytes(pkg)).digest('hex');
+}
+
+/**
+ * The package with its `signature` member (ADR-0023 D6): `{ alg, kid, jws,
+ * jcs_sha256 }`, where `jws` is a compact ES256 JWS whose payload is the
+ * RFC 8785 form of the package without `signature`, and `jcs_sha256` that
+ * form's hex SHA-256. `sign` makes the JWS (the platform key, #586).
+ */
+export async function signSandboxModelPackage(
+  pkg: Record<string, unknown>,
+  sign: (payload: Uint8Array) => Promise<{ kid: string; jws: string }>,
+): Promise<Record<string, unknown>> {
   const { signature: _signature, ...unsigned } = pkg;
-  return createHash('sha256').update(canonicalize(unsigned), 'utf8').digest('hex');
+  const canonical = canonicalPackageBytes(unsigned);
+  const { kid, jws } = await sign(canonical);
+  return {
+    ...unsigned,
+    signature: {
+      alg: 'ES256',
+      kid,
+      jws,
+      jcs_sha256: createHash('sha256').update(canonical).digest('hex'),
+    },
+  };
+}
+
+function canonicalPackageBytes(pkg: Record<string, unknown>): Uint8Array {
+  const { signature: _signature, ...unsigned } = pkg;
+  return new TextEncoder().encode(canonicalize(unsigned));
 }
 
 /** The `@id` the Croissant catalogue index gives a dataset of this catalogue. */
