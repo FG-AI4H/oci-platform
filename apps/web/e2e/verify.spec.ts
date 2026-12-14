@@ -14,8 +14,9 @@ import { expect, test } from '@playwright/test';
  *   ARTEFACT_ISSUER_JWKS_FILE=$PWD/apps/web/e2e/fixtures/verify-issuer-pins.json \
  *   OCI_ENV=local pnpm --filter @oci/api dev
  *
- * Without it the API can't fetch the issuer's keys (502) and the signature
- * tests skip; the rest still run.
+ * Without it the signature tests skip; the rest still run. Without the pin
+ * the API can't fetch the issuer's keys (502); without the trust the issuer
+ * isn't recognised at all (200, `issuer: null`, never a verdict on the key).
  */
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3000';
@@ -25,6 +26,8 @@ const FIXTURE = resolve(
   '../../packages/shared-types/fixtures/sandbox-model-package/fork-signed-package.json',
 );
 const forkPackage = JSON.parse(readFileSync(FIXTURE, 'utf8')) as Record<string, unknown>;
+// The fixture's issuer: the origin of its `id`, which no test can reach.
+const FIXTURE_ISSUER = 'https://api.example.org';
 
 function tampered(): Record<string, unknown> {
   const copy = structuredClone(forkPackage);
@@ -51,9 +54,15 @@ test.describe('verify a signed artefact (#631)', () => {
         data: { document: forkPackage },
         headers: { 'x-forwarded-for': '192.0.2.250' },
       });
+      // A 200 alone doesn't say the issuer is trusted: an untrusted one is a
+      // 200 too, with `issuer: null`. Only a recognised issuer means the
+      // signature tests can pass; a wrong verdict past this point is a failure.
+      const recognised =
+        probe.status() === 200 &&
+        ((await probe.json()) as { issuer: string | null }).issuer === FIXTURE_ISSUER;
       test.skip(
-        probe.status() !== 200,
-        'API not started with the fixture issuer pinned (see the comment at the top of this file).',
+        !recognised,
+        'API not started with the fixture issuer trusted and pinned (see the comment at the top of this file).',
       );
     });
 
