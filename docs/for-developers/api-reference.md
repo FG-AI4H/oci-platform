@@ -369,7 +369,7 @@ Auto-mint hooks (no caller-driven endpoint needed):
 
 ### `GET /.well-known/jwks.json`
 
-RFC 7517 — public JWKS so external verifiers can validate visas signed by the platform. Returns `{ keys: PublicJwk[] }`. Mounted at the root well-known prefix per JOSE convention (version-neutral: not under `/v2/`), so `<issuer>/.well-known/jwks.json` resolves.
+RFC 7517 — public JWKS so external verifiers can validate what the platform signs: Passport visas (RS256 keys) and signed artefacts such as the Sandbox model package (one ES256 key, #586). Returns `{ keys: PublicJwk[] }`; a verifier picks the key by `kid`. Mounted at the root well-known prefix per JOSE convention (version-neutral: not under `/v2/`), so `<issuer>/.well-known/jwks.json` resolves.
 
 ### `GET /v2/me/passport/issued`
 
@@ -517,6 +517,26 @@ The **PUBLISHED** model cards that declare a dataset, newest change first: `{ it
 ### `GET /v2/prediction/model-cards/:slug/model-facts` and `/model-facts.md`
 
 The WHO Fig. 7 Model Facts Label, structured or as Markdown. Anonymous: PUBLISHED cards only, else `404`. Signed in: any non-DRAFT card; DRAFT is a `409`.
+
+### Sandbox model package (#586, ADR-0023)
+
+A published card is also issued as an AI for Good Sandbox **model package**, profile `aiforgood-sandbox-model-package/0.1`: a signed rendering of the card, not a second record. Field names are the #630 contract's (`SandboxModelPackageSchema` in `@oci/shared-types`).
+
+Card fields the package needs, on `POST` and `PATCH /v2/prediction/model-cards`: `artefactRef` (where the model artefact lives), `licence` (SPDX id), `imageDigest` (`sha256:<64 hex>`), `ioSchema` (`{ kind: "task", taskSlug }`, `{ kind: "url", url }` or `{ kind: "json-schema", schema }`; an unknown task is a `400` naming it under `unknownEvaluationTask`), `runtime` (`cpu`, `memoryMb`, `gpu`) and `sbomRef`. An external dataset reference may carry `manifestSha256`.
+
+**Publishing** a card (`POST …/:slug/status` to `PUBLISHED`) is refused with `409` and `missingPackageFields` when `artefactRef` or `licence` is missing, or `imageDigest` when a linked result ran a container. The publish audit event (`modelcard.status.changed`) carries `packageProfile` and `packageJcsSha256`.
+
+#### `GET /v2/prediction/model-cards/:slug/package`
+
+- PUBLISHED: `200` with the package, to anyone, and `X-Package-Status: published`.
+- WITHDRAWN: `410` with the package marked `"status": "withdrawn"`, to anyone, and `X-Package-Status: withdrawn`, so a verifier learns of the withdrawal without signing in.
+- DRAFT or SUBMITTED: the card's own read rules: `404` for anyone who may not see the card, `409` for those who may (nothing has been issued).
+- A card published without the package fields: `409` with `missingPackageFields`.
+- `503` when the platform has no key to sign with (production without `OCI_KMS_SIGNING_KEY_ARN`). An unsigned package is never served.
+
+`issuedAt` is the card's `publishedAt`. Assurance lists only results from APPROVED route versions; provisional ones are under `assurance.provisionalResults`. Sovereignty is derived from the training datasets' cross-border terms. The package is rendered on every read, so it follows later changes to the evidence behind the card.
+
+**Signature** (ADR-0023 D6): `signature: { alg: "ES256", kid, jws, jcs_sha256 }`. `jws` is a compact JWS whose payload is the RFC 8785 form of the package without `signature`; `jcs_sha256` is that form's hex SHA-256. The key is the platform's ES256 key (`OCI_KMS_SIGNING_KEY_ARN`, a KMS `ECC_NIST_P256` key, shared with policy and consent receipts); its public half is in `/.well-known/jwks.json` with `kid` = its RFC 7638 thumbprint. Outside production without the variable, the API makes an ephemeral key at start. `POST /v2/verify` checks a package; [verify-model-package.md](../runbooks/verify-model-package.md) checks one offline.
 
 ## Evaluation tasks and results in Croissant Tasks (#803, #805)
 
