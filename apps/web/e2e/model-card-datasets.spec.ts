@@ -44,7 +44,7 @@ async function fillUpToEvidence(page: Page, slug: string) {
 }
 
 const addDataset = (page: Page) => page.getByRole('button', { name: 'Add a dataset' }).click();
-const row = (page: Page, index: number, input: 'role' | 'target' | 'name' | 'note') =>
+const row = (page: Page, index: number, input: 'role' | 'target' | 'name' | 'note' | 'manifest') =>
   page.locator(`#mc-datasetRef-${index}-${input}`);
 
 test('declared in the form, shown on the model page, and listed on the dataset page', async ({
@@ -71,10 +71,19 @@ test('declared in the form, shown on the model page, and listed on the dataset p
   await row(owner, 1, 'role').selectOption('EVALUATION');
   await row(owner, 1, 'target').fill('https://doi.org/10.5555/e2e-external-set');
   await row(owner, 1, 'name').fill('External test set');
+  // Its provider's manifest hash, pinned by the Sandbox model package (#586).
+  await row(owner, 1, 'manifest').fill('e'.repeat(64));
+  // The catalogue pins the manifest of its own datasets: no box for it.
+  await expect(row(owner, 0, 'manifest')).toHaveCount(0);
 
   await addDataset(owner);
   await row(owner, 2, 'role').selectOption('TUNING');
   await row(owner, 2, 'target').fill('e2e-no-such-dataset');
+
+  // What the Sandbox model package needs, so the card can be published (#586).
+  await nextStep(owner);
+  await owner.locator('#mc-artefactRef').fill('https://models.example.org/e2e-data/1.0.0');
+  await owner.locator('#mc-licence').fill('Apache-2.0');
 
   // The review step lists them.
   await nextStep(owner);
@@ -90,6 +99,8 @@ test('declared in the form, shown on the model page, and listed on the dataset p
   await expect(owner.locator('#mc-datasetRef-0-err')).toHaveCount(0);
   await expect(row(owner, 0, 'target')).toHaveValue(DATASET);
   await expect(row(owner, 1, 'name')).toHaveValue('External test set');
+  await expect(row(owner, 1, 'manifest')).toHaveValue('e'.repeat(64));
+  await expect(owner.locator('#mc-licence')).toHaveValue('Apache-2.0');
 
   // Removed, the card saves.
   await owner.getByRole('button', { name: 'Remove dataset 3' }).click();
@@ -117,6 +128,7 @@ test('declared in the form, shown on the model page, and listed on the dataset p
   await expect(row(owner, 0, 'note')).toHaveValue('Training split');
   await expect(row(owner, 1, 'role')).toHaveValue('EVALUATION');
   await expect(row(owner, 1, 'name')).toHaveValue('External test set');
+  await expect(row(owner, 1, 'manifest')).toHaveValue('e'.repeat(64));
 
   // A draft is not on the dataset page.
   await owner.goto(`/catalog/${DATASET}`);

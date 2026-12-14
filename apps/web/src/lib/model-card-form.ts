@@ -24,12 +24,14 @@ import {
  * step and the live tier read the form through it).
  */
 
-/** The form's steps, in order. A sandbox step (#586) slots in before `review`. */
+/** The form's steps, in order. */
 export const MODEL_CARD_FORM_STEPS = [
   'model',
   'intendedUse',
   'riskTier',
   'evidence',
+  // What the AI for Good Sandbox model package needs (#586, ADR-0023 D1).
+  'package',
   'review',
 ] as const;
 export type ModelCardFormStep = (typeof MODEL_CARD_FORM_STEPS)[number];
@@ -67,6 +69,17 @@ export const MODEL_CARD_FORM_FIELDS = {
   knownBiases: 'evidence',
   biasMitigation: 'evidence',
   ongoingMaintenance: 'evidence',
+  artefactRef: 'package',
+  licence: 'package',
+  imageDigest: 'package',
+  sbomRef: 'package',
+  ioSchemaKind: 'package',
+  ioSchemaTask: 'package',
+  ioSchemaUrl: 'package',
+  ioSchemaJson: 'package',
+  runtimeCpu: 'package',
+  runtimeMemoryMb: 'package',
+  runtimeGpu: 'package',
 } as const satisfies Record<string, ModelCardFormStep>;
 export type ModelCardFormField = keyof typeof MODEL_CARD_FORM_FIELDS;
 
@@ -84,15 +97,21 @@ export interface DatasetRefFormRow {
   target: string;
   name: string;
   note: string;
+  /** SHA-256 of an external dataset's Croissant manifest, when its provider gives one (#586). */
+  manifest: string;
 }
 
-/** The four inputs of a dataset row; each name repeats once per row, in order. */
+/** The five inputs of a dataset row; each name repeats once per row, in order. */
 export const DATASET_REF_INPUTS = {
   role: 'datasetRefRole',
   target: 'datasetRefTarget',
   name: 'datasetRefName',
   note: 'datasetRefNote',
+  manifest: 'datasetRefManifest',
 } as const;
+
+/** How the model's I/O contract is given (#586): not at all, or one of the three kinds. */
+export const IO_SCHEMA_KINDS = ['', 'task', 'url', 'json-schema'] as const;
 
 /** What the user typed, as typed: echoed back into the form after an error. */
 export type ModelCardFormValues = Record<TextField, string> &
@@ -115,14 +134,18 @@ function readDatasetRefRows(formData: FormData): DatasetRefFormRow[] {
   const targets = column(DATASET_REF_INPUTS.target);
   const names = column(DATASET_REF_INPUTS.name);
   const notes = column(DATASET_REF_INPUTS.note);
+  const manifests = column(DATASET_REF_INPUTS.manifest);
   return roles
     .map((role, i) => ({
       role,
       target: targets.at(i) ?? '',
       name: names.at(i) ?? '',
       note: notes.at(i) ?? '',
+      manifest: manifests.at(i) ?? '',
     }))
-    .filter((row) => [row.target, row.name, row.note].some((v) => v.trim().length > 0));
+    .filter((row) =>
+      [row.target, row.name, row.note, row.manifest].some((v) => v.trim().length > 0),
+    );
 }
 
 /** A form row as an entry of the request's `datasetRefs`. Not validated. */
@@ -133,7 +156,67 @@ function datasetRefFromRow(row: DatasetRefFormRow): Record<string, unknown> {
   if (target.length === 0) return base;
   if (!isWebAddress(target)) return { ...base, datasetSlug: target };
   const name = row.name.trim();
-  return { ...base, externalUrl: target, ...(name.length > 0 ? { externalName: name } : {}) };
+  const manifest = row.manifest.trim().toLowerCase();
+  return {
+    ...base,
+    externalUrl: target,
+    ...(name.length > 0 ? { externalName: name } : {}),
+    ...(manifest.length > 0 ? { manifestSha256: manifest } : {}),
+  };
+}
+
+/**
+ * Whether the inline I/O schema the user typed is not JSON, or not a JSON
+ * object (#586). The actions check it before the schema parse, which could
+ * only say "expected an object".
+ */
+export function invalidIoSchemaJson(
+  values: Pick<ModelCardFormValues, 'ioSchemaKind' | 'ioSchemaJson'>,
+): boolean {
+  if (values.ioSchemaKind !== 'json-schema') return false;
+  try {
+    const parsed: unknown = JSON.parse(values.ioSchemaJson);
+    return parsed === null || typeof parsed !== 'object' || Array.isArray(parsed);
+  } catch {
+    return true;
+  }
+}
+
+/** The `ioSchema` of the request: null when none is given. Not validated. */
+function ioSchemaFromValues(values: ModelCardFormValues): Record<string, unknown> | null {
+  switch (values.ioSchemaKind) {
+    case 'task':
+      return { kind: 'task', taskSlug: values.ioSchemaTask.trim() };
+    case 'url':
+      return { kind: 'url', url: values.ioSchemaUrl.trim() };
+    case 'json-schema': {
+      let schema: unknown = values.ioSchemaJson;
+      try {
+        schema = JSON.parse(values.ioSchemaJson);
+      } catch {
+        // Left as text: the schema parse refuses it under `ioSchema.schema`.
+      }
+      return { kind: 'json-schema', schema };
+    }
+    default:
+      return null;
+  }
+}
+
+/**
+ * The declared runtime (#586): null when every box is empty. A GPU is a count
+ * when the user typed a whole number, a description otherwise.
+ */
+function runtimeFromValues(values: ModelCardFormValues): Record<string, unknown> | null {
+  const cpu = values.runtimeCpu.trim();
+  const memory = values.runtimeMemoryMb.trim();
+  const gpu = values.runtimeGpu.trim();
+  if (cpu === '' && memory === '' && gpu === '') return null;
+  return {
+    cpu: cpu === '' ? null : Number(cpu),
+    memoryMb: memory === '' ? null : Number(memory),
+    gpu: gpu === '' ? null : /^\d+$/.test(gpu) ? Number(gpu) : gpu,
+  };
 }
 
 function isMultiField(field: string): field is MultiField {
@@ -297,6 +380,12 @@ export function modelCardRequestFromValues(
     knownBiasesOrEthicalConsiderations: blankToNull(values.knownBiases),
     biasMitigationApproaches: blankToNull(values.biasMitigation),
     ongoingMaintenance: blankToNull(values.ongoingMaintenance),
+    artefactRef: blankToNull(values.artefactRef),
+    licence: blankToNull(values.licence),
+    imageDigest: blankToNull(values.imageDigest)?.toLowerCase() ?? null,
+    sbomRef: blankToNull(values.sbomRef),
+    ioSchema: ioSchemaFromValues(values),
+    runtime: runtimeFromValues(values),
   };
 }
 
@@ -321,6 +410,12 @@ export const FORM_OWNED_REQUEST_KEYS = [
   'knownBiasesOrEthicalConsiderations',
   'biasMitigationApproaches',
   'ongoingMaintenance',
+  'artefactRef',
+  'licence',
+  'imageDigest',
+  'sbomRef',
+  'ioSchema',
+  'runtime',
 ] as const;
 
 /** Keep only the keys the form owns: the body of an edit. */
@@ -363,6 +458,17 @@ const PATH_TO_FIELD: ReadonlyArray<[string, ModelCardFormField]> = [
   ['knownBiasesOrEthicalConsiderations', 'knownBiases'],
   ['biasMitigationApproaches', 'biasMitigation'],
   ['ongoingMaintenance', 'ongoingMaintenance'],
+  ['artefactRef', 'artefactRef'],
+  ['licence', 'licence'],
+  ['imageDigest', 'imageDigest'],
+  ['sbomRef', 'sbomRef'],
+  ['ioSchema.taskSlug', 'ioSchemaTask'],
+  ['ioSchema.url', 'ioSchemaUrl'],
+  ['ioSchema.schema', 'ioSchemaJson'],
+  ['ioSchema', 'ioSchemaKind'],
+  ['runtime.cpu', 'runtimeCpu'],
+  ['runtime.memoryMb', 'runtimeMemoryMb'],
+  ['runtime.gpu', 'runtimeGpu'],
 ];
 
 /** The form field a schema issue belongs to, or `null` for one no field owns. */
@@ -423,6 +529,15 @@ export function unknownDatasetRows(
   );
 }
 
+/** Whether the API's 400 answer refused the evaluation task named for the I/O contract (#586). */
+export function refusedIoSchemaTask(body: unknown): boolean {
+  return (
+    body !== null &&
+    typeof body === 'object' &&
+    typeof (body as { unknownEvaluationTask?: unknown }).unknownEvaluationTask === 'string'
+  );
+}
+
 const STEP_OF_FIELD = new Map<string, ModelCardFormStep>(Object.entries(MODEL_CARD_FORM_FIELDS));
 
 /** The first step holding one of these fields, for the form to open on. */
@@ -472,6 +587,8 @@ export function formValuesFromCard(card: ModelCardResponse): ModelCardFormValues
       target: ref.datasetSlug ?? ref.externalUrl ?? '',
       name: ref.externalName ?? '',
       note: ref.note ?? '',
+      // Only an external dataset's hash is the user's: the catalogue pins its own.
+      manifest: ref.kind === 'EXTERNAL' ? (ref.manifestSha256 ?? '') : '',
     })),
     regulatoryPathway: approval?.pathway ?? '',
     regulatoryStatus: approval?.status ?? 'none',
@@ -480,5 +597,17 @@ export function formValuesFromCard(card: ModelCardResponse): ModelCardFormValues
     knownBiases: card.knownBiasesOrEthicalConsiderations ?? '',
     biasMitigation: card.biasMitigationApproaches ?? '',
     ongoingMaintenance: card.ongoingMaintenance ?? '',
+    artefactRef: card.artefactRef ?? '',
+    licence: card.licence ?? '',
+    imageDigest: card.imageDigest ?? '',
+    sbomRef: card.sbomRef ?? '',
+    ioSchemaKind: card.ioSchema?.kind ?? '',
+    ioSchemaTask: card.ioSchema?.kind === 'task' ? card.ioSchema.taskSlug : '',
+    ioSchemaUrl: card.ioSchema?.kind === 'url' ? card.ioSchema.url : '',
+    ioSchemaJson:
+      card.ioSchema?.kind === 'json-schema' ? JSON.stringify(card.ioSchema.schema, null, 2) : '',
+    runtimeCpu: card.runtime?.cpu?.toString() ?? '',
+    runtimeMemoryMb: card.runtime?.memoryMb?.toString() ?? '',
+    runtimeGpu: card.runtime?.gpu?.toString() ?? '',
   };
 }

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Declaring a model in the browser (#651): the five-step model card form,
+ * Declaring a model in the browser (#651): the six-step model card form,
  * the risk tier derived live from the intended use (never typed), values
  * echoed after a refusal, then edit, submit for review, and publish by a
  * second person. The declare-and-edit path runs in English and in French.
@@ -90,6 +90,8 @@ const FR: Labels = {
 /** The derived tier on the step in view. */
 const tier = (page: Page) => page.getByTestId('derived-risk-tier').filter({ visible: true });
 
+const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3000';
+
 const nextStep = (page: Page, l: Labels) => page.getByRole('button', { name: l.next }).click();
 
 /** Fill steps 1 and 2 with a triage model; leaves the form on step 2. */
@@ -108,9 +110,17 @@ async function fillModelAndIntendedUse(page: Page, l: Labels, slug: string) {
   await page.locator('#mc-foreseeableMisuse').fill('Used on paediatric films.');
 }
 
-/** From step 2: through the tier and evidence steps to the review step. */
+/** From step 2: through the tier, evidence and package steps to the review step. */
 async function toReview(page: Page, l: Labels) {
+  for (let i = 0; i < 4; i += 1) await nextStep(page, l);
+}
+
+/** From step 2: to the Sandbox package step (#586), filled with what publishing needs. */
+async function toReviewWithPackage(page: Page, l: Labels) {
   for (let i = 0; i < 3; i += 1) await nextStep(page, l);
+  await page.locator('#mc-artefactRef').fill('https://models.example.org/e2e/1.0.0');
+  await page.locator('#mc-licence').fill('Apache-2.0');
+  await nextStep(page, l);
 }
 
 for (const [lang, l] of [
@@ -147,8 +157,8 @@ for (const [lang, l] of [
       await page.getByRole('button', { name: l.stepModel }).click();
       await page.locator('#mc-version').evaluate((el) => el.removeAttribute('pattern'));
       await page.locator('#mc-version').fill('1.0');
-      // Steps 4 and 5 have not been reached yet: walk there with "Next".
-      for (let i = 0; i < 4; i += 1) await nextStep(page, l);
+      // Steps 4 to 6 have not been reached yet: walk there with "Next".
+      for (let i = 0; i < 5; i += 1) await nextStep(page, l);
       await page.getByRole('button', { name: l.save }).click();
       await expect(page.getByText(l.correctErrors)).toBeVisible();
       await expect(page.locator('#mc-version')).toBeVisible();
@@ -218,13 +228,19 @@ for (const [lang, l] of [
   });
 }
 
-test('a reviewer publishes a card someone else submitted', async ({ browser }) => {
+test('a reviewer publishes a card someone else submitted, which issues its package', async ({
+  browser,
+  playwright,
+}) => {
   const slug = `e2e-model-review-${Date.now()}`;
   const ownerCtx = await browser.newContext({ locale: 'en-GB' });
   const owner = await ownerCtx.newPage();
   await signInAs(owner, 'e2e-declarer-review', 'participant');
   await fillModelAndIntendedUse(owner, EN, slug);
-  await toReview(owner, EN);
+  await toReviewWithPackage(owner, EN);
+  const review = owner.locator('section[data-step="review"]');
+  await expect(review).toContainText('https://models.example.org/e2e/1.0.0');
+  await expect(review).toContainText('Apache-2.0');
   await owner.getByRole('button', { name: EN.save }).click();
   await owner.waitForURL(new RegExp(`/models/${slug}$`));
   await owner.getByRole('button', { name: EN.submit }).click();
@@ -246,4 +262,44 @@ test('a reviewer publishes a card someone else submitted', async ({ browser }) =
   await anon.goto(`/models/${slug}`);
   await expect(anon.getByText(EN.tierBadge('II')).first()).toBeVisible();
   await anonCtx.close();
+
+  // And its Sandbox model package is served to anyone (#586).
+  const api = await playwright.request.newContext();
+  const res = await api.get(`${API}/v2/prediction/model-cards/${slug}/package`);
+  expect(res.status()).toBe(200);
+  expect(await res.json()).toMatchObject({
+    profile: 'aiforgood-sandbox-model-package/0.1',
+    status: 'published',
+    model: { name: slug, artefactRef: 'https://models.example.org/e2e/1.0.0' },
+    rightsAndTrust: { licence: 'Apache-2.0' },
+  });
+  await api.dispose();
+});
+
+test('a card without its package fields cannot be published, and the reviewer is told why', async ({
+  browser,
+}) => {
+  const slug = `e2e-model-nopkg-${Date.now()}`;
+  const ownerCtx = await browser.newContext({ locale: 'en-GB' });
+  const owner = await ownerCtx.newPage();
+  await signInAs(owner, 'e2e-declarer-nopkg', 'participant');
+  await fillModelAndIntendedUse(owner, EN, slug);
+  await toReview(owner, EN);
+  // The review step says what publishing will need.
+  await expect(owner.getByText('Needed before the card can be published.')).toBeVisible();
+  await owner.getByRole('button', { name: EN.save }).click();
+  await owner.waitForURL(new RegExp(`/models/${slug}$`));
+  await owner.getByRole('button', { name: EN.submit }).click();
+  await expect(owner.getByText(EN.submitted, { exact: true })).toBeVisible();
+  await ownerCtx.close();
+
+  const reviewerCtx = await browser.newContext({ locale: 'en-GB' });
+  const reviewer = await reviewerCtx.newPage();
+  await signInAs(reviewer, 'e2e-model-reviewer', 'evaluation-reviewer');
+  await reviewer.goto(`/models/${slug}`);
+  await reviewer.getByRole('button', { name: EN.publish, exact: true }).click();
+  await expect(reviewer.getByText('The status was not changed')).toBeVisible();
+  await expect(reviewer.getByText(/needs the model artefact or API and the licence/)).toBeVisible();
+  await expect(reviewer.getByText(EN.submitted, { exact: true })).toBeVisible();
+  await reviewerCtx.close();
 });
