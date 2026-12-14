@@ -13,6 +13,7 @@ The OCI is **not** a single-jurisdiction product. Compliance posture is configur
 | [Audit and transparency](./audit.md)                                  | You need to confirm what's recorded, who can read it, and how to subpoena it.                                                                      |
 | [Reviewing an evaluation method](./reviewing-an-evaluation-method.md) | You are an evaluation reviewer: what a method version declares, what to check, approving or rejecting with a published rationale (also in French). |
 | [Reading an evidence summary](./reading-an-evidence-summary.md)       | You have to judge one evaluated model from its two-page evidence summary: each section, its gaps, its trace (also in French).                      |
+| [Verifying a signed artefact](./verifying-a-signed-artefact.md)       | You received a model package or results snapshot and need to know who issued it, that it is unchanged, and that it has not been withdrawn.         |
 | [Risk register](./risks.md)                                           | You need a structured view of platform risks and their mitigations.                                                                                |
 
 ## What the OCI promises

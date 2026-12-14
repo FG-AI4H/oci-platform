@@ -45,6 +45,7 @@ import signIn from './fr/signIn.json';
 import toolsetForm from './fr/toolsetForm.json';
 import toolsets from './fr/toolsets.json';
 import useCase from './fr/useCase.json';
+import verify from './fr/verify.json';
 
 const fr = {
   AccessRequest: accessRequest,
@@ -84,6 +85,7 @@ const fr = {
   ToolsetForm: toolsetForm,
   Toolsets: toolsets,
   UseCase: useCase,
+  Verify: verify,
 } satisfies Messages;
 
 export default fr;

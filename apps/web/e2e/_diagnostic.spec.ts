@@ -220,6 +220,35 @@ test.describe('ui/ux diagnostic', () => {
     sections.push({ label: 'evaluation-detail', runs });
   });
 
+  // #631 — the public verify page: empty, then an "invalid" result. The
+  // document names an issuer no deployment trusts, so the API answers
+  // without reaching any issuer and the capture works offline.
+  test('verify (anonymous)', async ({ browser }) => {
+    const runs = await runMatrix(browser, 'verify', async (page) => {
+      await page.goto('/verify');
+      await page.waitForLoadState('networkidle');
+      return page.url();
+    });
+    sections.push({ label: 'verify', runs });
+  });
+
+  test('verify — invalid result (anonymous)', async ({ browser }) => {
+    const runs = await runMatrix(browser, 'verify-invalid', async (page) => {
+      await page.goto('/verify');
+      await page.getByLabel('Or paste the JSON').fill(
+        JSON.stringify({
+          profile: 'aiforgood-sandbox-model-package/0.1',
+          id: 'https://untrusted.example/api/public/model-packages/1/',
+          issuedAt: '2026-12-01T10:00:00+00:00',
+        }),
+      );
+      await page.getByRole('button', { name: 'Verify' }).click();
+      await page.getByRole('heading', { name: 'Not valid' }).waitFor();
+      return page.url();
+    });
+    sections.push({ label: 'verify-invalid', runs });
+  });
+
   test('dashboard (signed in)', async ({ browser }) => {
     const runs = await runMatrix(browser, 'dashboard', async (page) => {
       await signInAs(page, 'bob', 'host');

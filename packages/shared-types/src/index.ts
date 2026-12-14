@@ -5390,3 +5390,20 @@ export type {
   SandboxSignature,
   UnsignedSandboxModelPackage,
 } from './sandbox-model-package.js';
+
+// Verify a signed Sandbox artefact (model package or results snapshot) on OCI:
+// `POST /v2/verify` and the `/verify` page (#631).
+export {
+  RESULTS_SNAPSHOT_PROFILE,
+  VERIFY_MAX_DOCUMENT_BYTES,
+  VerifyArtefactRequestSchema,
+  VerifyArtefactUrlSchema,
+} from './signed-artefact-verify.js';
+export type {
+  ArtefactIssuerStatus,
+  ModelPackagePins,
+  ResultsSnapshotPins,
+  VerifiedArtefactKind,
+  VerifyArtefactRequest,
+  VerifyArtefactResult,
+} from './signed-artefact-verify.js';

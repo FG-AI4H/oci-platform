@@ -214,6 +214,14 @@ export const CAPABILITY_GROUPS: OciCapabilitiesDocument['capabilities'] = {
         description: 'Public keys for verifying OCI-issued GA4GH Passport visas.',
       },
       {
+        id: 'artefact.verify',
+        method: 'POST',
+        path: '/v2/verify',
+        auth: 'none',
+        description:
+          'Verify a signed model package or results snapshot from a trusted issuer, and ask the issuer whether it was withdrawn.',
+      },
+      {
         id: 'intended-use.risk-tier',
         method: 'POST',
         path: '/v2/intended-use/derive-risk-tier',
