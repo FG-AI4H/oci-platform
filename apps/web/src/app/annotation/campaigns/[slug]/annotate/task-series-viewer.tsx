@@ -14,6 +14,8 @@ interface TaskSeriesViewerProps {
   label: string;
   /** The id of the answer form, which the `view` field joins. */
   formId: string;
+  /** On the reading screen (#916): the image takes its container's height. */
+  fill?: boolean;
 }
 
 /**
@@ -28,7 +30,13 @@ interface TaskSeriesViewerProps {
  * `view` (#646): a hidden field outside the form, joined to it by the
  * `form` attribute. Empty while the picture is not the image asked for.
  */
-export function TaskSeriesViewer({ assignmentId, initial, label, formId }: TaskSeriesViewerProps) {
+export function TaskSeriesViewer({
+  assignmentId,
+  initial,
+  label,
+  formId,
+  fill = false,
+}: TaskSeriesViewerProps) {
   const first = useRef<DicomSeriesSample | null>(initial);
   const [view, setView] = useState<DicomView | null>(null);
   // The image asked for is drawn once there is a view: until then the
@@ -51,13 +59,14 @@ export function TaskSeriesViewer({ assignmentId, initial, label, formId }: TaskS
   }, [assignmentId]);
 
   return (
-    <div>
+    <div className={fill ? 'lg:h-full lg:min-h-0' : undefined}>
       <DicomViewerLoader
         loadSeries={loadSeries}
         label={label}
         onViewChange={setView}
         context="task"
         showView={showView}
+        fill={fill}
       />
       <input type="hidden" name="view" form={formId} value={view ? JSON.stringify(view) : ''} />
     </div>

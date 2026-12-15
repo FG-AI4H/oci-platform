@@ -17,6 +17,7 @@ import { Alert, AlertDescription, AlertTitle, Button } from '@oci/ui';
 import {
   CT_PRESETS,
   PAN_STEP,
+  VIEWPORT_HEIGHT,
   ZOOM_STEP,
   actionForKey,
   clampIndex,
@@ -92,6 +93,13 @@ export interface DicomViewerProps {
    * the reader has moved on.
    */
   showView?: DicomViewRequest | null;
+  /**
+   * On the reading screen (#916): from the `lg` breakpoint the image
+   * takes all the height its container has, and the controls under it
+   * tighten into one band. Elsewhere the viewer keeps a height of its
+   * own, sized on the window.
+   */
+  fill?: boolean;
 }
 
 export type DicomViewerContext = 'dataset' | 'task';
@@ -229,6 +237,7 @@ export function DicomViewer({
   onViewChange,
   context = 'dataset',
   showView = null,
+  fill = false,
 }: DicomViewerProps) {
   const t = useTranslations('DicomViewer');
   const reactId = useId();
@@ -661,8 +670,31 @@ export function DicomViewer({
     onViewChangeRef.current?.(view);
   });
 
+  // Folded by default, so the image keeps the height. Still read
+  // out as the description of the image: `aria-describedby`
+  // reaches content that is not displayed.
+  const help = (
+    <details className="text-xs text-[var(--color-muted-foreground)]">
+      <summary className="inline-flex min-h-11 cursor-pointer items-center rounded font-medium text-[var(--color-primary)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] sm:min-h-6">
+        {t('help.summary')}
+      </summary>
+      <div id={helpId} className="mt-1 space-y-1">
+        <p className="max-w-prose">
+          {t.rich('help.mouse', {
+            strong: (chunks) => <span className="font-medium">{chunks}</span>,
+          })}
+        </p>
+        <p className="max-w-prose">
+          {t.rich('help.keyboard', {
+            strong: (chunks) => <span className="font-medium">{chunks}</span>,
+          })}
+        </p>
+      </div>
+    </details>
+  );
+
   return (
-    <div className="space-y-3">
+    <div className={fill ? 'flex flex-col gap-3 lg:h-full lg:min-h-0 lg:gap-1' : 'space-y-3'}>
       {failureMessage ? (
         <Alert tone="danger">
           <AlertTitle as="h3">{failureMessage.title}</AlertTitle>
@@ -673,7 +705,13 @@ export function DicomViewer({
       {/* Black whatever the theme, and white text on it: a radiological
           image is read on black. These are the only colours here that
           are not design tokens, on purpose. */}
-      <div className={failure ? 'hidden' : 'relative overflow-hidden rounded-md bg-black'}>
+      <div
+        className={
+          failure
+            ? 'hidden'
+            : `relative overflow-hidden rounded-md bg-black ${fill ? 'lg:min-h-64 lg:flex-1' : ''}`
+        }
+      >
         <div
           ref={elementRef}
           tabIndex={0}
@@ -693,7 +731,7 @@ export function DicomViewer({
             event.preventDefault();
             perform(action);
           }}
-          className="h-[min(calc(100dvh-24rem),44rem)] min-h-64 w-full touch-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-ring)]"
+          className={`${VIEWPORT_HEIGHT} w-full touch-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-ring)] ${fill ? 'lg:absolute lg:inset-0 lg:h-auto lg:min-h-0' : ''}`}
         />
         {ready ? (
           <>
@@ -762,7 +800,7 @@ export function DicomViewer({
       ) : null}
 
       {!failure ? (
-        <div className="space-y-3">
+        <div className={fill ? 'space-y-3 lg:space-y-1 lg:px-2 lg:pb-1' : 'space-y-3'}>
           <label className="flex items-center gap-3 text-sm">
             <span className="shrink-0 font-medium">{t('image')}</span>
             <input
@@ -779,9 +817,15 @@ export function DicomViewer({
             />
           </label>
 
-          <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+          <div
+            className={`flex flex-wrap items-end gap-x-6 gap-y-3 ${fill ? 'lg:gap-x-4 lg:gap-y-1' : ''}`}
+          >
             <fieldset disabled={!ready} className="min-w-0 space-y-1">
-              <legend className="text-xs font-medium text-[var(--color-muted-foreground)]">
+              {/* On the reading screen the two group names give their
+                  line to the image; they still name the groups. */}
+              <legend
+                className={`text-xs font-medium text-[var(--color-muted-foreground)] ${fill ? 'lg:sr-only' : ''}`}
+              >
                 {t('window')}
               </legend>
               <div className="flex flex-wrap items-center gap-2">
@@ -818,7 +862,9 @@ export function DicomViewer({
             </fieldset>
 
             <fieldset disabled={!ready} className="min-w-0 space-y-1">
-              <legend className="text-xs font-medium text-[var(--color-muted-foreground)]">
+              <legend
+                className={`text-xs font-medium text-[var(--color-muted-foreground)] ${fill ? 'lg:sr-only' : ''}`}
+              >
                 {t('view')}
               </legend>
               <div className="flex flex-wrap items-center gap-2">
@@ -879,28 +925,11 @@ export function DicomViewer({
                 </Button>
               </div>
             </fieldset>
+            {/* On the reading screen the help sits at the end of the band. */}
+            {fill ? help : null}
           </div>
 
-          {/* Folded by default, so the image keeps the height. Still read
-              out as the description of the image: `aria-describedby`
-              reaches content that is not displayed. */}
-          <details className="text-xs text-[var(--color-muted-foreground)]">
-            <summary className="inline-flex min-h-11 cursor-pointer items-center rounded font-medium text-[var(--color-primary)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] sm:min-h-6">
-              {t('help.summary')}
-            </summary>
-            <div id={helpId} className="mt-1 space-y-1">
-              <p className="max-w-prose">
-                {t.rich('help.mouse', {
-                  strong: (chunks) => <span className="font-medium">{chunks}</span>,
-                })}
-              </p>
-              <p className="max-w-prose">
-                {t.rich('help.keyboard', {
-                  strong: (chunks) => <span className="font-medium">{chunks}</span>,
-                })}
-              </p>
-            </div>
-          </details>
+          {fill ? null : help}
         </div>
       ) : null}
     </div>

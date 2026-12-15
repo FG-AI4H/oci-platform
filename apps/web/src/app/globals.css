@@ -135,8 +135,12 @@
       saved preference (SSR-rendered from the `oci-theme` cookie).
    2. System fallback: OS reports `prefers-color-scheme: dark` AND the
       user hasn't explicitly chosen "light".
-   Both rules share the same body; if you change one, change the other. */
-:root[data-theme='dark'] {
+   Both rules share the same body; if you change one, change the other.
+   3. The reading screen (#916): a radiological image is read on a dark
+      surround whatever the theme, so `[data-reading-screen]` takes the
+      dark tokens for itself and everything inside it. */
+:root[data-theme='dark'],
+[data-reading-screen] {
   --color-background: oklch(0.18 0.025 240);
   --color-foreground: oklch(0.95 0.005 230);
   --color-card: oklch(0.22 0.025 240);
@@ -238,12 +242,38 @@
 :root {
   color-scheme: light;
 }
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+[data-reading-screen] {
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
+  }
+}
+
+/*
+ * The reading screen (#916). While a reader has a task open, the image
+ * takes the window: the site header and footer step aside and the shell
+ * is exactly one window high, so the viewer can fill what is left under
+ * the screen's own thin bar. From the `lg` breakpoint only; below it the
+ * page stacks and scrolls as any other. The reader leaves by the bar's
+ * link back to the campaign.
+ */
+@media (min-width: 64rem) {
+  [data-site-shell]:has([data-reading-screen]) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  [data-site-shell]:has([data-reading-screen]) > header,
+  [data-site-shell]:has([data-reading-screen]) > footer {
+    display: none;
+  }
+  [data-site-shell]:has([data-reading-screen]) > main {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
   }
 }
 
