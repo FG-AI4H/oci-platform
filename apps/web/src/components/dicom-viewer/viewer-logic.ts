@@ -109,6 +109,15 @@ export function nextToLoad(
   return null;
 }
 
+/**
+ * The height the viewer gives its image when nothing else sizes it, as
+ * Tailwind classes: the window less the page around it, between a floor
+ * and a ceiling. The reading screen (#916) overrides it from `lg`. Here,
+ * not in the viewer, so the loader can size its placeholder without
+ * pulling in the rendering library.
+ */
+export const VIEWPORT_HEIGHT = 'h-[min(calc(100dvh-24rem),44rem)] min-h-64';
+
 export const ZOOM_STEP = 1.2;
 /** Screen pixels moved by one press of an arrow with Shift, or one move button. */
 export const PAN_STEP = 24;

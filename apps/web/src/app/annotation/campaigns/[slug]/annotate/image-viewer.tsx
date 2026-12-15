@@ -11,6 +11,12 @@ interface ImageViewerProps {
   src: string;
   /** Neutral description: no file name, which may carry the answer (ADR-0010). */
   alt: string;
+  /**
+   * On the reading screen (#916): from the `lg` breakpoint the image
+   * takes all the height its container has, instead of a share of the
+   * window.
+   */
+  fill?: boolean;
 }
 
 interface ViewState {
@@ -57,7 +63,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
  * where a French keyboard puts - and _ (#646 review, item 4). Zoom and filters are CSS, so the
  * image is loaded once and never re-requested.
  */
-export function ImageViewer({ src, alt }: ImageViewerProps) {
+export function ImageViewer({ src, alt, fill = false }: ImageViewerProps) {
   const t = useTranslations('Annotate.viewer');
   const [view, setView] = useState<ViewState>(FIT);
   const [failed, setFailed] = useState(false);
@@ -186,7 +192,7 @@ export function ImageViewer({ src, alt }: ImageViewerProps) {
   ];
 
   return (
-    <div className="space-y-2">
+    <div className={fill ? 'flex flex-col gap-2 lg:h-full lg:min-h-0 lg:gap-1' : 'space-y-2'}>
       <div
         role="toolbar"
         aria-label={t('toolbar')}
@@ -209,7 +215,12 @@ export function ImageViewer({ src, alt }: ImageViewerProps) {
       </div>
       {/* Fixed text: the live values sit on the image instead, so
           changing them never reflows the page. */}
-      <p id={helpId} className="text-xs text-[var(--color-muted-foreground)]">
+      <p
+        id={helpId}
+        // On the reading screen the line gives its height to the image;
+        // it still describes the toolbar to assistive technology.
+        className={`text-xs text-[var(--color-muted-foreground)] ${fill ? 'lg:sr-only' : ''}`}
+      >
         {t('help')}
       </p>
       <div
@@ -221,7 +232,7 @@ export function ImageViewer({ src, alt }: ImageViewerProps) {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className={`relative h-[60vh] min-h-72 overflow-hidden rounded-md bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] ${view.zoom > ZOOM_MIN ? 'cursor-grab touch-none' : ''}`}
+        className={`relative h-[60vh] min-h-72 overflow-hidden rounded-md bg-black ${fill ? 'lg:h-auto lg:flex-1' : ''} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] ${view.zoom > ZOOM_MIN ? 'cursor-grab touch-none' : ''}`}
       >
         {failed ? (
           <p
