@@ -15,7 +15,7 @@ import { SiteFooter } from './site-footer';
  */
 export async function SiteShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div data-site-shell className="min-h-screen flex flex-col">
       <MaintenanceBanner />
       <SiteHeader />
       <main className="flex-1">{children}</main>
