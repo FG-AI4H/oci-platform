@@ -141,8 +141,113 @@ export default async function AnnotatePage({ params, searchParams }: PageProps) 
     }
   }
 
+  // The reading screen (#916). A task with something to look at takes
+  // the window: one thin bar, the image, and the answers beside it. The
+  // site header and footer step aside from the `lg` breakpoint
+  // (globals.css); the bar's first link leads back to the campaign.
+  if (assignment && sample) {
+    return (
+      <div
+        data-reading-screen
+        className="flex flex-col bg-[var(--color-background)] text-[var(--color-foreground)] lg:min-h-0 lg:flex-1"
+      >
+        <header className="flex min-h-9 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-[var(--color-border)] px-3 py-1 text-sm">
+          <Link
+            href={`/annotation/campaigns/${detail.slug}`}
+            className="inline-flex items-center gap-1.5 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]"
+          >
+            <ArrowLeftIcon size={14} />
+            <span>{t('page.back')}</span>
+          </Link>
+          <h1 className="min-w-0 truncate font-semibold">{detail.name}</h1>
+          <Badge tone="info">{gateName(gate)}</Badge>
+          {/* New tab, so the instructions stay open beside the task. */}
+          <Link
+            href={`/annotation/campaigns/${detail.slug}/instructions`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t('page.instructionsNewTab')}
+            className="ms-auto inline-flex items-center gap-1.5 rounded font-medium text-[var(--color-primary)] underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]"
+          >
+            <span>{t('page.instructions')}</span>
+            <ExternalLinkIcon size={14} aria-hidden="true" />
+          </Link>
+        </header>
+        <MaybeSampleReady waitForSample>
+          <div className="grid gap-4 p-3 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[minmax(0,1fr)] lg:gap-0 lg:p-0">
+            <div className="min-w-0 lg:min-h-0 lg:p-1">
+              {sample.kind === 'image' ? (
+                <ImageViewer
+                  // A fresh viewer per task: zoom, filters and the fade-in
+                  // start over with each image.
+                  key={assignment.id}
+                  src={sample.url}
+                  alt={t('page.imageAlt', { step: stepInText(assignment.gateAtAssignment) })}
+                  fill
+                />
+              ) : (
+                <TaskSeriesViewer
+                  key={assignment.id}
+                  assignmentId={assignment.id}
+                  initial={sample}
+                  label={t('page.seriesLabel', { step: stepInText(assignment.gateAtAssignment) })}
+                  formId={ANSWER_FORM_ID}
+                  fill
+                />
+              )}
+            </div>
+            <section
+              aria-labelledby="current-task"
+              className="lg:min-h-0 lg:border-s lg:border-[var(--color-border)]"
+            >
+              <h2 id="current-task" className="sr-only">
+                {t('page.currentTask')}
+              </h2>
+              <AnnotateForm
+                slug={detail.slug}
+                assignment={assignment}
+                instructionsVersion={detail.currentInstructionsVersion}
+                labels={labels}
+                reasonRequired={
+                  labels !== null && assignment.gateAtAssignment === 'AWAITING_ARBITRATION'
+                }
+                formId={ANSWER_FORM_ID}
+                layout="screen"
+                before={
+                  readings && labels ? (
+                    <ReadersAnswers
+                      readings={readings}
+                      labels={labels}
+                      text={{
+                        title: t('page.readersAnswered'),
+                        none: t('page.noReadings'),
+                        cannotAssess: t('cannotAssess'),
+                      }}
+                    />
+                  ) : null
+                }
+                after={
+                  <DefinitionList>
+                    <DefinitionItem term={t('page.step')}>
+                      {gateName(assignment.gateAtAssignment)}
+                    </DefinitionItem>
+                    <DefinitionItem term={t('page.assigned')}>
+                      <time dateTime={assignment.assignedAt}>
+                        {fmt.dateTime(assignment.assignedAt)}
+                      </time>
+                    </DefinitionItem>
+                  </DefinitionList>
+                }
+              />
+            </section>
+          </div>
+        </MaybeSampleReady>
+      </div>
+    );
+  }
+
   return (
-    <Container size={sample ? 'page' : 'md'}>
+    <Container size="md">
       <Section spacing="md">
         <header className="mb-6 space-y-3">
           <Link
@@ -216,36 +321,17 @@ export default async function AnnotatePage({ params, searchParams }: PageProps) 
             <CardHeader>
               <CardTitle>{t('page.currentTask')}</CardTitle>
             </CardHeader>
-            <MaybeSampleReady waitForSample={sample !== null}>
-              <CardContent
-                className={sample ? 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]' : 'space-y-5'}
-              >
-                {sample?.kind === 'image' ? (
-                  <ImageViewer
-                    // A fresh viewer per task: zoom, filters and the fade-in
-                    // start over with each image.
-                    key={assignment.id}
-                    src={sample.url}
-                    alt={t('page.imageAlt', { step: stepInText(assignment.gateAtAssignment) })}
-                  />
-                ) : sample?.kind === 'dicom-series' ? (
-                  <TaskSeriesViewer
-                    key={assignment.id}
-                    assignmentId={assignment.id}
-                    initial={sample}
-                    label={t('page.seriesLabel', { step: stepInText(assignment.gateAtAssignment) })}
-                    formId={ANSWER_FORM_ID}
-                  />
-                ) : null}
+            {/* A task without a hosted sample: only its reference to go by.
+                One with an image or a series is the reading screen, above. */}
+            <MaybeSampleReady waitForSample={false}>
+              <CardContent className="space-y-5">
                 <div className="space-y-5">
                   <DefinitionList>
                     {/* The file name can carry the answer (ADR-0010), so it is
-                      shown only when there is no image to look at. */}
-                    {sample ? null : (
-                      <DefinitionItem term={t('page.sample')} mono>
-                        {assignment.sampleRef}
-                      </DefinitionItem>
-                    )}
+                      shown only here, where there is no image to look at. */}
+                    <DefinitionItem term={t('page.sample')} mono>
+                      {assignment.sampleRef}
+                    </DefinitionItem>
                     <DefinitionItem term={t('page.step')}>
                       {gateName(assignment.gateAtAssignment)}
                     </DefinitionItem>
