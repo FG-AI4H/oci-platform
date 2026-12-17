@@ -135,4 +135,34 @@ describe('createModelCardAction (#651)', () => {
       values: { slug: 'chest-xr-triage' },
     });
   });
+
+  it('says the inline I/O schema must be a JSON object, without calling the API (#586)', async () => {
+    const state = await createModelCardAction(
+      { status: 'idle' },
+      form({ ioSchemaKind: 'json-schema', ioSchemaJson: '{not json' }),
+    );
+
+    expect(mocks.fetchAsUser).not.toHaveBeenCalled();
+    expect(state.status === 'error' && state.fieldErrors?.get('ioSchemaJson')).toBe(
+      'Enter a JSON object.',
+    );
+  });
+
+  it('puts the API’s refusal of an unknown task on the task field (#586)', async () => {
+    mocks.fetchAsUser.mockResolvedValue(
+      new Response(JSON.stringify({ message: 'x', unknownEvaluationTask: 'no-such-task' }), {
+        status: 400,
+      }),
+    );
+
+    const state = await createModelCardAction(
+      { status: 'idle' },
+      form({ ioSchemaKind: 'task', ioSchemaTask: 'no-such-task' }),
+    );
+
+    expect(state).toMatchObject({ status: 'error', values: { ioSchemaTask: 'no-such-task' } });
+    expect(state.status === 'error' && state.fieldErrors?.get('ioSchemaTask')).toBe(
+      'No evaluation task has this identifier.',
+    );
+  });
 });

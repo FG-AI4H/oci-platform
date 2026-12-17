@@ -923,6 +923,34 @@ WHERE NOT EXISTS (
 );
 
 -- ----------------------------------------------------------------------------
+-- Section 7c — The Sandbox model package of a demo card (#586).
+--
+-- The retina grader carries the fields its AI for Good Sandbox model package
+-- needs, so `GET /v2/prediction/model-cards/demo-retina-dr-grader/package`
+-- answers on a seeded stack. It takes its I/O contract from the IDRiD grading
+-- task. The artefact address is on the reserved `.example` domain, like the
+-- developer: a demonstration entry.
+--
+-- The three cards this file writes as PUBLISHED get the time they were
+-- published (the package's `issuedAt`): straight to PUBLISHED, so the time of
+-- the row. Named by slug, not by status: a card someone published since must
+-- not be touched on a replay. Both updates only fill what is empty, so a
+-- replay changes no row.
+-- ----------------------------------------------------------------------------
+
+UPDATE "prediction"."model_cards"
+SET artefact_ref = 'https://models.retina-labs.example/dr-grader/1.2.0',
+    licence      = 'Apache-2.0',
+    io_schema    = '{"kind":"task","taskSlug":"idrid-dr-grading"}'::jsonb,
+    runtime      = '{"cpu":2,"memoryMb":4096,"gpu":0}'::jsonb
+WHERE slug = 'demo-retina-dr-grader' AND artefact_ref IS NULL;
+
+UPDATE "prediction"."model_cards"
+SET published_at = updated_at
+WHERE slug IN ('demo-retina-dr-grader', 'demo-chest-xray-triage', 'demo-clinical-notes-summariser')
+  AND published_at IS NULL;
+
+-- ----------------------------------------------------------------------------
 -- Section 8 — Demonstration toolsets (#830, #840).
 --
 -- Two real toolsets, listed by reference as any declared toolset is

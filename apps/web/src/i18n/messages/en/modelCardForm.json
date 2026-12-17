@@ -29,6 +29,12 @@
       "label": "Evidence and limits",
       "subtitle": "Training data, regulatory status, known limits"
     },
+    "package": {
+      "label": "Sandbox package",
+      "subtitle": "Artefact, licence, interfaces and runtime",
+      "intro": "What the AI for Good Sandbox model package of this card needs. The platform publishes it, signed, when the card is published: it holds references to the model, never the model itself.",
+      "requiredToPublish": "Needed before the card can be published."
+    },
     "review": {
       "label": "Review and save",
       "subtitle": "Check the card, then save it as a draft"
@@ -160,6 +166,10 @@
       "note": {
         "label": "Note",
         "hint": "What the catalogue entry does not say: the subset used, the population. Up to 500 characters."
+      },
+      "manifest": {
+        "label": "Manifest SHA-256",
+        "hint": "SHA-256 of the dataset’s Croissant manifest, if its provider publishes one: 64 hex characters."
       }
     },
     "regulatory": {
@@ -189,6 +199,56 @@
     "ongoingMaintenance": {
       "label": "Monitoring after deployment",
       "hint": "How performance is followed once the model is in use."
+    },
+    "artefactRef": {
+      "label": "Model artefact or API",
+      "hint": "Web address of the model weights, container or API endpoint, held by you."
+    },
+    "licence": {
+      "label": "Licence",
+      "hint": "An SPDX identifier, for example Apache-2.0, MIT, or LicenseRef-Proprietary."
+    },
+    "imageDigest": {
+      "label": "Container image digest",
+      "hint": "sha256: followed by 64 hex characters. Needed when a result linked to this card ran a container."
+    },
+    "sbomRef": {
+      "label": "Software bill of materials",
+      "hint": "Web address of a CycloneDX or SPDX SBOM, if you publish one."
+    },
+    "ioSchemaKind": {
+      "label": "Input and output contract",
+      "hint": "What the model takes and returns.",
+      "none": "Not given",
+      "task": "The contract of an evaluation task",
+      "url": "A web address",
+      "json-schema": "A JSON Schema, here"
+    },
+    "ioSchemaTask": {
+      "label": "Evaluation task",
+      "hint": "The identifier of an evaluation task of this platform."
+    },
+    "ioSchemaUrl": {
+      "label": "Address of the contract",
+      "hint": "Web address of the model’s I/O specification."
+    },
+    "ioSchemaJson": {
+      "label": "JSON Schema",
+      "hint": "A JSON object, at most 64 KB."
+    },
+    "runtime": {
+      "legend": "Resources the model needs",
+      "hint": "As you declare them: the platform does not run the model."
+    },
+    "runtimeCpu": {
+      "label": "CPU cores"
+    },
+    "runtimeMemoryMb": {
+      "label": "Memory (MB)"
+    },
+    "runtimeGpu": {
+      "label": "GPU",
+      "hint": "A count, or a description such as 1x A100 40 GB."
     }
   },
   "sex": {
@@ -266,8 +326,15 @@
     "invalid": "This request is not valid.",
     "forbidden": "You are not allowed to make this change.",
     "stale": "The card changed in the meantime. Reload the page and try again.",
+    "signingUnavailable": "The platform cannot sign the card’s Sandbox model package right now, so the status was not changed. Try again in a few minutes.",
     "factsDraftTitle": "No Model Facts label yet",
-    "factsDraft": "The Model Facts label is generated once the card is submitted for review."
+    "factsDraft": "The Model Facts label is generated once the card is submitted for review.",
+    "packageMissing": "The card cannot be published yet: its Sandbox model package needs {fields}. Return it to draft so the submitter can add them.",
+    "packageField": {
+      "artefactRef": "the model artefact or API",
+      "licence": "the licence",
+      "imageDigest": "the container image digest"
+    }
   },
   "errors": {
     "signInRequired": "Sign in to declare a model.",
@@ -275,6 +342,8 @@
     "slugTakenField": "Already in use; choose another identifier.",
     "notFound": "This model card does not exist, or you cannot see it.",
     "notEditable": "This card can no longer be edited: only a draft can be, by the person who declared it.",
-    "datasetUnknown": "Not in this catalogue, or you may not see it. For a dataset held elsewhere, give its web address."
+    "datasetUnknown": "Not in this catalogue, or you may not see it. For a dataset held elsewhere, give its web address.",
+    "ioSchemaJson": "Enter a JSON object.",
+    "ioSchemaTaskUnknown": "No evaluation task has this identifier."
   }
 }

@@ -30,6 +30,13 @@ const card: PublicModelCard = {
   knownBiasesOrEthicalConsiderations: null,
   biasMitigationApproaches: null,
   ongoingMaintenance: null,
+  artefactRef: null,
+  imageDigest: null,
+  licence: null,
+  ioSchema: null,
+  runtime: null,
+  sbomRef: null,
+  publishedAt: null,
   createdAt: '2026-10-01T00:00:00.000Z',
   updatedAt: '2026-11-01T00:00:00.000Z',
 };

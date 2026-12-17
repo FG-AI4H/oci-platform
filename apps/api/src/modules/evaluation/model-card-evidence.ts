@@ -1,5 +1,6 @@
 import {
   RETRACTING_REVIEW_STATUSES,
+  type SubmissionMode,
   type ModelFactsPerformanceEntry,
   type ModelFactsStanding,
 } from '@oci/shared-types';
@@ -116,4 +117,93 @@ export function datasetVersionAt(
     if (!best || v.publishedAt.getTime() > best.publishedAt.getTime()) best = v;
   }
   return best?.version ?? null;
+}
+
+/**
+ * One linked result as the Sandbox model package lists it (#586): every
+ * scalar metric rather than the headline one, and what ran (mode, digest).
+ */
+export interface ModelCardPackageResult {
+  submissionId: string;
+  taskSlug: string;
+  taskName: string;
+  datasetSlug: string;
+  datasetVersion: string | null;
+  /** `PUBLISHED` results are the package's assurance; `PROVISIONAL` ones are listed apart. */
+  standing: 'PUBLISHED' | 'PROVISIONAL';
+  mode: SubmissionMode;
+  imageDigest: string | null;
+  routeSlug: string | null;
+  routeVersion: string | null;
+  /** Scalar metrics, the task kind's primary metric first; a value that is not finite is null. */
+  metrics: ReadonlyArray<readonly [string, number | null]>;
+  scoredAt: string;
+}
+
+export interface ModelCardPackageEvidence {
+  /** Newest first. Retracted, not-attributed and not-estimable results are left out, as on the label. */
+  results: ModelCardPackageResult[];
+  /** Whether any scored submission linked to the card ran a container, listed or not. */
+  ranContainer: boolean;
+}
+
+/**
+ * The linked results the Sandbox model package lists (#586, ADR-0023 D3).
+ * Where each stands is `standingOf`, the rule the Model Facts label uses, so
+ * the package and the label never disagree on what is published.
+ */
+export function modelCardPackageEvidence(
+  rows: ReadonlyArray<LinkedSubmissionRow>,
+  datasetVersions: ReadonlyArray<DatasetVersionRow>,
+): ModelCardPackageEvidence {
+  const results: ModelCardPackageResult[] = [];
+  for (const row of rows) {
+    const scores = parseScores(row.scores);
+    if (!scores || !isScorableTaskKind(scores.kind)) continue;
+    const standing = standingOf(row);
+    if (standing !== 'PUBLISHED' && standing !== 'PROVISIONAL') continue;
+    if (!Number.isFinite(primaryMetricOf(scores))) continue;
+
+    const scoredAt = row.resultReceivedAt ?? row.createdAt;
+    const route = row.routeVersionRef;
+    results.push({
+      submissionId: row.id,
+      taskSlug: row.task.slug,
+      taskName: row.task.name,
+      datasetSlug: row.task.datasetSlug,
+      datasetVersion: datasetVersionAt(datasetVersions, row.task.datasetSlug, scoredAt),
+      standing,
+      mode: row.mode,
+      imageDigest: row.imageDigest,
+      routeSlug: route?.route.slug ?? null,
+      routeVersion: route?.version ?? null,
+      metrics: scalarMetrics(scores.metrics as Record<string, unknown>, primaryMetricKey(scores)),
+      scoredAt: scoredAt.toISOString(),
+    });
+  }
+  return { results, ranContainer: rows.some((r) => r.mode === 'CONTAINER') };
+}
+
+/** The metrics key whose value `primaryMetricOf` returns, found by value. */
+function primaryMetricKey(scores: NonNullable<ReturnType<typeof parseScores>>): string | null {
+  const primary = primaryMetricOf(scores);
+  for (const [key, value] of Object.entries(scores.metrics as Record<string, unknown>)) {
+    if (value === primary) return key;
+  }
+  return null;
+}
+
+/** Numeric metrics only (per-class tables and the like are left out), the primary first. */
+function scalarMetrics(
+  metrics: Record<string, unknown>,
+  primaryKey: string | null,
+): Array<readonly [string, number | null]> {
+  const out: Array<readonly [string, number | null]> = [];
+  for (const [key, value] of Object.entries(metrics)) {
+    if (typeof value !== 'number') continue;
+    const entry = [key, Number.isFinite(value) ? value : null] as const;
+    if (key === primaryKey) out.unshift(entry);
+    else out.push(entry);
+  }
+  return out;
 }

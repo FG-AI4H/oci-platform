@@ -11,6 +11,7 @@ import { IntendedUseService } from '../intended-use/intended-use.service.js';
 import { PredictionController, PredictionDatasetsController } from './prediction.controller.js';
 import { PredictionRepository } from './prediction.repository.js';
 import { PredictionService } from './prediction.service.js';
+import { ArtefactSigningKeyService } from '../artefact-signing/artefact-signing-key.service.js';
 import { ModelCardEvidenceService } from '../evaluation/model-card-evidence.service.js';
 
 /**
@@ -81,6 +82,14 @@ function cardRow(status: string) {
     biasMitigationApproaches: null,
     ongoingMaintenance: null,
     securityPosture: null,
+    // What its Sandbox model package needs (#586), so a reviewer may publish it.
+    artefactRef: 'https://models.example/acme-triage/1.0.0',
+    imageDigest: null,
+    licence: 'Apache-2.0',
+    ioSchema: null,
+    runtime: null,
+    sbomRef: null,
+    publishedAt: status === 'PUBLISHED' || status === 'WITHDRAWN' ? NOW : null,
     createdAt: NOW,
     updatedAt: NOW,
   };
@@ -88,7 +97,8 @@ function cardRow(status: string) {
 
 const repo = {
   findBySlug: vi.fn(),
-  updateStatus: vi.fn(),
+  moveStatus: vi.fn(),
+  latestPackage: vi.fn(),
   update: vi.fn(),
   listBySubmitter: vi.fn(),
   findPublishedByDatasetSlug: vi.fn(),
@@ -97,6 +107,8 @@ const audit = { emitSync: vi.fn() };
 // No linked results (#587): this spec is about who may read what.
 const evidence = {
   performanceFor: vi.fn(async () => ({ entries: [], retracted: 0, notEstimable: 0 })),
+  packageEvidenceFor: vi.fn(async () => ({ results: [], ranContainer: false })),
+  taskExists: vi.fn(async () => true),
 };
 const intendedUse = { validate: vi.fn((ius: unknown) => ius) };
 // The datasets the caller may see (#820): none, unless a test says otherwise.
@@ -110,6 +122,7 @@ describe('/v2/prediction/model-cards authorization', () => {
       controllers: [PredictionController, PredictionDatasetsController],
       providers: [
         PredictionService,
+        ArtefactSigningKeyService,
         { provide: PredictionRepository, useValue: repo },
         { provide: IntendedUseService, useValue: intendedUse },
         { provide: AUDIT_EMITTER, useValue: audit },
@@ -134,7 +147,18 @@ describe('/v2/prediction/model-cards authorization', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    repo.updateStatus.mockImplementation(async (_id: string, status: string) => cardRow(status));
+    // The repository's transaction: the move, then its events.
+    repo.moveStatus.mockImplementation(
+      async (args: {
+        to: string;
+        record: (tx: unknown, card: unknown, issued: unknown) => Promise<void>;
+      }) => {
+        const card = cardRow(args.to);
+        await args.record('tx', card, null);
+        return card;
+      },
+    );
+    repo.latestPackage.mockResolvedValue(null);
     repo.update.mockImplementation(async () => cardRow('DRAFT'));
     intendedUse.validate.mockImplementation((ius: unknown) => ius);
     audit.emitSync.mockResolvedValue({});
@@ -266,15 +290,81 @@ describe('/v2/prediction/model-cards authorization', () => {
 
       expect(res.statusCode).toBe(expected);
       if (expected === 201) {
+        // Written in the move's transaction.
         expect(audit.emitSync).toHaveBeenCalledWith(
           expect.objectContaining({ actorUserId: cognitoSubAsUuid(headers['x-test-user']) }),
+          'tx',
         );
       } else {
-        expect(repo.updateStatus).not.toHaveBeenCalled();
+        expect(repo.moveStatus).not.toHaveBeenCalled();
         expect(audit.emitSync).not.toHaveBeenCalled();
       }
     });
   });
+  describe('Sandbox model package (#586)', () => {
+    const getPackage = (headers: Record<string, string> = {}) =>
+      app.inject({
+        method: 'GET',
+        url: '/v2/prediction/model-cards/acme-triage-v1/package',
+        headers,
+      });
+
+    /** A stored package; its members deliberately not in canonical order. */
+    const stored = (status: 'PUBLISHED' | 'WITHDRAWN') => ({
+      id: 'pkg-1',
+      modelCardId: '11111111-1111-1111-1111-111111111111',
+      status,
+      document: `{"profile":"aiforgood-sandbox-model-package/0.1","status":"${status.toLowerCase()}","issuedAt":"2026-12-01T09:00:00.000Z"}`,
+      jcsSha256: 'a'.repeat(64),
+      kid: 'kid-1',
+      issuedAt: NOW,
+      createdAt: NOW,
+    });
+
+    it('serves a published card’s package anonymously, byte for byte as stored', async () => {
+      repo.findBySlug.mockResolvedValue(cardRow('PUBLISHED'));
+      repo.latestPackage.mockResolvedValue(stored('PUBLISHED'));
+
+      const res = await getPackage();
+
+      expect(res.statusCode, res.body).toBe(200);
+      expect(res.headers['x-package-status']).toBe('published');
+      expect(res.headers['content-type']).toMatch(/^application\/json/);
+      expect(res.body).toBe(stored('PUBLISHED').document);
+    });
+
+    it('answers 410 anonymously for a withdrawn card, with its withdrawn package', async () => {
+      repo.findBySlug.mockResolvedValue(cardRow('WITHDRAWN'));
+      repo.latestPackage.mockResolvedValue(stored('WITHDRAWN'));
+
+      const res = await getPackage();
+
+      expect(res.statusCode).toBe(410);
+      expect(res.headers['x-package-status']).toBe('withdrawn');
+      expect(res.body).toBe(stored('WITHDRAWN').document);
+    });
+
+    it('answers 404 for a card published before packages were issued, saying so', async () => {
+      repo.findBySlug.mockResolvedValue(cardRow('PUBLISHED'));
+
+      const res = await getPackage();
+
+      expect(res.statusCode).toBe(404);
+      expect(res.json()).toMatchObject({ reason: 'no-package-issued' });
+    });
+
+    it.each([
+      ['DRAFT', {}, 404],
+      ['DRAFT', STRANGER, 404],
+      ['DRAFT', SUBMITTER, 409],
+      ['SUBMITTED', REVIEWER, 409],
+    ] as const)('a %s card, asked by %o: %i', async (status, headers, expected) => {
+      repo.findBySlug.mockResolvedValue(cardRow(status));
+
+      expect((await getPackage(headers)).statusCode).toBe(expected);
+    });
+  });
+
   describe('edit (#651)', () => {
     const patch = (headers: Record<string, string>, payload: unknown) =>
       app.inject({

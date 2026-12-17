@@ -21,6 +21,7 @@ import { ModelCardEvidenceService } from '../evaluation/model-card-evidence.serv
 import { IntendedUseService } from '../intended-use/intended-use.service.js';
 import { PredictionRepository } from '../prediction/prediction.repository.js';
 import { PredictionService } from '../prediction/prediction.service.js';
+import { ArtefactSigningKeyService } from '../artefact-signing/artefact-signing-key.service.js';
 import { ToolsetController } from './toolset.controller.js';
 import { ToolsetRepository } from './toolset.repository.js';
 import { ToolsetService } from './toolset.service.js';
@@ -92,6 +93,7 @@ describe.skipIf(!dockerAvailable)('Toolsets against Postgres (ADR-0031, #830)', 
         CatalogService,
         CatalogRepository,
         PredictionService,
+        ArtefactSigningKeyService,
         PredictionRepository,
         IntendedUseService,
         RolesGuard,
