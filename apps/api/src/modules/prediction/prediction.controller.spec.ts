@@ -97,7 +97,8 @@ function cardRow(status: string) {
 
 const repo = {
   findBySlug: vi.fn(),
-  updateStatus: vi.fn(),
+  moveStatus: vi.fn(),
+  latestPackage: vi.fn(),
   update: vi.fn(),
   listBySubmitter: vi.fn(),
   findPublishedByDatasetSlug: vi.fn(),
@@ -146,7 +147,18 @@ describe('/v2/prediction/model-cards authorization', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    repo.updateStatus.mockImplementation(async (_id: string, status: string) => cardRow(status));
+    // The repository's transaction: the move, then its events.
+    repo.moveStatus.mockImplementation(
+      async (args: {
+        to: string;
+        record: (tx: unknown, card: unknown, issued: unknown) => Promise<void>;
+      }) => {
+        const card = cardRow(args.to);
+        await args.record('tx', card, null);
+        return card;
+      },
+    );
+    repo.latestPackage.mockResolvedValue(null);
     repo.update.mockImplementation(async () => cardRow('DRAFT'));
     intendedUse.validate.mockImplementation((ius: unknown) => ius);
     audit.emitSync.mockResolvedValue({});
@@ -278,11 +290,13 @@ describe('/v2/prediction/model-cards authorization', () => {
 
       expect(res.statusCode).toBe(expected);
       if (expected === 201) {
+        // Written in the move's transaction.
         expect(audit.emitSync).toHaveBeenCalledWith(
           expect.objectContaining({ actorUserId: cognitoSubAsUuid(headers['x-test-user']) }),
+          'tx',
         );
       } else {
-        expect(repo.updateStatus).not.toHaveBeenCalled();
+        expect(repo.moveStatus).not.toHaveBeenCalled();
         expect(audit.emitSync).not.toHaveBeenCalled();
       }
     });
@@ -295,27 +309,48 @@ describe('/v2/prediction/model-cards authorization', () => {
         headers,
       });
 
-    it('serves a published card’s package anonymously', async () => {
+    /** A stored package; its members deliberately not in canonical order. */
+    const stored = (status: 'PUBLISHED' | 'WITHDRAWN') => ({
+      id: 'pkg-1',
+      modelCardId: '11111111-1111-1111-1111-111111111111',
+      status,
+      document: `{"profile":"aiforgood-sandbox-model-package/0.1","status":"${status.toLowerCase()}","issuedAt":"2026-12-01T09:00:00.000Z"}`,
+      jcsSha256: 'a'.repeat(64),
+      kid: 'kid-1',
+      issuedAt: NOW,
+      createdAt: NOW,
+    });
+
+    it('serves a published card’s package anonymously, byte for byte as stored', async () => {
       repo.findBySlug.mockResolvedValue(cardRow('PUBLISHED'));
+      repo.latestPackage.mockResolvedValue(stored('PUBLISHED'));
 
       const res = await getPackage();
 
       expect(res.statusCode, res.body).toBe(200);
       expect(res.headers['x-package-status']).toBe('published');
-      expect(res.json()).toMatchObject({
-        profile: 'aiforgood-sandbox-model-package/0.1',
-        status: 'published',
-      });
+      expect(res.headers['content-type']).toMatch(/^application\/json/);
+      expect(res.body).toBe(stored('PUBLISHED').document);
     });
 
-    it('answers 410 anonymously for a withdrawn card, with the package marked withdrawn', async () => {
+    it('answers 410 anonymously for a withdrawn card, with its withdrawn package', async () => {
       repo.findBySlug.mockResolvedValue(cardRow('WITHDRAWN'));
+      repo.latestPackage.mockResolvedValue(stored('WITHDRAWN'));
 
       const res = await getPackage();
 
       expect(res.statusCode).toBe(410);
       expect(res.headers['x-package-status']).toBe('withdrawn');
-      expect(res.json()).toMatchObject({ status: 'withdrawn' });
+      expect(res.body).toBe(stored('WITHDRAWN').document);
+    });
+
+    it('answers 404 for a card published before packages were issued, saying so', async () => {
+      repo.findBySlug.mockResolvedValue(cardRow('PUBLISHED'));
+
+      const res = await getPackage();
+
+      expect(res.statusCode).toBe(404);
+      expect(res.json()).toMatchObject({ reason: 'no-package-issued' });
     });
 
     it.each([

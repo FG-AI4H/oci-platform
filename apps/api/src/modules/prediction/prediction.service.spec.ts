@@ -110,12 +110,15 @@ interface RepoMock {
   findBySlug: ReturnType<typeof vi.fn>;
   findById: ReturnType<typeof vi.fn>;
   update: ReturnType<typeof vi.fn>;
-  updateStatus: ReturnType<typeof vi.fn>;
+  moveStatus: ReturnType<typeof vi.fn>;
+  latestPackage: ReturnType<typeof vi.fn>;
   searchPublished: ReturnType<typeof vi.fn>;
   findPublishedByDatasetSlug: ReturnType<typeof vi.fn>;
 }
 
 let repo: RepoMock;
+/** The packages the fake repository stored (#586), oldest first. */
+let issuedPackages: Array<Record<string, unknown> & { document: string; jcsSha256: string }>;
 let intendedUse: { validate: ReturnType<typeof vi.fn> };
 let audit: { emit: ReturnType<typeof vi.fn>; emitSync: ReturnType<typeof vi.fn> };
 let evidence: {
@@ -136,10 +139,37 @@ beforeEach(() => {
     findBySlug: vi.fn(),
     findById: vi.fn(),
     update: vi.fn(),
-    updateStatus: vi.fn(),
+    // The repository's transaction as the service sees it: the move (on the
+    // card the last findBySlug returned), the package, then `record` with the
+    // transaction ('tx' here), which writes the events.
+    moveStatus: vi.fn(
+      async (args: {
+        id: string;
+        to: string;
+        at: Date;
+        issue: Record<string, unknown> | null;
+        record: (tx: unknown, card: unknown, issued: unknown) => Promise<void>;
+      }) => {
+        const base = (await repo.findBySlug.mock.results.at(-1)?.value) as ReturnType<typeof dbRow>;
+        const card = {
+          ...base,
+          status: args.to,
+          publishedAt: args.to === 'PUBLISHED' ? args.at : base.publishedAt,
+        };
+        const issued =
+          args.issue === null
+            ? null
+            : { id: `pkg-${issuedPackages.length + 1}`, modelCardId: args.id, ...args.issue };
+        if (issued) issuedPackages.push(issued as unknown as (typeof issuedPackages)[number]);
+        await args.record('tx', card, issued);
+        return card;
+      },
+    ),
+    latestPackage: vi.fn(async () => issuedPackages.at(-1) ?? null),
     searchPublished: vi.fn(),
     findPublishedByDatasetSlug: vi.fn(),
   };
+  issuedPackages = [];
   intendedUse = { validate: vi.fn().mockReturnValue(IUS) };
   audit = { emit: vi.fn().mockResolvedValue(undefined), emitSync: vi.fn().mockResolvedValue({}) };
   evidence = {
@@ -203,20 +233,25 @@ describe('PredictionService.submit', () => {
 describe('PredictionService.changeStatus', () => {
   it('moves DRAFT → SUBMITTED and emits an audit event', async () => {
     repo.findBySlug.mockResolvedValue(dbRow({ status: 'DRAFT' }));
-    repo.updateStatus.mockResolvedValue(dbRow({ status: 'SUBMITTED' }));
 
     const out = await service.changeStatus('acme-triage-v1', { status: 'SUBMITTED' }, actor());
 
-    expect(repo.updateStatus).toHaveBeenCalledWith(
-      '11111111-1111-1111-1111-111111111111',
-      'SUBMITTED',
+    expect(repo.moveStatus).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: '11111111-1111-1111-1111-111111111111',
+        from: 'DRAFT',
+        to: 'SUBMITTED',
+        issue: null,
+      }),
     );
+    // Written in the move's transaction.
     expect(audit.emitSync).toHaveBeenCalledWith(
       expect.objectContaining({
         module: 'prediction',
         action: 'modelcard.status.changed',
         payload: expect.objectContaining({ from: 'DRAFT', to: 'SUBMITTED' }),
       }),
+      'tx',
     );
     expect(out.status).toBe('SUBMITTED');
   });
@@ -230,7 +265,7 @@ describe('PredictionService.changeStatus', () => {
     await expect(
       service.changeStatus('acme-triage-v1', { status: 'PUBLISHED' }, actor()),
     ).rejects.toMatchObject({ message: expect.stringContaining('SUBMITTED') });
-    expect(repo.updateStatus).not.toHaveBeenCalled();
+    expect(repo.moveStatus).not.toHaveBeenCalled();
     expect(audit.emitSync).not.toHaveBeenCalled();
   });
 
@@ -240,7 +275,7 @@ describe('PredictionService.changeStatus', () => {
     await expect(
       service.changeStatus('acme-triage-v1', { status: 'PUBLISHED' }, actor()),
     ).rejects.toBeInstanceOf(ConflictException);
-    expect(repo.updateStatus).not.toHaveBeenCalled();
+    expect(repo.moveStatus).not.toHaveBeenCalled();
   });
 
   it('refuses to move out of the terminal WITHDRAWN status', async () => {
@@ -249,7 +284,7 @@ describe('PredictionService.changeStatus', () => {
     await expect(
       service.changeStatus('acme-triage-v1', { status: 'PUBLISHED' }, actor()),
     ).rejects.toMatchObject({ message: expect.stringContaining('terminal') });
-    expect(repo.updateStatus).not.toHaveBeenCalled();
+    expect(repo.moveStatus).not.toHaveBeenCalled();
   });
 
   it('404s when the model card does not exist', async () => {
@@ -800,18 +835,23 @@ const PACKAGE_FIELDS = {
 };
 
 describe('PredictionService: publishing issues the Sandbox model package (#586)', () => {
+  const publish = () =>
+    service.changeStatus(
+      'acme-triage-v1',
+      { status: 'PUBLISHED' },
+      reviewer('evaluation-reviewer'),
+    );
+
   it('refuses to publish a card the package cannot be rendered from, naming what is missing', async () => {
     repo.findBySlug.mockResolvedValue(dbRow({ status: 'SUBMITTED' }));
 
-    const err = await service
-      .changeStatus('acme-triage-v1', { status: 'PUBLISHED' }, reviewer('evaluation-reviewer'))
-      .catch((e: unknown) => e);
+    const err = await publish().catch((e: unknown) => e);
 
     expect(err).toBeInstanceOf(ConflictException);
     expect((err as ConflictException).getResponse()).toMatchObject({
       missingPackageFields: ['artefactRef', 'licence'],
     });
-    expect(repo.updateStatus).not.toHaveBeenCalled();
+    expect(repo.moveStatus).not.toHaveBeenCalled();
     expect(audit.emitSync).not.toHaveBeenCalled();
   });
 
@@ -819,121 +859,230 @@ describe('PredictionService: publishing issues the Sandbox model package (#586)'
     repo.findBySlug.mockResolvedValue(dbRow({ status: 'SUBMITTED', ...PACKAGE_FIELDS }));
     evidence.packageEvidenceFor.mockResolvedValue({ results: [], ranContainer: true });
 
-    await expect(
-      service.changeStatus(
-        'acme-triage-v1',
-        { status: 'PUBLISHED' },
-        reviewer('evaluation-reviewer'),
-      ),
-    ).rejects.toMatchObject({ response: { missingPackageFields: ['imageDigest'] } });
+    await expect(publish()).rejects.toMatchObject({
+      response: { missingPackageFields: ['imageDigest'] },
+    });
   });
 
-  it('stamps publishedAt and writes the package hash into the publish audit event', async () => {
+  it('renders and signs the package before the move, then stores it with the move and its events', async () => {
     repo.findBySlug.mockResolvedValue(dbRow({ status: 'SUBMITTED', ...PACKAGE_FIELDS }));
-    repo.updateStatus.mockImplementation((_id: string, status: string, at: Date) =>
-      Promise.resolve(dbRow({ status, publishedAt: at, ...PACKAGE_FIELDS })),
-    );
 
-    await service.changeStatus(
-      'acme-triage-v1',
-      { status: 'PUBLISHED' },
-      reviewer('evaluation-reviewer'),
-    );
+    await publish();
 
-    const at = repo.updateStatus.mock.calls[0]?.[2] as Date;
-    expect(at).toBeInstanceOf(Date);
-    const payload = audit.emitSync.mock.calls[0]?.[0].payload;
-    expect(payload).toMatchObject({
+    const args = repo.moveStatus.mock.calls[0]?.[0] as {
+      at: Date;
+      issue: { status: string; document: string; jcsSha256: string; kid: string; issuedAt: Date };
+    };
+    expect(args.issue).toMatchObject({ status: 'PUBLISHED', issuedAt: args.at });
+    const pkg = JSON.parse(args.issue.document) as Record<string, unknown>;
+    expect(SandboxModelPackageSchema.safeParse(pkg).success).toBe(true);
+    expect(pkg).toMatchObject({ status: 'published', issuedAt: args.at.toISOString() });
+    expect(pkg.signature).toMatchObject({ kid: args.issue.kid, jcs_sha256: args.issue.jcsSha256 });
+    expect(sandboxModelPackageJcsSha256(pkg)).toBe(args.issue.jcsSha256);
+
+    // Two events in the transaction: the move, holding the package hash
+    // (ADR-0023 D7), and the issue itself.
+    expect(audit.emitSync.mock.calls.map((c) => [c[0].action, c[1]])).toEqual([
+      ['modelcard.status.changed', 'tx'],
+      ['modelcard.package.issued', 'tx'],
+    ]);
+    expect(audit.emitSync.mock.calls[0]?.[0].payload).toMatchObject({
       to: 'PUBLISHED',
       packageProfile: 'aiforgood-sandbox-model-package/0.1',
-      packageJcsSha256: expect.stringMatching(/^[0-9a-f]{64}$/),
+      packageJcsSha256: args.issue.jcsSha256,
     });
-
-    // The package served afterwards is the one whose hash was recorded.
-    repo.findBySlug.mockResolvedValue(
-      dbRow({ status: 'PUBLISHED', publishedAt: at, ...PACKAGE_FIELDS }),
-    );
-    const served = await service.sandboxModelPackage('acme-triage-v1');
-    expect(sandboxModelPackageJcsSha256(served.body)).toBe(payload.packageJcsSha256);
+    expect(audit.emitSync.mock.calls[1]?.[0].payload).toMatchObject({
+      packageId: 'pkg-1',
+      status: 'PUBLISHED',
+      jcsSha256: args.issue.jcsSha256,
+      kid: args.issue.kid,
+      issuedAt: args.at.toISOString(),
+    });
   });
 
-  it('writes no package hash for any other move', async () => {
+  it('moves nothing when the package cannot be rendered', async () => {
+    catalog.referenceFacts.mockRejectedValue(new Error('catalogue down'));
+    repo.findBySlug.mockResolvedValue(
+      dbRow({ status: 'SUBMITTED', ...PACKAGE_FIELDS, datasetRefs: [refRow()] }),
+    );
+
+    await expect(publish()).rejects.toThrow('catalogue down');
+    expect(repo.moveStatus).not.toHaveBeenCalled();
+    expect(audit.emitSync).not.toHaveBeenCalled();
+  });
+
+  it('503s and moves nothing when there is no key to sign with', async () => {
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'SUBMITTED', ...PACKAGE_FIELDS }));
+    vi.spyOn(signingKey, 'signJws').mockRejectedValue(
+      new ArtefactSigningUnavailableError('no key'),
+    );
+
+    await expect(publish()).rejects.toBeInstanceOf(ServiceUnavailableException);
+    expect(repo.moveStatus).not.toHaveBeenCalled();
+  });
+
+  it('409s when someone else moved the card meanwhile', async () => {
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'SUBMITTED', ...PACKAGE_FIELDS }));
+    repo.moveStatus.mockResolvedValueOnce(null);
+
+    await expect(publish()).rejects.toMatchObject({
+      message: expect.stringContaining('someone else moved it'),
+    });
+  });
+
+  it('issues no package for any other move', async () => {
     repo.findBySlug.mockResolvedValue(dbRow({ status: 'DRAFT' }));
-    repo.updateStatus.mockResolvedValue(dbRow({ status: 'SUBMITTED' }));
 
     await service.changeStatus('acme-triage-v1', { status: 'SUBMITTED' }, actor());
 
+    expect(repo.moveStatus.mock.calls[0]?.[0].issue).toBeNull();
+    expect(audit.emitSync).toHaveBeenCalledTimes(1);
     expect(audit.emitSync.mock.calls[0]?.[0].payload).not.toHaveProperty('packageJcsSha256');
     expect(evidence.packageEvidenceFor).not.toHaveBeenCalled();
   });
 });
 
-describe('PredictionService.sandboxModelPackage (#586)', () => {
-  const PUBLISHED_AT = new Date('2026-12-01T09:00:00.000Z');
-
-  it('serves a published card’s package to anyone', async () => {
-    repo.findBySlug.mockResolvedValue(
-      dbRow({ status: 'PUBLISHED', publishedAt: PUBLISHED_AT, ...PACKAGE_FIELDS }),
+describe('PredictionService: withdrawing issues a signed WITHDRAWN package (#586)', () => {
+  const withdraw = () =>
+    service.changeStatus(
+      'acme-triage-v1',
+      { status: 'WITHDRAWN' },
+      reviewer('evaluation-reviewer'),
     );
+
+  it('re-signs the package issued last, marked withdrawn and dated now, without rendering it again', async () => {
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'SUBMITTED', ...PACKAGE_FIELDS }));
+    await service.changeStatus(
+      'acme-triage-v1',
+      { status: 'PUBLISHED' },
+      reviewer('evaluation-reviewer'),
+    );
+    const published = JSON.parse(issuedPackages[0]!.document) as Record<string, unknown>;
+    repo.findBySlug.mockResolvedValue(
+      dbRow({ status: 'PUBLISHED', publishedAt: new Date(published.issuedAt as string) }),
+    );
+    evidence.packageEvidenceFor.mockClear();
+    audit.emitSync.mockClear();
+
+    await withdraw();
+
+    expect(evidence.packageEvidenceFor).not.toHaveBeenCalled();
+    const withdrawn = JSON.parse(issuedPackages[1]!.document) as Record<string, unknown>;
+    const { signature: _a, status: _b, issuedAt: _c, ...publishedRest } = published;
+    const { signature: _d, status: _e, issuedAt: withdrawnAt, ...withdrawnRest } = withdrawn;
+    expect(withdrawnRest).toEqual(publishedRest);
+    expect(withdrawn.status).toBe('withdrawn');
+    expect(withdrawnAt).toBe((repo.moveStatus.mock.calls[1]?.[0].at as Date).toISOString());
+
+    // Signed: a verifier learns it was withdrawn from a document it can trust.
+    const verdict = await verifySignedArtefact(withdrawn, {
+      keys: await signingKey.publishedKeys(),
+    });
+    expect(verdict).toMatchObject({ valid: true, revoked: true });
+    expect(audit.emitSync.mock.calls.map((c) => c[0].action)).toEqual([
+      'modelcard.status.changed',
+      'modelcard.package.issued',
+    ]);
+  });
+
+  it('issues nothing for a card published before packages were issued', async () => {
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'PUBLISHED', publishedAt: new Date() }));
+
+    await withdraw();
+
+    expect(repo.moveStatus.mock.calls[0]?.[0].issue).toBeNull();
+    expect(audit.emitSync).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('PredictionService.sandboxModelPackage (#586)', () => {
+  /** Publish the card through the service, so a package is issued as in production. */
+  async function publishedCard(over: Record<string, unknown> = {}) {
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'SUBMITTED', ...PACKAGE_FIELDS, ...over }));
+    await service.changeStatus(
+      'acme-triage-v1',
+      { status: 'PUBLISHED' },
+      reviewer('evaluation-reviewer'),
+    );
+    const issuedAt = repo.moveStatus.mock.calls.at(-1)?.[0].at as Date;
+    repo.findBySlug.mockResolvedValue(
+      dbRow({ status: 'PUBLISHED', publishedAt: issuedAt, ...PACKAGE_FIELDS, ...over }),
+    );
+    evidence.packageEvidenceFor.mockClear();
+    catalog.referenceFacts.mockClear();
+    return issuedAt;
+  }
+
+  it('serves the package issued at publication, as issued, to anyone', async () => {
+    const issuedAt = await publishedCard();
 
     const out = await service.sandboxModelPackage('acme-triage-v1');
 
     expect(out.status).toBe('published');
-    expect(SandboxModelPackageSchema.safeParse(out.body).success).toBe(true);
-    expect(out.body).toMatchObject({ status: 'published', issuedAt: '2026-12-01T09:00:00.000Z' });
+    expect(out.document).toBe(issuedPackages[0]!.document);
+    const pkg = JSON.parse(out.document) as Record<string, unknown>;
+    expect(pkg).toMatchObject({ status: 'published', issuedAt: issuedAt.toISOString() });
   });
 
-  it('signs the package: it verifies with the #630 verifier against the platform JWKS', async () => {
-    repo.findBySlug.mockResolvedValue(
-      dbRow({ status: 'PUBLISHED', publishedAt: PUBLISHED_AT, ...PACKAGE_FIELDS }),
-    );
+  it('neither renders nor signs on read', async () => {
+    await publishedCard();
+    const sign = vi.spyOn(signingKey, 'signJws');
 
-    const out = await service.sandboxModelPackage('acme-triage-v1');
+    await service.sandboxModelPackage('acme-triage-v1');
+
+    expect(sign).not.toHaveBeenCalled();
+    expect(evidence.packageEvidenceFor).not.toHaveBeenCalled();
+    expect(catalog.referenceFacts).not.toHaveBeenCalled();
+  });
+
+  it('serves a package that verifies with the #630 verifier against the platform JWKS', async () => {
+    await publishedCard();
+
+    const pkg = JSON.parse(
+      (await service.sandboxModelPackage('acme-triage-v1')).document,
+    ) as Record<string, unknown>;
     const jwks = { keys: await signingKey.publishedKeys() };
-    const verdict = await verifySignedArtefact(out.body, jwks);
 
-    expect(verdict).toMatchObject({ valid: true, revoked: false, reasons: [] });
-    expect(out.body.signature).toMatchObject({
-      alg: 'ES256',
-      kid: jwks.keys[0]!.kid,
-      jcs_sha256: sandboxModelPackageJcsSha256(out.body),
+    expect(await verifySignedArtefact(pkg, jwks)).toMatchObject({
+      valid: true,
+      revoked: false,
+      reasons: [],
     });
-
+    expect(pkg.signature).toMatchObject({ alg: 'ES256', kid: jwks.keys[0]!.kid });
     // A changed member breaks it.
-    const tampered = { ...out.body, status: 'withdrawn' };
-    expect((await verifySignedArtefact(tampered, jwks)).valid).toBe(false);
+    expect((await verifySignedArtefact({ ...pkg, status: 'withdrawn' }, jwks)).valid).toBe(false);
   });
 
-  it('503s rather than serve an unsigned package when there is no key', async () => {
-    repo.findBySlug.mockResolvedValue(
-      dbRow({ status: 'PUBLISHED', publishedAt: PUBLISHED_AT, ...PACKAGE_FIELDS }),
+  it('serves the withdrawn package of a withdrawn card to anyone', async () => {
+    await publishedCard();
+    await service.changeStatus(
+      'acme-triage-v1',
+      { status: 'WITHDRAWN' },
+      reviewer('evaluation-reviewer'),
     );
-    vi.spyOn(signingKey, 'signJws').mockRejectedValue(
-      new ArtefactSigningUnavailableError('no key'),
-    );
-
-    await expect(service.sandboxModelPackage('acme-triage-v1')).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
-  });
-
-  it('serves a withdrawn card’s package to anyone, marked withdrawn', async () => {
-    repo.findBySlug.mockResolvedValue(
-      dbRow({ status: 'WITHDRAWN', publishedAt: PUBLISHED_AT, ...PACKAGE_FIELDS }),
-    );
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'WITHDRAWN', ...PACKAGE_FIELDS }));
 
     const out = await service.sandboxModelPackage('acme-triage-v1');
 
     expect(out.status).toBe('withdrawn');
-    expect(out.body).toMatchObject({ status: 'withdrawn', issuedAt: '2026-12-01T09:00:00.000Z' });
-    // Signed too: a verifier learns it was withdrawn from a document it can trust.
-    const verdict = await verifySignedArtefact(out.body, {
-      keys: await signingKey.publishedKeys(),
-    });
-    expect(verdict).toMatchObject({ valid: true, revoked: true });
+    expect(out.document).toBe(issuedPackages[1]!.document);
   });
 
-  it('404s anonymously for a DRAFT card, as for a missing one, without reading evidence', async () => {
+  it('404s for a card published before packages were issued, saying none was', async () => {
+    repo.findBySlug.mockResolvedValue(
+      dbRow({ status: 'PUBLISHED', publishedAt: new Date(), ...PACKAGE_FIELDS }),
+    );
+
+    const err = await service.sandboxModelPackage('acme-triage-v1').catch((e: unknown) => e);
+
+    expect(err).toBeInstanceOf(NotFoundException);
+    expect((err as NotFoundException).getResponse()).toMatchObject({
+      reason: 'no-package-issued',
+      message: expect.stringContaining('Publishing a new version'),
+    });
+  });
+
+  it('404s anonymously for a DRAFT card, as for a missing one', async () => {
     repo.findBySlug.mockResolvedValue(dbRow({ status: 'DRAFT', ...PACKAGE_FIELDS }));
 
     await expect(service.sandboxModelPackage('acme-triage-v1')).rejects.toBeInstanceOf(
@@ -941,7 +1090,7 @@ describe('PredictionService.sandboxModelPackage (#586)', () => {
     );
     repo.findBySlug.mockResolvedValue(null);
     await expect(service.sandboxModelPackage('nope')).rejects.toBeInstanceOf(NotFoundException);
-    expect(evidence.packageEvidenceFor).not.toHaveBeenCalled();
+    expect(repo.latestPackage).not.toHaveBeenCalled();
   });
 
   it('409s for the submitter of a card not yet published: nothing has been issued', async () => {
@@ -952,27 +1101,18 @@ describe('PredictionService.sandboxModelPackage (#586)', () => {
     );
   });
 
-  it('409s for a card published without the package fields, naming them', async () => {
-    repo.findBySlug.mockResolvedValue(dbRow({ status: 'PUBLISHED', publishedAt: PUBLISHED_AT }));
-
-    await expect(service.sandboxModelPackage('acme-triage-v1')).rejects.toMatchObject({
-      response: { missingPackageFields: ['artefactRef', 'licence'] },
-    });
-  });
-
   it('names only the training datasets an anonymous reader may see', async () => {
     repo.findBySlug.mockResolvedValue(
-      dbRow({
-        status: 'PUBLISHED',
-        publishedAt: PUBLISHED_AT,
-        ...PACKAGE_FIELDS,
-        datasetRefs: [refRow()],
-      }),
+      dbRow({ status: 'SUBMITTED', ...PACKAGE_FIELDS, datasetRefs: [refRow()] }),
     );
 
-    await service.sandboxModelPackage('acme-triage-v1', reviewer('evaluation-reviewer'));
+    await service.changeStatus(
+      'acme-triage-v1',
+      { status: 'PUBLISHED' },
+      reviewer('evaluation-reviewer'),
+    );
 
-    // No user passed: the catalogue's anonymous rule, whoever asks.
+    // No user passed: the catalogue's anonymous rule, whoever publishes.
     expect(catalog.referenceFacts).toHaveBeenCalledWith(['idrid-grading']);
   });
 });

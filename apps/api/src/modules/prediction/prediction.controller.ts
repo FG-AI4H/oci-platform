@@ -149,7 +149,7 @@ export class PredictionController {
   })
   @ApiOkResponse({
     description:
-      'The package (profile aiforgood-sandbox-model-package/0.1). 410 with the package marked withdrawn for a withdrawn card; 404 anonymously unless published or withdrawn; 409 before the card is published, or when it lacks a field the package needs.',
+      'The package issued last, as issued (profile aiforgood-sandbox-model-package/0.1). 410 with the signed withdrawn package for a withdrawn card; 404 anonymously unless published or withdrawn, and for a card published before packages were issued (reason no-package-issued); 409 before the card is published.',
   })
   @UseGuards(OptionalCognitoJwtGuard)
   async sandboxPackage(
@@ -163,7 +163,9 @@ export class PredictionController {
     // only headers.
     reply.header('X-Package-Status', result.status);
     if (result.status === 'withdrawn') reply.status(410);
-    return result.body;
+    // The stored document, byte for byte: what was signed and hashed.
+    reply.type('application/json; charset=utf-8');
+    return result.document;
   }
 
   @Get(':slug')

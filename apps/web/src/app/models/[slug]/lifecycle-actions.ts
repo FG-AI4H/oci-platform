@@ -62,6 +62,11 @@ export async function changeModelCardStatusAction(
   if (res.status === 400 || res.status === 409) {
     return { status: 'error', message: t('lifecycle.stale') };
   }
+  // Publishing and withdrawing sign a Sandbox model package (#586); with no
+  // key to sign with right now the card is not moved.
+  if (res.status === 503) {
+    return { status: 'error', message: t('lifecycle.signingUnavailable') };
+  }
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
     return {

@@ -50,6 +50,7 @@ import {
   toMyModelCardSummary,
   toPublicModelCard,
   type DatasetRefArgs,
+  type IssuePackageArgs,
   type ModelCardWithRefs,
 } from './prediction.repository.js';
 import { toModelIndex, type ModelIndex } from './model-index.js';
@@ -58,7 +59,6 @@ import { renderModelFactsMarkdown } from './renderers/render-model-facts-markdow
 import {
   modelCardPackageGaps,
   renderSandboxModelPackage,
-  sandboxModelPackageJcsSha256,
   signSandboxModelPackage,
   type ModelCardPackageGap,
 } from './renderers/sandbox-model-package.js';
@@ -66,11 +66,11 @@ import {
 /**
  * A card's Sandbox model package as served (#586): `withdrawn` is answered
  * with HTTP 410 and the package marked withdrawn, as the challenge platform
- * does.
+ * does. `document` is the signed JSON as issued, sent byte for byte.
  */
 export interface ModelCardPackageResult {
   status: 'published' | 'withdrawn';
-  body: Record<string, unknown>;
+  document: string;
 }
 
 /**
@@ -281,46 +281,72 @@ export class PredictionService {
       );
     }
 
-    // Publishing issues the card's Sandbox model package (#586, ADR-0023
-    // D7): a card the package cannot be rendered from is not published, and
-    // the audit event holds the hash of the package as issued.
-    let updated: ModelCardWithRefs;
-    let packageJcsSha256: string | null = null;
-    if (to === 'PUBLISHED') {
-      const evidence = await this.evidence.packageEvidenceFor(existing.id);
-      const gaps = modelCardPackageGaps(existing, evidence);
-      if (gaps.length > 0) throw packageGapsConflict(slug, gaps, 'publish');
-      const at = new Date();
-      updated = await this.repo.updateStatus(existing.id, to, at);
-      packageJcsSha256 = sandboxModelPackageJcsSha256(
-        renderSandboxModelPackage({
-          card: updated,
-          evidence,
-          datasets: await this.anonymousDatasetFacts(updated),
-          origin: packageOrigin(),
-          status: 'published',
-          issuedAt: at,
-        }),
-      );
-    } else {
-      updated = await this.repo.updateStatus(existing.id, to);
-    }
-    await this.audit.emitSync({
-      module: 'prediction',
-      action: 'modelcard.status.changed',
-      subjectType: 'model-card',
-      subjectId: updated.id,
-      actorUserId,
-      payload: {
-        slug: updated.slug,
-        from,
-        to,
-        reason: body.reason ?? null,
-        ...(packageJcsSha256 !== null
-          ? { packageProfile: SANDBOX_MODEL_PACKAGE_PROFILE, packageJcsSha256 }
-          : {}),
+    // Publishing issues the card's Sandbox model package, and withdrawing it
+    // issues a WITHDRAWN one (#586, ADR-0023 D6-D8). The package is rendered
+    // and signed first, so a card the package cannot be rendered or signed
+    // for is not moved at all. Then the move, the package and the audit
+    // events commit together.
+    const at = new Date();
+    const issue = await this.packageToIssue(existing, to, at);
+    const updated = await this.repo.moveStatus({
+      id: existing.id,
+      from,
+      to,
+      at,
+      issue,
+      // Written in the move's transaction. Literal `emitSync` calls, so the
+      // audit-coverage check (ADR-0014) sees each action.
+      record: async (tx, card, issued) => {
+        await this.audit.emitSync(
+          {
+            module: 'prediction',
+            action: 'modelcard.status.changed',
+            subjectType: 'model-card',
+            subjectId: card.id,
+            actorUserId,
+            payload: {
+              slug: card.slug,
+              from,
+              to,
+              reason: body.reason ?? null,
+              // ADR-0023 D7: the move records which package it issued.
+              ...(issued !== null
+                ? {
+                    packageProfile: SANDBOX_MODEL_PACKAGE_PROFILE,
+                    packageJcsSha256: issued.jcsSha256,
+                  }
+                : {}),
+            },
+          },
+          tx,
+        );
+        if (issued === null) return;
+        await this.audit.emitSync(
+          {
+            module: 'prediction',
+            action: 'modelcard.package.issued',
+            subjectType: 'model-card',
+            subjectId: card.id,
+            actorUserId,
+            payload: {
+              slug: card.slug,
+              packageId: issued.id,
+              status: issued.status,
+              packageProfile: SANDBOX_MODEL_PACKAGE_PROFILE,
+              jcsSha256: issued.jcsSha256,
+              kid: issued.kid,
+              issuedAt: issued.issuedAt.toISOString(),
+            },
+          },
+          tx,
+        );
       },
     });
+    if (updated === null) {
+      throw new ConflictException(
+        `Model card '${slug}' is no longer ${from}: someone else moved it meanwhile. Reload it.`,
+      );
+    }
 
     this.logger.log(`prediction.modelcard.status.changed slug=${slug} ${from}->${to}`);
     // Whoever may move a card is its submitter or a reviewer.
@@ -360,69 +386,113 @@ export class PredictionService {
   }
 
   /**
-   * The card's AI for Good Sandbox model package (#586, ADR-0023 D8).
+   * The card's AI for Good Sandbox model package (#586, ADR-0023 D8): the
+   * one issued last, exactly as it was issued. Nothing is rendered or signed
+   * here, so a read never calls KMS.
    *
    *   - PUBLISHED: the package, to anyone.
-   *   - WITHDRAWN: the package marked `withdrawn`, to anyone, answered with
-   *     410 by the controller. The package was public once, and a verifier
-   *     that fetched it must be able to learn it was withdrawn without
-   *     signing in (#631), as on the challenge platform.
+   *   - WITHDRAWN: the signed WITHDRAWN package, to anyone, answered with 410
+   *     by the controller. The package was public once, and a verifier that
+   *     fetched it must be able to learn it was withdrawn without signing in
+   *     (#631), as on the challenge platform.
    *   - DRAFT or SUBMITTED: the card's own read rules, so a 404 for anyone
    *     who may not see the card, and a 409 for those who may: nothing has
-   *     been issued.
+   *     been issued yet.
    *
-   * A card published before its package fields existed may lack them: 409,
-   * naming them. Only a card returned to DRAFT can be edited, and a
-   * published card cannot be, so the fix is a new version of the card.
-   *
-   * The package is signed with the platform's ES256 key (ADR-0023 D6), whose
-   * `kid` is in `/.well-known/jwks.json`. With no key to sign with, 503:
-   * the schema has no unsigned package, and serving one would invite trust
-   * nothing backs. Publishing never needs the key: the audit event holds
-   * `jcs_sha256`, which doesn't depend on the signature.
+   * A card published before packages were issued has none: 404, saying so.
+   * The caller cannot fix that; the card's owner gets one by publishing a
+   * new version of the card. No placeholder is ever issued: a licence or an
+   * artefact the platform made up, under its signature, would be a false
+   * claim.
    */
   async sandboxModelPackage(
     slug: string,
     user?: CognitoAccessTokenPayload,
   ): Promise<ModelCardPackageResult> {
     const found = await this.repo.findBySlug(slug);
-    const issued =
-      found !== null &&
-      found.publishedAt !== null &&
-      (found.status === 'PUBLISHED' || found.status === 'WITHDRAWN');
-    const row = issued ? found : await this.findVisible(slug, user);
-    if (!issued || row.publishedAt === null) {
+    const isPublic =
+      found !== null && (found.status === 'PUBLISHED' || found.status === 'WITHDRAWN');
+    const row = isPublic ? found : await this.findVisible(slug, user);
+    if (row.status === 'DRAFT' || row.status === 'SUBMITTED') {
       throw new ConflictException(
-        row.status === 'PUBLISHED' || row.status === 'WITHDRAWN'
-          ? // Only a row written around the API (a seed) can be here.
-            `Model card '${slug}' has no record of when it was published, so no package can be issued`
-          : `Model card '${slug}' is ${row.status}; a package is issued only once the card is published`,
+        `Model card '${slug}' is ${row.status}; a package is issued only once the card is published`,
       );
     }
 
-    const evidence = await this.evidence.packageEvidenceFor(row.id);
-    const gaps = modelCardPackageGaps(row, evidence);
-    if (gaps.length > 0) throw packageGapsConflict(slug, gaps, 'package');
+    const latest = await this.repo.latestPackage(row.id);
+    if (latest === null) {
+      throw new NotFoundException({
+        message: `No Sandbox model package was issued for model card '${slug}': it was published before packages were. Publishing a new version of the card issues one.`,
+        reason: 'no-package-issued',
+      });
+    }
+    return {
+      status: latest.status === 'WITHDRAWN' ? 'withdrawn' : 'published',
+      document: latest.document,
+    };
+  }
 
-    const status = row.status === 'WITHDRAWN' ? 'withdrawn' : 'published';
-    const body = renderSandboxModelPackage({
-      card: row,
-      evidence,
-      datasets: await this.anonymousDatasetFacts(row),
-      origin: packageOrigin(),
-      status,
-      issuedAt: row.publishedAt,
-    });
+  /**
+   * The package a move issues (#586), rendered and signed, or `null` when
+   * the move issues none.
+   *
+   *   - To PUBLISHED: rendered from the card, its linked results and the
+   *     datasets an anonymous reader may see; refused (409) when the card
+   *     lacks a field the package needs.
+   *   - To WITHDRAWN: the package issued last, marked `withdrawn` and dated
+   *     now, signed again. Not rendered afresh: a withdrawal must not depend
+   *     on the card still being renderable, and it withdraws what was issued.
+   *     A card published before packages were issued has none to withdraw.
+   *
+   * With no key to sign with, 503 and the card is not moved: the profile has
+   * no unsigned package, and a card published without one would serve none.
+   */
+  private async packageToIssue(
+    card: ModelCardWithRefs,
+    to: ChangeModelCardStatusRequest['status'],
+    at: Date,
+  ): Promise<IssuePackageArgs | null> {
+    let unsigned: Record<string, unknown>;
+    if (to === 'PUBLISHED') {
+      const evidence = await this.evidence.packageEvidenceFor(card.id);
+      const gaps = modelCardPackageGaps(card, evidence);
+      if (gaps.length > 0) throw packageGapsConflict(card.slug, gaps);
+      unsigned = renderSandboxModelPackage({
+        card,
+        evidence,
+        datasets: await this.anonymousDatasetFacts(card),
+        origin: packageOrigin(),
+        status: 'published',
+        issuedAt: at,
+      });
+    } else if (to === 'WITHDRAWN') {
+      const latest = await this.repo.latestPackage(card.id);
+      if (latest === null) return null;
+      unsigned = {
+        ...(JSON.parse(latest.document) as Record<string, unknown>),
+        status: 'withdrawn',
+        issuedAt: at.toISOString(),
+      };
+    } else {
+      return null;
+    }
+
     try {
+      const signed = await signSandboxModelPackage(unsigned, (payload) =>
+        this.signingKey.signJws(payload),
+      );
       return {
-        status,
-        body: await signSandboxModelPackage(body, (payload) => this.signingKey.signJws(payload)),
+        status: to,
+        document: JSON.stringify(signed),
+        jcsSha256: signed.signature.jcs_sha256,
+        kid: signed.signature.kid,
+        issuedAt: at,
       };
     } catch (err) {
       if (!(err instanceof ArtefactSigningUnavailableError)) throw err;
-      this.logger.error(`prediction.modelcard.package.unsigned slug=${slug}: ${err.message}`);
+      this.logger.error(`prediction.modelcard.package.unsigned slug=${card.slug}: ${err.message}`);
       throw new ServiceUnavailableException(
-        `The model package of '${slug}' cannot be signed right now, so it is not served. Try again later.`,
+        `The Sandbox model package of '${card.slug}' cannot be signed right now, so the card was not ${to === 'PUBLISHED' ? 'published' : 'withdrawn'}. Try again later.`,
       );
     }
   }
@@ -747,16 +817,12 @@ function packageGapLabel(gap: ModelCardPackageGap): string {
 function packageGapsConflict(
   slug: string,
   gaps: ReadonlyArray<ModelCardPackageGap>,
-  when: 'publish' | 'package',
 ): ConflictException {
   const labels = gaps.map(packageGapLabel);
   const named =
     labels.length > 1 ? `${labels.slice(0, -1).join(', ')} and ${labels.at(-1)}` : labels.join('');
   return new ConflictException({
-    message:
-      when === 'publish'
-        ? `Model card '${slug}' cannot be published: its Sandbox model package needs ${named}. Return it to DRAFT for the submitter to add them.`
-        : `Model card '${slug}' has no Sandbox model package: it was published without ${named}.`,
+    message: `Model card '${slug}' cannot be published: its Sandbox model package needs ${named}. Return it to DRAFT for the submitter to add them.`,
     missingPackageFields: [...gaps],
   });
 }

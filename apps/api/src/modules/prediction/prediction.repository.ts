@@ -1,5 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { Prisma, type ModelCard, type ModelCardDatasetRef as DatasetRefRow } from '@oci/database';
+import type { AuditTransactionPort } from '@oci/audit';
+import {
+  Prisma,
+  type ModelCard,
+  type ModelCardDatasetRef as DatasetRefRow,
+  type ModelCardPackage,
+} from '@oci/database';
 import type {
   IntendedUseStatement,
   ModelCardDatasetRef,
@@ -21,6 +27,16 @@ import {
   searchPublishedModelCards,
   type SearchPublishedModelCardsArgs,
 } from './repositories/model-card-search.raw.js';
+
+/** A Sandbox model package to store as issued (#586). */
+export interface IssuePackageArgs {
+  status: 'PUBLISHED' | 'WITHDRAWN';
+  /** The signed package, serialised once, served as is. */
+  document: string;
+  jcsSha256: string;
+  kid: string;
+  issuedAt: Date;
+}
 
 /** A card with its declared datasets (#820), in display order. */
 export type ModelCardWithRefs = ModelCard & { datasetRefs: DatasetRefRow[] };
@@ -341,19 +357,55 @@ export class PredictionRepository {
   }
 
   /**
-   * Move a card. Moving it to PUBLISHED stamps `publishedAt` with `at`, the
-   * package's `issuedAt` (#586); a withdrawn card keeps the time it was
-   * published.
+   * Move a card from `from` to `to`, store the package the move issues (#586)
+   * and let `record` write the move's audit events through the same
+   * transaction: a move is never recorded without its events, nor a package
+   * without its move.
+   *
+   * Moving to PUBLISHED stamps `publishedAt` with `at`; a withdrawn card keeps
+   * the time it was published. `null` when the card is no longer `from`
+   * (someone else moved it meanwhile): then nothing is written.
    */
-  async updateStatus(
-    id: string,
-    status: ModelCardStatus,
-    at: Date = new Date(),
-  ): Promise<ModelCardWithRefs> {
-    return this.prisma.client.modelCard.update({
-      where: { id },
-      data: status === 'PUBLISHED' ? { status, publishedAt: at } : { status },
-      include: WITH_REFS,
+  async moveStatus(args: {
+    id: string;
+    from: ModelCardStatus;
+    to: ModelCardStatus;
+    at: Date;
+    issue: IssuePackageArgs | null;
+    record: (
+      tx: AuditTransactionPort,
+      card: ModelCardWithRefs,
+      issued: ModelCardPackage | null,
+    ) => Promise<void>;
+  }): Promise<ModelCardWithRefs | null> {
+    return this.prisma.client.$transaction(async (tx: Prisma.TransactionClient) => {
+      const moved = await tx.modelCard.updateMany({
+        where: { id: args.id, status: args.from },
+        data:
+          args.to === 'PUBLISHED' ? { status: args.to, publishedAt: args.at } : { status: args.to },
+      });
+      if (moved.count === 0) return null;
+
+      const issued =
+        args.issue === null
+          ? null
+          : await tx.modelCardPackage.create({ data: { modelCardId: args.id, ...args.issue } });
+      const card = await tx.modelCard.findUniqueOrThrow({
+        where: { id: args.id },
+        include: WITH_REFS,
+      });
+      // Same cast as the annotation and storage modules: the port is the
+      // insert only, which Prisma's generated generic does not match.
+      await args.record(tx as unknown as AuditTransactionPort, card, issued);
+      return card;
+    });
+  }
+
+  /** The package issued last for a card (#586), or `null` if none was. */
+  async latestPackage(modelCardId: string): Promise<ModelCardPackage | null> {
+    return this.prisma.client.modelCardPackage.findFirst({
+      where: { modelCardId },
+      orderBy: [{ issuedAt: 'desc' }, { createdAt: 'desc' }],
     });
   }
 

@@ -48,6 +48,8 @@ export function resetTestRows(): void {
     DELETE FROM annotation.annotation_tasks WHERE campaign_id IN (${testCampaignIds});
     DELETE FROM annotation.annotation_campaigns WHERE id IN (${testCampaignIds});
     DELETE FROM catalog.datasets WHERE id IN (${testDatasetIds});
+    DELETE FROM prediction.model_card_packages WHERE model_card_id IN (
+      SELECT id FROM prediction.model_cards WHERE slug LIKE 'e2e-model-%');
     DELETE FROM prediction.model_cards WHERE slug LIKE 'e2e-model-%';
     DELETE FROM catalog.toolsets WHERE slug LIKE 'e2e-toolset-%';
     DELETE FROM evaluation.evaluation_tasks WHERE slug LIKE 'e2e-eval-%';

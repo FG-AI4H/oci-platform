@@ -18,10 +18,11 @@ import type { ModelCardWithRefs } from '../prediction.repository.js';
  * The AI for Good Sandbox model package of a model card (#586, ADR-0023):
  * a rendering of the canonical card, not a second record.
  *
- * Pure and deterministic: the same card, evidence and dataset facts give the
- * same bytes, so the hash written to the audit chain when the card is
- * published (ADR-0023 D7) can be reproduced later. `issuedAt` is therefore the
- * card's `publishedAt`, never the time of the request.
+ * Pure and deterministic: the same card, evidence, dataset facts and
+ * `issuedAt` give the same bytes. A package is rendered once, when it is
+ * issued, then signed and stored as issued (`ModelCardPackage`): the
+ * endpoint serves the stored document, so the hash written to the audit chain
+ * (ADR-0023 D7) keeps matching what is served.
  *
  * Field names are the #630 contract's. Where the platform has something the
  * profile has no member for, it adds a member: the profile's objects are open,
@@ -192,6 +193,14 @@ export function sandboxModelPackageJcsSha256(pkg: Record<string, unknown>): stri
   return createHash('sha256').update(canonicalPackageBytes(pkg)).digest('hex');
 }
 
+/** The `signature` member of a package (ADR-0023 D6). */
+export interface SandboxModelPackageSignature {
+  alg: 'ES256';
+  kid: string;
+  jws: string;
+  jcs_sha256: string;
+}
+
 /**
  * The package with its `signature` member (ADR-0023 D6): `{ alg, kid, jws,
  * jcs_sha256 }`, where `jws` is a compact ES256 JWS whose payload is the
@@ -201,7 +210,7 @@ export function sandboxModelPackageJcsSha256(pkg: Record<string, unknown>): stri
 export async function signSandboxModelPackage(
   pkg: Record<string, unknown>,
   sign: (payload: Uint8Array) => Promise<{ kid: string; jws: string }>,
-): Promise<Record<string, unknown>> {
+): Promise<Record<string, unknown> & { signature: SandboxModelPackageSignature }> {
   const { signature: _signature, ...unsigned } = pkg;
   const canonical = canonicalPackageBytes(unsigned);
   const { kid, jws } = await sign(canonical);

@@ -326,6 +326,7 @@
     "invalid": "Cette demande n’est pas valide.",
     "forbidden": "Vous n’êtes pas autorisé à effectuer ce changement.",
     "stale": "La fiche a changé entre-temps. Rechargez la page et réessayez.",
+    "signingUnavailable": "La plateforme ne peut pas signer le paquet de modèle Sandbox de la fiche pour le moment : le statut n’a pas été modifié. Réessayez dans quelques minutes.",
     "factsDraftTitle": "Pas encore d’étiquette « Model Facts »",
     "factsDraft": "L’étiquette « Model Facts » est générée une fois la fiche soumise pour relecture.",
     "packageMissing": "La fiche ne peut pas encore être publiée : son paquet de modèle Sandbox requiert {fields}. Renvoyez-la en brouillon pour que la personne qui l’a déclarée les ajoute.",

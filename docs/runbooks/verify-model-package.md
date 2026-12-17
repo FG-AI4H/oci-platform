@@ -92,19 +92,17 @@ A signed copy cannot withdraw itself: a package fetched before its card was with
 curl -sS -o /dev/null -D - "$ISSUER/v2/prediction/model-cards/$SLUG/package" | grep -iE '^HTTP|x-package-status'
 ```
 
-| Answer                               | Meaning                                                                         |
-| ------------------------------------ | ------------------------------------------------------------------------------- |
-| `200`, `X-Package-Status: published` | Still published.                                                                |
-| `410`, `X-Package-Status: withdrawn` | Withdrawn. The body is the package, signed, marked `"status": "withdrawn"`.     |
-| `404`                                | No such published card. Not the same as withdrawn; ask the OCI operator.        |
-| `409`                                | The card has no package: it was published before the package fields existed.    |
-| `503`                                | The OCI could not sign the package right now (no signing key). Try again later. |
+| Answer                               | Meaning                                                                                                                                                |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `200`, `X-Package-Status: published` | Still published.                                                                                                                                       |
+| `410`, `X-Package-Status: withdrawn` | Withdrawn. The body is the package, signed, marked `"status": "withdrawn"`.                                                                            |
+| `404`                                | No such published card, or none was issued for it (`"reason": "no-package-issued"`, a card published before packages were). Not the same as withdrawn. |
 
 ## 4. Compare with the audit chain (optional)
 
-When a card is published, the OCI writes an audit event `modelcard.status.changed` whose payload holds `packageProfile` and `packageJcsSha256`. An auditor with access to the audit trail (`GET /v2/audit/events`, see [audit and transparency](../for-governance/audit.md)) can compare it with `signature.jcs_sha256`.
+Each package the OCI issues writes an audit event `modelcard.package.issued` whose payload holds `jcsSha256`, `kid`, `status` and `issuedAt`; the move that issued it (`modelcard.status.changed`) holds the same hash as `packageJcsSha256`. An auditor with access to the audit trail (`GET /v2/audit/events`, see [audit and transparency](../for-governance/audit.md)) can compare it with `signature.jcs_sha256`.
 
-The package is rendered from the card each time it is read. It changes, and so does its hash, when the evidence behind it changes after publication: a result linked to the card later, a result retracted, a dataset's terms updated. A hash that differs from the one in the audit event is therefore not by itself a sign of tampering; the signature is what proves the OCI issued the copy you hold.
+A package is signed once, when it is issued, and stored: the endpoint serves it byte for byte, so its hash matches its audit event. A card has more than one package over its life: the one issued at publication and, once withdrawn, a signed withdrawn one. Each has its own `issuedAt` and its own event.
 
 ## Keys and their rotation
 
@@ -112,7 +110,7 @@ The signing key is set per environment by `OCI_KMS_SIGNING_KEY_ARN` (an `ECC_NIS
 
 Without that variable:
 
-- outside production, the API signs with an ephemeral key made when it starts. A package fetched before a restart no longer verifies after it. This is for laptops and tests only;
-- in production, the key set leaves the key out, and the package endpoint answers 503 rather than serve a package nothing backs.
+- outside production, the API signs with an ephemeral key made when it starts. A package issued before a restart no longer verifies after it. This is for laptops and tests only;
+- in production, the key set leaves the key out, and publishing or withdrawing a card is refused (503) rather than issue a package nothing backs.
 
 A KMS asymmetric key does not rotate on its own; a rotation is a new key and a new ARN. The key set publishes only the current key today, so packages signed with the previous one stop verifying against it. Keep the `jwks.json` you fetched next to the packages you keep.
