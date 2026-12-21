@@ -1,6 +1,13 @@
+import * as cdk from 'aws-cdk-lib';
+import { Template } from 'aws-cdk-lib/assertions';
+import * as ec2 from 'aws-cdk-lib/aws-ec2';
+import * as ecs from 'aws-cdk-lib/aws-ecs';
 import { describe, expect, it } from 'vitest';
-import type { Template } from 'aws-cdk-lib/assertions';
-import { assertCapacityWindows, type CapacityWindow } from '../lib/capacity-window.js';
+import {
+  applyCapacityWindows,
+  assertCapacityWindows,
+  type CapacityWindow,
+} from '../lib/capacity-window.js';
 import { ENVIRONMENTS, templateOf, webTemplateOf } from './api-template.js';
 
 interface ScheduledAction {
@@ -32,25 +39,42 @@ const window: CapacityWindow = {
   maxTasks: 4,
 };
 
-describe('capacity windows (#849)', () => {
-  it.each([
-    ['api', () => templateOf('dev')],
-    ['web', () => webTemplateOf('dev')],
-  ])(
-    'dev %s: three tasks, four at most, every morning from 8 to 18 December, then back',
-    (_, t) => {
-      const actions = scheduledActionsOf(t());
-      expect(actions).toHaveLength(2);
-      const start = actions.find((a) => a.ScheduledActionName.endsWith('workshop-2026-12-start'));
-      const end = actions.find((a) => a.ScheduledActionName.endsWith('workshop-2026-12-end'));
-      expect(start?.Schedule).toBe('cron(0 6 8-18 12 ? 2026)');
-      expect(start?.ScalableTargetAction).toEqual({ MinCapacity: 3, MaxCapacity: 4 });
-      expect(end?.Schedule).toBe('at(2026-12-18T22:00:00)');
-      expect(end?.ScalableTargetAction).toEqual({ MinCapacity: 1, MaxCapacity: 2 });
-    },
-  );
+/**
+ * A service of the usual size with `windows` applied, on a stack of its own:
+ * no environment carries a window outside an event, so the scheduled actions
+ * are checked here and not on an environment's template.
+ */
+function serviceTemplateWith(windows: readonly CapacityWindow[]): Template {
+  const stack = new cdk.Stack(new cdk.App(), 'capacity-window-test');
+  const cluster = new ecs.Cluster(stack, 'Cluster', { vpc: new ec2.Vpc(stack, 'Vpc') });
+  const taskDefinition = new ecs.FargateTaskDefinition(stack, 'Task');
+  taskDefinition.addContainer('app', { image: ecs.ContainerImage.fromRegistry('example') });
+  const service = new ecs.FargateService(stack, 'Service', { cluster, taskDefinition });
+  const scaling = service.autoScaleTaskCount({
+    minCapacity: usual.minTasks,
+    maxCapacity: usual.maxTasks,
+  });
+  applyCapacityWindows(scaling, windows, usual);
+  return Template.fromStack(stack);
+}
 
-  it.each(ENVIRONMENTS.filter((e) => e !== 'dev'))('%s: no scheduled capacity', (envName) => {
+describe('capacity windows (#849)', () => {
+  it('a window: three tasks, four at most, every morning from 8 to 18 December, then back', () => {
+    const actions = scheduledActionsOf(serviceTemplateWith([window]));
+    expect(actions).toHaveLength(2);
+    const start = actions.find((a) => a.ScheduledActionName.endsWith('workshop-2026-12-start'));
+    const end = actions.find((a) => a.ScheduledActionName.endsWith('workshop-2026-12-end'));
+    expect(start?.Schedule).toBe('cron(0 6 8-18 12 ? 2026)');
+    expect(start?.ScalableTargetAction).toEqual({ MinCapacity: 3, MaxCapacity: 4 });
+    expect(end?.Schedule).toBe('at(2026-12-18T22:00:00)');
+    expect(end?.ScalableTargetAction).toEqual({ MinCapacity: 1, MaxCapacity: 2 });
+  });
+
+  it('no window: no scheduled action', () => {
+    expect(scheduledActionsOf(serviceTemplateWith([]))).toEqual([]);
+  });
+
+  it.each(ENVIRONMENTS)('%s: no scheduled capacity outside an event', (envName) => {
     expect(scheduledActionsOf(templateOf(envName))).toEqual([]);
     expect(scheduledActionsOf(webTemplateOf(envName))).toEqual([]);
   });
