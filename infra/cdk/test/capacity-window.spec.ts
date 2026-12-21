@@ -33,24 +33,8 @@ const window: CapacityWindow = {
 };
 
 describe('capacity windows (#849)', () => {
-  it.each([
-    ['api', () => templateOf('dev')],
-    ['web', () => webTemplateOf('dev')],
-  ])(
-    'dev %s: three tasks, four at most, every morning from 8 to 18 December, then back',
-    (_, t) => {
-      const actions = scheduledActionsOf(t());
-      expect(actions).toHaveLength(2);
-      const start = actions.find((a) => a.ScheduledActionName.endsWith('workshop-2026-12-start'));
-      const end = actions.find((a) => a.ScheduledActionName.endsWith('workshop-2026-12-end'));
-      expect(start?.Schedule).toBe('cron(0 6 8-18 12 ? 2026)');
-      expect(start?.ScalableTargetAction).toEqual({ MinCapacity: 3, MaxCapacity: 4 });
-      expect(end?.Schedule).toBe('at(2026-12-18T22:00:00)');
-      expect(end?.ScalableTargetAction).toEqual({ MinCapacity: 1, MaxCapacity: 2 });
-    },
-  );
-
-  it.each(ENVIRONMENTS.filter((e) => e !== 'dev'))('%s: no scheduled capacity', (envName) => {
+  // The December 2026 workshop window ended on 18 December and was removed.
+  it.each(ENVIRONMENTS)('%s: no scheduled capacity', (envName) => {
     expect(scheduledActionsOf(templateOf(envName))).toEqual([]);
     expect(scheduledActionsOf(webTemplateOf(envName))).toEqual([]);
   });

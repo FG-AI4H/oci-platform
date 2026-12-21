@@ -143,22 +143,7 @@ const ENVIRONMENTS: Record<EnvName, Omit<OciEnvConfig, 'envName'>> = {
       maxTasks: 2,
       cpu: 512,
       memory: 1024,
-      // December 2026 radiology workshop (#849): rehearsal on 9 December,
-      // the workshop on 17 and 18, with about 25 people signed in at once.
-      // Measured on dev on 7 December with the lighter dataset page: 25
-      // simultaneous loads of the workshop dataset page took 2.5 to 3.3 s
-      // (median) on one task, against 0.34 s on a local production build.
-      // Three tasks of each service, four at most, from 8 to 18 December;
-      // remove this entry after the workshop.
-      capacityWindows: [
-        {
-          name: 'workshop-2026-12',
-          firstDay: '2026-12-08',
-          lastDay: '2026-12-18',
-          minTasks: 3,
-          maxTasks: 4,
-        },
-      ],
+      capacityWindows: [],
     },
     // Sealed execution on dev carries the IDRiD demo slice and the
     // malicious-image test matrix. `maxRunSeconds` is deliberately the same
