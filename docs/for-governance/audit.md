@@ -91,6 +91,39 @@ A claim like _"trained on RSNA Pneumonia 2018 v1.0.0 (manifest sha256:abc…)"_ 
 
 This is the regulator-facing payoff of immutable versioning + structured access-requests: _"prove what you trained on"_ becomes a deterministic check, not a paperwork dance.
 
+## How to verify a signed receipt
+
+Policy-acceptance (click-wrap) and consent receipts carry a SHA-256 hash of the text the person saw. In deployed environments the platform also signs each receipt with an AWS KMS key (`ECC_NIST_P256`, `ECDSA_SHA_256`), one per environment, alias `alias/oci-<env>-receipt-signing`. The private key never leaves KMS. Anyone holding the receipt, its signature and the key's public key can check the receipt without access to the platform or to AWS.
+
+1. **Get the public key.** The operator exports it once per environment and hands it over (or publishes it):
+
+   ```sh
+   aws kms get-public-key --key-id alias/oci-prod-receipt-signing \
+     --query PublicKey --output text | base64 -d > receipt-signing.der
+   openssl pkey -pubin -inform DER -in receipt-signing.der -out receipt-signing.pem
+   ```
+
+   The receipt's `signatureKeyId` is the ARN of that key; it must match the key the PEM came from.
+
+2. **Rebuild the signed envelope** from the receipt fields: compact JSON (no spaces, no trailing newline), keys in exactly this order:
+   - policy acceptance: `id`, `userId`, `policyUrl`, `policyVersion`, `textSha256`, `acceptedAt`
+   - consent: `id`, `datasetId`, `consenterSub`, `consentType`, `textSha256`, `event` (`granted` or `revoked`), `at`, `reason` (`null` for a grant)
+
+   ```sh
+   printf '%s' '{"id":"…","userId":"…","policyUrl":"…","policyVersion":"…","textSha256":"…","acceptedAt":"2026-12-08T10:00:00.000Z"}' > envelope.json
+   ```
+
+3. **Check the signature.** The signature is base64-encoded DER:
+
+   ```sh
+   base64 -d <<< "$SIGNATURE" > signature.der
+   openssl dgst -sha256 -verify receipt-signing.pem -signature signature.der envelope.json
+   ```
+
+   `Verified OK` means the receipt is exactly what the platform signed. Any change to a field, including whitespace or key order, fails.
+
+Receipts recorded while the key was not configured have `signature: null`; the hash alone is still the binding record ([ADR-0003](../adr/0003-tiered-identity-assurance-and-access-requirements.md), Decision 4). The key is retained in `int` and `prod`, so receipts stay verifiable after the stack is replaced.
+
 ## How to subpoena audit data
 
 Because the OCI is run as a public good under multilateral governance, formal legal process for audit data follows the operator's jurisdiction:
