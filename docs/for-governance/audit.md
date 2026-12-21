@@ -93,14 +93,14 @@ This is the regulator-facing payoff of immutable versioning + structured access-
 
 ## How to verify a signed receipt
 
-Policy-acceptance (click-wrap) and consent receipts carry a SHA-256 hash of the text the person saw. In deployed environments the platform also signs each receipt with an AWS KMS key (`ECC_NIST_P256`, `ECDSA_SHA_256`), one per environment, alias `alias/oci-<env>-receipt-signing`. The private key never leaves KMS. Anyone holding the receipt, its signature and the key's public key can check the receipt without access to the platform or to AWS.
+Policy-acceptance (click-wrap) and consent receipts carry a SHA-256 hash of the text the person saw. In deployed environments the platform also signs each receipt with an AWS KMS key (`ECC_NIST_P256`, `ECDSA_SHA_256`), one per environment, alias `alias/oci-<env>-platform-signing`. The same key signs Sandbox model packages ([ADR-0023](../adr/0023-sandbox-model-package-is-a-signed-projection-of-the-model-card.md), D6). The private key never leaves KMS. Anyone holding the receipt, its signature and the key's public key can check the receipt without access to the platform or to AWS.
 
 1. **Get the public key.** The operator exports it once per environment and hands it over (or publishes it):
 
    ```sh
-   aws kms get-public-key --key-id alias/oci-prod-receipt-signing \
-     --query PublicKey --output text | base64 -d > receipt-signing.der
-   openssl pkey -pubin -inform DER -in receipt-signing.der -out receipt-signing.pem
+   aws kms get-public-key --key-id alias/oci-prod-platform-signing \
+     --query PublicKey --output text | base64 -d > platform-signing.der
+   openssl pkey -pubin -inform DER -in platform-signing.der -out platform-signing.pem
    ```
 
    The receipt's `signatureKeyId` is the ARN of that key; it must match the key the PEM came from.
@@ -117,7 +117,7 @@ Policy-acceptance (click-wrap) and consent receipts carry a SHA-256 hash of the 
 
    ```sh
    base64 -d <<< "$SIGNATURE" > signature.der
-   openssl dgst -sha256 -verify receipt-signing.pem -signature signature.der envelope.json
+   openssl dgst -sha256 -verify platform-signing.pem -signature signature.der envelope.json
    ```
 
    `Verified OK` means the receipt is exactly what the platform signed. Any change to a field, including whitespace or key order, fails.

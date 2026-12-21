@@ -182,16 +182,16 @@ export class ApiStack extends cdk.Stack {
         props.cfg.envName === 'dev' ? cdk.RemovalPolicy.DESTROY : cdk.RemovalPolicy.RETAIN,
     });
 
-    // Receipt signing key (#584, #118). Asymmetric ECC_NIST_P256 for
-    // ECDSA_SHA_256: the API signs policy-acceptance and consent receipts
-    // with `kms:Sign`; a third party verifies them against the public half
-    // from `kms:GetPublicKey`. Separate from the Passport key above: one
-    // compromise stays contained, and the algorithms differ (ES256 here,
-    // RS256 there). RETAIN outside dev: receipts already issued must stay
-    // verifiable for as long as the acceptance or consent they record.
-    const receiptSigningKey = new kms.Key(this, 'ReceiptSigningKey', {
-      alias: `alias/oci-${props.cfg.envName}-receipt-signing`,
-      description: `OCI ${props.cfg.envName}: policy-acceptance and consent receipt signing (ES256)`,
+    // Platform signing key (#584, #118, ADR-0023 D6). Asymmetric
+    // ECC_NIST_P256 for ECDSA_SHA_256: the API signs policy-acceptance and
+    // consent receipts, and Sandbox model packages, with `kms:Sign`; a third
+    // party verifies them against the public half from `kms:GetPublicKey`.
+    // Separate from the Passport key above: one compromise stays contained,
+    // and the algorithms differ (ES256 here, RS256 there). RETAIN outside
+    // dev: receipts and packages already issued must stay verifiable.
+    const platformSigningKey = new kms.Key(this, 'PlatformSigningKey', {
+      alias: `alias/oci-${props.cfg.envName}-platform-signing`,
+      description: `OCI ${props.cfg.envName}: signs policy-acceptance and consent receipts and Sandbox model packages (ES256)`,
       keySpec: kms.KeySpec.ECC_NIST_P256,
       keyUsage: kms.KeyUsage.SIGN_VERIFY,
       removalPolicy:
@@ -313,9 +313,10 @@ export class ApiStack extends cdk.Stack {
           // verifier fetches `${iss}/.well-known/jwks.json` to check them.
           OCI_PASSPORT_ISSUER_URL: `https://${props.cfg.domainName}`,
           OCI_PASSPORT_ISSUER_KMS_KEY_ARN: passportIssuerKey.keyArn,
-          // Receipt signer (#584): without it every policy-acceptance and
-          // consent receipt is hash-only, with `signature: null`.
-          OCI_KMS_SIGNING_KEY_ARN: receiptSigningKey.keyArn,
+          // Platform signer (#584): without it every policy-acceptance and
+          // consent receipt is hash-only, with `signature: null`, and no
+          // Sandbox model package can be signed.
+          OCI_KMS_SIGNING_KEY_ARN: platformSigningKey.keyArn,
           // The run cap dispatched in every queue message. Pinned to the same
           // per-env envelope the queue's visibility timeout is derived from
           // (eval-stack: visibility = maxRunSeconds + pull + outbox), so the
@@ -490,9 +491,9 @@ export class ApiStack extends cdk.Stack {
     // decrypt, no key management: the task role can't export or delete it.
     passportIssuerKey.grant(fargate.taskDefinition.taskRole, 'kms:Sign', 'kms:GetPublicKey');
 
-    // Receipt signer (#584): the same two actions on its own key, for the
+    // Platform signer (#584): the same two actions on its own key, for the
     // API task role only.
-    receiptSigningKey.grant(fargate.taskDefinition.taskRole, 'kms:Sign', 'kms:GetPublicKey');
+    platformSigningKey.grant(fargate.taskDefinition.taskRole, 'kms:Sign', 'kms:GetPublicKey');
 
     // Sealed-execution dispatch (WP2 / ADR-0018 Mode 2). Send-only: the API
     // publishes a submission message and never receives or deletes — the

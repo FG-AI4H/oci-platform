@@ -3,7 +3,8 @@ import type { Template } from 'aws-cdk-lib/assertions';
 import { ENVIRONMENTS, templateOf } from './api-template.js';
 
 /**
- * The KMS key that signs policy-acceptance and consent receipts (#584).
+ * The platform signing key (#584): it signs policy-acceptance and consent
+ * receipts, and Sandbox model packages (ADR-0023 D6).
  * The API only signs when `OCI_KMS_SIGNING_KEY_ARN` is set
  * (apps/api/src/modules/policy-acceptance/kms-signer.ts,
  * apps/api/src/modules/consent/consent-receipt.ts), with ECDSA_SHA_256.
@@ -30,13 +31,13 @@ interface PolicyResource {
   Properties: { Roles: unknown; PolicyDocument: { Statement: PolicyStatement[] } };
 }
 
-/** The logical id and resource of the receipt signing key, found by its alias. */
-function receiptKey(template: Template, envName: string): [string, KeyResource] {
+/** The logical id and resource of the platform signing key, found by its alias. */
+function platformKey(template: Template, envName: string): [string, KeyResource] {
   const aliases = Object.values(template.findResources('AWS::KMS::Alias')) as {
     Properties: { AliasName: string; TargetKeyId: { 'Fn::GetAtt': [string, string] } };
   }[];
   const alias = aliases.filter(
-    (a) => a.Properties.AliasName === `alias/oci-${envName}-receipt-signing`,
+    (a) => a.Properties.AliasName === `alias/oci-${envName}-platform-signing`,
   );
   expect(alias, envName).toHaveLength(1);
   const logicalId = alias[0]!.Properties.TargetKeyId['Fn::GetAtt'][0];
@@ -89,10 +90,10 @@ function statementsOnKey(
   );
 }
 
-describe('api stack: receipt signing key (#584)', () => {
+describe('api stack: platform signing key (#584)', () => {
   it('is an ECC_NIST_P256 SIGN_VERIFY key in every environment', () => {
     for (const envName of ENVIRONMENTS) {
-      const [, key] = receiptKey(templateOf(envName), envName);
+      const [, key] = platformKey(templateOf(envName), envName);
       expect(key.Properties.KeySpec, envName).toBe('ECC_NIST_P256');
       expect(key.Properties.KeyUsage, envName).toBe('SIGN_VERIFY');
     }
@@ -101,7 +102,7 @@ describe('api stack: receipt signing key (#584)', () => {
   it('is destroyed with a dev stack and retained in int and prod', () => {
     for (const envName of ENVIRONMENTS) {
       const expected = envName === 'dev' ? 'Delete' : 'Retain';
-      const [, key] = receiptKey(templateOf(envName), envName);
+      const [, key] = platformKey(templateOf(envName), envName);
       expect(key.DeletionPolicy, envName).toBe(expected);
       expect(key.UpdateReplacePolicy, envName).toBe(expected);
     }
@@ -110,7 +111,7 @@ describe('api stack: receipt signing key (#584)', () => {
   it('is not the Passport issuer key', () => {
     for (const envName of ENVIRONMENTS) {
       const template = templateOf(envName);
-      const [logicalId] = receiptKey(template, envName);
+      const [logicalId] = platformKey(template, envName);
       const passport = Object.values(template.findResources('AWS::KMS::Alias')).find(
         (a) =>
           (a as { Properties: { AliasName: string } }).Properties.AliasName ===
@@ -124,7 +125,7 @@ describe('api stack: receipt signing key (#584)', () => {
   it('passes the key ARN to the api container', () => {
     for (const envName of ENVIRONMENTS) {
       const template = templateOf(envName);
-      const [logicalId] = receiptKey(template, envName);
+      const [logicalId] = platformKey(template, envName);
       expect(apiContainer(template).Environment, envName).toContainEqual({
         Name: ENV_VAR,
         Value: { 'Fn::GetAtt': [logicalId, 'Arn'] },
@@ -135,7 +136,7 @@ describe('api stack: receipt signing key (#584)', () => {
   it('grants kms:Sign and kms:GetPublicKey to the API task role only', () => {
     for (const envName of ENVIRONMENTS) {
       const template = templateOf(envName);
-      const [logicalId] = receiptKey(template, envName);
+      const [logicalId] = platformKey(template, envName);
       const grants = statementsOnKey(template, logicalId);
       expect(grants, envName).toHaveLength(1);
       const [{ roles, statement }] = grants as [{ roles: string; statement: PolicyStatement }];
