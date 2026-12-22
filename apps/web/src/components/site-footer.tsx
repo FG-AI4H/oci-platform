@@ -42,6 +42,7 @@ export async function SiteFooter() {
         </div>
 
         <FooterColumn title={t('platform')}>
+          <FooterLink href="/use-case">{t('useCase')}</FooterLink>
           <FooterLink href="/catalog">{t('catalog')}</FooterLink>
           <FooterLink href="/models">{t('models')}</FooterLink>
           <FooterLink href="/toolsets">{t('toolsets')}</FooterLink>
