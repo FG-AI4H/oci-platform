@@ -128,6 +128,8 @@ export type {
   ModelCard,
   ModelCardDatasetRef,
   ModelCardDatasetRole,
+  ModelCardPackage,
+  ModelCardPackageStatus,
   ModelCardStatus,
   Toolset,
   ToolsetKind,

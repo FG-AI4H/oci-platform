@@ -31,8 +31,6 @@ export interface ArtefactJws {
 export class ArtefactSigningUnavailableError extends Error {}
 
 const ALG = 'ES256';
-/** Signatures kept per payload, so a busy public endpoint doesn't call KMS on every read. */
-const SIGNATURE_CACHE_SIZE = 256;
 
 interface Signer {
   kid: string;
@@ -54,13 +52,17 @@ interface Signer {
  *   `Sign` over the SHA-256 of its signing input, and KMS's DER signature is
  *   turned into the JWS's raw `r || s`.
  * - **Local**: outside production, without the ARN, an ephemeral P-256 key
- *   made on first use. It lives as long as the process, so a package fetched
- *   before a restart no longer verifies: fine for a laptop and the tests.
+ *   made on first use. It lives as long as the process, so a package issued
+ *   before a restart no longer verifies: its `kid` is gone from the JWKS.
+ *   Fine for a laptop and the tests, never for a deployed environment.
  * - Production without the ARN: no key. The JWKS leaves it out and signing
  *   throws `ArtefactSigningUnavailableError`.
  *
  * `kid` is the RFC 7638 thumbprint of the public key, published in
  * `/.well-known/jwks.json` next to the Passport issuer's RS256 key.
+ *
+ * Called when an artefact is issued, never when it is read: an issued model
+ * package is stored with its signature (#586).
  */
 @Injectable()
 export class ArtefactSigningKeyService {
@@ -68,7 +70,6 @@ export class ArtefactSigningKeyService {
   private readonly kmsKeyArn: string | null;
   private readonly kms: KmsSignPort | null;
   private signer: Promise<Signer> | null = null;
-  private readonly cache = new Map<string, ArtefactJws>();
 
   constructor(@Optional() @Inject(KMS_SIGN_PORT) kms?: KmsSignPort) {
     this.kmsKeyArn = process.env.OCI_KMS_SIGNING_KEY_ARN?.trim() || null;
@@ -88,17 +89,7 @@ export class ArtefactSigningKeyService {
   /** A compact ES256 JWS over `payload`, with `kid` in its protected header. */
   async signJws(payload: Uint8Array): Promise<ArtefactJws> {
     const signer = await this.resolveSigner();
-    const cacheKey = `${signer.kid}:${createHash('sha256').update(payload).digest('hex')}`;
-    const cached = this.cache.get(cacheKey);
-    if (cached) return cached;
-
-    const out = { kid: signer.kid, jws: await signer.sign(payload, signer.kid) };
-    if (this.cache.size >= SIGNATURE_CACHE_SIZE) {
-      const oldest = this.cache.keys().next().value;
-      if (oldest !== undefined) this.cache.delete(oldest);
-    }
-    this.cache.set(cacheKey, out);
-    return out;
+    return { kid: signer.kid, jws: await signer.sign(payload, signer.kid) };
   }
 
   private resolveSigner(): Promise<Signer> {

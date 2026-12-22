@@ -2140,6 +2140,9 @@ model ModelCard {
   /// evaluated on (#820), in the order the developer listed them.
   datasetRefs ModelCardDatasetRef[]
 
+  /// Every Sandbox model package issued for this card (#586), newest last.
+  packages ModelCardPackage[]
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -2179,6 +2182,47 @@ model ModelCardDatasetRef {
   @@index([modelCardId, position])
   @@index([datasetSlug])
   @@map("model_card_dataset_refs")
+  @@schema("prediction")
+}
+
+/// A Sandbox model package as issued for a model card (#586, ADR-0023 D6-D8).
+///
+/// A snapshot, not a rendering on read: once signed, a package never changes,
+/// so the hash in its audit event keeps matching what is served, reads never
+/// call KMS, and a verifier holding a package can fetch the same document
+/// again. Publishing the card issues the first one; withdrawing it issues a
+/// signed WITHDRAWN one. The package endpoint serves the latest.
+///
+/// `document` is the signed JSON exactly as served, byte for byte: a `jsonb`
+/// column would reorder its members. Append only: a row is never updated.
+model ModelCardPackage {
+  id          String    @id @default(uuid()) @db.Uuid
+  modelCardId String    @map("model_card_id") @db.Uuid
+  /// Restrict: an issued package is part of the record, like its audit event.
+  modelCard   ModelCard @relation(fields: [modelCardId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  status    ModelCardPackageStatus
+  /// The signed package, as JSON text.
+  document  String
+  /// Hex SHA-256 of the RFC 8785 form of the package without `signature`.
+  jcsSha256 String                 @map("jcs_sha256") @db.Char(64)
+  /// The JWKS `kid` of the key that signed it.
+  kid       String                 @db.VarChar(128)
+  /// The package's own `issuedAt`.
+  issuedAt  DateTime               @map("issued_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([modelCardId, issuedAt])
+  @@map("model_card_packages")
+  @@schema("prediction")
+}
+
+/// What an issued Sandbox model package says about the card (#586).
+enum ModelCardPackageStatus {
+  PUBLISHED
+  WITHDRAWN
+
   @@schema("prediction")
 }
 

@@ -1,6 +1,6 @@
 # ADR-0023: The Sandbox model package is a signed projection of the model card
 
-- **Status:** accepted (2026-10-27), amended 2026-11-14 (profile name and signature member, see D5 and D6)
+- **Status:** accepted (2026-10-27), amended 2026-11-14 (profile name and signature member, see D5 and D6), amended 2026-12-17 (issued packages are stored, see D7 and D8; decided on PR #919)
 - **Date:** 2026-10-22
 - **Deciders:** Marc Lecoultre
 - **Tags:** `area:prediction` | `area:platform` | `package:PP` | `phase:C`
@@ -56,8 +56,10 @@ Nothing about a model is signed today. Datasets have a manifest hash, submission
    - **The package carries** `status` and `issuedAt`. A verifier treats a `WITHDRAWN` package as revoked, whatever its signature.
 
 7. **Register:** the transition to `PUBLISHED` writes an audit event (ADR-0014) holding the package's JCS hash. That way the audit chain proves which package was published, and when.
+   - _Amended 2026-12-17._ A package is a snapshot, signed once when it is issued and stored as issued (`prediction.model_card_packages`: document, `jcs_sha256`, `kid`, `issuedAt`). Rendering it on every read broke this decision as soon as a result was linked or retracted, made every anonymous read a KMS `Sign` call, and gave a verifier holding a package no way to fetch the same document again. Publishing issues the first package; withdrawing issues a signed `WITHDRAWN` one. The package is rendered and signed before the move, and the move, the package and the audit events (`modelcard.status.changed`, then `modelcard.package.issued`) commit in one transaction. Re-issuing when the assurance results change is [#920](https://github.com/FG-AI4H/oci-platform/issues/920).
 
 8. **Endpoint:** `GET /v2/prediction/model-cards/:slug/package` returns the signed package. It's public for PUBLISHED cards and follows the card's own read rules otherwise. A verification script and its runbook ship with it.
+   - _Amended 2026-12-17._ It serves the package issued last, byte for byte, and never signs. A card published before packages were issued has none: `404` saying so, and no placeholder is issued, since a licence or an artefact the platform made up, under its signature, would be a false claim. Its owner gets one by publishing a new version of the card.
 
 **Prerequisites before the endpoint ships:** publishing a card is restricted by role; the signing key is configured (#584); submissions are pinned to a route version ([#583](https://github.com/FG-AI4H/oci-platform/issues/583)).
 

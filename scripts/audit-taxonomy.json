@@ -43,6 +43,7 @@
     "evaluation.route.version.reviewed",
     "prediction.modelcard.created",
     "prediction.modelcard.status.changed",
+    "prediction.modelcard.package.issued",
     "prediction.modelcard.updated",
     "prediction.modelcard.facts-label.generated",
     "prediction.modelcard.version.promoted",

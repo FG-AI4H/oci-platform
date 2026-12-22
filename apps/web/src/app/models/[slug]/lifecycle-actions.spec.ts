@@ -65,4 +65,15 @@ describe('changeModelCardStatusAction: publishing needs the package fields (#586
       message: 'The card changed in the meantime. Reload the page and try again.',
     });
   });
+
+  it('says the package cannot be signed right now on a 503, and that nothing changed', async () => {
+    mocks.fetchAsUser.mockResolvedValue(new Response('{}', { status: 503 }));
+
+    const state = await changeModelCardStatusAction({ status: 'idle' }, publish());
+
+    expect(state).toMatchObject({
+      status: 'error',
+      message: expect.stringContaining('the status was not changed'),
+    });
+  });
 });

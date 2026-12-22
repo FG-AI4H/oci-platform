@@ -178,17 +178,6 @@ describe('ArtefactSigningKeyService — KMS key from #584', () => {
     expect(send).toHaveBeenCalledTimes(2);
   });
 
-  it('reuses the signature of a payload it has already signed', async () => {
-    const { kms, send } = fakeKms();
-    const service = new ArtefactSigningKeyService(kms);
-
-    const a = await service.signJws(PAYLOAD);
-    const b = await service.signJws(PAYLOAD);
-
-    expect(b).toEqual(a);
-    expect(send.mock.calls.filter(([c]) => c instanceof SignCommand)).toHaveLength(1);
-  });
-
   it('refuses a key that is not P-256, and tries KMS again on the next call', async () => {
     const { kms, send } = fakeKms('RSA_2048');
     const service = new ArtefactSigningKeyService(kms);
