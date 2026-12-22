@@ -218,6 +218,10 @@ export interface LinkedSubmissionRow {
   /** When the outbox applied a sealed-run result. Null for Mode 1. */
   resultReceivedAt: Date | null;
   retractedAt: Date | null;
+  /** PREDICTIONS or CONTAINER: the Sandbox model package needs to know which ran (#586). */
+  mode: SubmissionMode;
+  /** Digest the sealed run verified; null for Mode 1. */
+  imageDigest: string | null;
   routeVersionRef: {
     version: string;
     reviewStatus: RouteReviewStatus;
@@ -890,6 +894,8 @@ export class EvaluationRepository {
         createdAt: true,
         resultReceivedAt: true,
         retractedAt: true,
+        mode: true,
+        imageDigest: true,
         routeVersionRef: {
           select: { version: true, reviewStatus: true, route: { select: { slug: true } } },
         },

@@ -447,6 +447,15 @@ export class CatalogRepository {
     };
   }
 
+  /** The Croissant manifest of one published version of a dataset, or `null` if there is no such version. */
+  async findVersionCroissant(datasetId: string, version: string): Promise<unknown> {
+    const row = await this.prisma.client.datasetVersion.findUnique({
+      where: { datasetId_version: { datasetId, version } },
+      select: { croissant: true },
+    });
+    return row?.croissant ?? null;
+  }
+
   /**
    * Atomically: create a DatasetVersion, mirror its distribution rows
    * (extracted from the Croissant manifest), and bump the parent dataset's

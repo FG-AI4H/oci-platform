@@ -9,6 +9,7 @@ import {
   Post,
   Query,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -27,6 +28,7 @@ import {
   type UpdateModelCardRequest,
 } from '@oci/shared-types';
 import type { CognitoAccessTokenPayload } from 'aws-jwt-verify/jwt-model';
+import type { FastifyReply } from 'fastify';
 import { CognitoJwtGuard, CurrentUser } from '../../auth/cognito-jwt.guard.js';
 import { OptionalCognitoJwtGuard } from '../../auth/optional-cognito-jwt.guard.js';
 import { requestBaseUrl, type RequestLike } from '../../common/http/request-base-url.js';
@@ -138,6 +140,34 @@ export class PredictionController {
     @Req() req: RequestWithUser,
   ) {
     return this.prediction.modelFactsMarkdown(slug, req.user);
+  }
+
+  // `package.json` under the package's `id` (`.../model-cards/<slug>/`) is
+  // where a verifier asks for its status; `package` is kept as an alias.
+  @Get([':slug/package.json', ':slug/package'])
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'AI for Good Sandbox model package of a model card (#586, ADR-0023)',
+  })
+  @ApiOkResponse({
+    description:
+      'The package issued last, as issued (profile aiforgood-sandbox-model-package/0.1). 410 with the signed withdrawn package for a withdrawn card; 404 anonymously unless published or withdrawn, and for a card published before packages were issued (reason no-package-issued); 409 before the card is published.',
+  })
+  @UseGuards(OptionalCognitoJwtGuard)
+  async sandboxPackage(
+    @Param('slug', new ZodPipe(ModelCardSlugSchema)) slug: ModelCardSlug,
+    @Req() req: RequestWithUser,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    const result = await this.prediction.sandboxModelPackage(slug, req.user);
+    // As on the challenge platform: a withdrawn package is a 410 whose body
+    // is still the package, and the header says so for a client that reads
+    // only headers.
+    reply.header('X-Package-Status', result.status);
+    if (result.status === 'withdrawn') reply.status(410);
+    // The stored document, byte for byte: what was signed and hashed.
+    reply.type('application/json; charset=utf-8');
+    return result.document;
   }
 
   @Get(':slug')

@@ -1,8 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { Prisma, type ModelCard, type ModelCardDatasetRef as DatasetRefRow } from '@oci/database';
+import type { AuditTransactionPort } from '@oci/audit';
+import {
+  Prisma,
+  type ModelCard,
+  type ModelCardDatasetRef as DatasetRefRow,
+  type ModelCardPackage,
+} from '@oci/database';
 import type {
   IntendedUseStatement,
   ModelCardDatasetRef,
+  ModelCardIoSchema,
+  ModelCardRuntime,
   ModelCardDatasetRole,
   ModelCardEvaluatedOn,
   ModelCardForDataset,
@@ -19,6 +27,16 @@ import {
   searchPublishedModelCards,
   type SearchPublishedModelCardsArgs,
 } from './repositories/model-card-search.raw.js';
+
+/** A Sandbox model package to store as issued (#586). */
+export interface IssuePackageArgs {
+  status: 'PUBLISHED' | 'WITHDRAWN';
+  /** The signed package, serialised once, served as is. */
+  document: string;
+  jcsSha256: string;
+  kid: string;
+  issuedAt: Date;
+}
 
 /** A card with its declared datasets (#820), in display order. */
 export type ModelCardWithRefs = ModelCard & { datasetRefs: DatasetRefRow[] };
@@ -87,6 +105,13 @@ export function toModelCardResponse(
     biasMitigationApproaches: row.biasMitigationApproaches,
     ongoingMaintenance: row.ongoingMaintenance,
     securityPosture: row.securityPosture,
+    artefactRef: row.artefactRef,
+    imageDigest: row.imageDigest,
+    licence: row.licence,
+    ioSchema: (row.ioSchema ?? null) as ModelCardIoSchema | null,
+    runtime: (row.runtime ?? null) as ModelCardRuntime | null,
+    sbomRef: row.sbomRef,
+    publishedAt: row.publishedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -120,6 +145,13 @@ export function toPublicModelCard(card: ModelCardResponse): PublicModelCard {
     knownBiasesOrEthicalConsiderations: card.knownBiasesOrEthicalConsiderations,
     biasMitigationApproaches: card.biasMitigationApproaches,
     ongoingMaintenance: card.ongoingMaintenance,
+    artefactRef: card.artefactRef,
+    imageDigest: card.imageDigest,
+    licence: card.licence,
+    ioSchema: card.ioSchema,
+    runtime: card.runtime,
+    sbomRef: card.sbomRef,
+    publishedAt: card.publishedAt,
     createdAt: card.createdAt,
     updatedAt: card.updatedAt,
   };
@@ -148,6 +180,12 @@ export interface CreateModelCardArgs {
   biasMitigationApproaches: string | null;
   ongoingMaintenance: string | null;
   securityPosture: string | null;
+  artefactRef: string | null;
+  imageDigest: string | null;
+  licence: string | null;
+  ioSchema: ModelCardIoSchema | null;
+  runtime: ModelCardRuntime | null;
+  sbomRef: string | null;
 }
 
 /** The editable content of a card (#651): every field optional, `undefined` = unchanged. */
@@ -209,6 +247,14 @@ export class PredictionRepository {
         biasMitigationApproaches: args.biasMitigationApproaches,
         ongoingMaintenance: args.ongoingMaintenance,
         securityPosture: args.securityPosture,
+        artefactRef: args.artefactRef,
+        imageDigest: args.imageDigest,
+        licence: args.licence,
+        ioSchema:
+          args.ioSchema === null ? undefined : (args.ioSchema as unknown as Prisma.InputJsonValue),
+        runtime:
+          args.runtime === null ? undefined : (args.runtime as unknown as Prisma.InputJsonValue),
+        sbomRef: args.sbomRef,
       },
     });
   }
@@ -284,6 +330,20 @@ export class PredictionRepository {
     }
     if (args.ongoingMaintenance !== undefined) data.ongoingMaintenance = args.ongoingMaintenance;
     if (args.securityPosture !== undefined) data.securityPosture = args.securityPosture;
+    if (args.artefactRef !== undefined) data.artefactRef = args.artefactRef;
+    if (args.imageDigest !== undefined) data.imageDigest = args.imageDigest;
+    if (args.licence !== undefined) data.licence = args.licence;
+    if (args.ioSchema !== undefined) {
+      data.ioSchema =
+        args.ioSchema === null
+          ? Prisma.DbNull
+          : (args.ioSchema as unknown as Prisma.InputJsonValue);
+    }
+    if (args.runtime !== undefined) {
+      data.runtime =
+        args.runtime === null ? Prisma.DbNull : (args.runtime as unknown as Prisma.InputJsonValue);
+    }
+    if (args.sbomRef !== undefined) data.sbomRef = args.sbomRef;
     return this.prisma.client.modelCard.update({ where: { id }, data, include: WITH_REFS });
   }
 
@@ -296,11 +356,97 @@ export class PredictionRepository {
     });
   }
 
-  async updateStatus(id: string, status: ModelCardStatus): Promise<ModelCardWithRefs> {
-    return this.prisma.client.modelCard.update({
-      where: { id },
-      data: { status },
-      include: WITH_REFS,
+  /**
+   * Move a card from `from` to `to`, store the package the move issues (#586)
+   * and let `record` write the move's audit events through the same
+   * transaction: a move is never recorded without its events, nor a package
+   * without its move.
+   *
+   * Moving to PUBLISHED stamps `publishedAt` with `at`; a withdrawn card keeps
+   * the time it was published. `null` when the card is no longer `from`
+   * (someone else moved it meanwhile): then nothing is written.
+   */
+  async moveStatus(args: {
+    id: string;
+    from: ModelCardStatus;
+    to: ModelCardStatus;
+    at: Date;
+    issue: IssuePackageArgs | null;
+    record: (
+      tx: AuditTransactionPort,
+      card: ModelCardWithRefs,
+      issued: ModelCardPackage | null,
+    ) => Promise<void>;
+  }): Promise<ModelCardWithRefs | null> {
+    return this.prisma.client.$transaction(async (tx: Prisma.TransactionClient) => {
+      const moved = await tx.modelCard.updateMany({
+        where: { id: args.id, status: args.from },
+        data:
+          args.to === 'PUBLISHED' ? { status: args.to, publishedAt: args.at } : { status: args.to },
+      });
+      if (moved.count === 0) return null;
+
+      const issued =
+        args.issue === null
+          ? null
+          : await tx.modelCardPackage.create({ data: { modelCardId: args.id, ...args.issue } });
+      const card = await tx.modelCard.findUniqueOrThrow({
+        where: { id: args.id },
+        include: WITH_REFS,
+      });
+      // Same cast as the annotation and storage modules: the port is the
+      // insert only, which Prisma's generated generic does not match.
+      await args.record(tx as unknown as AuditTransactionPort, card, issued);
+      return card;
+    });
+  }
+
+  /**
+   * Store the signed WITHDRAWN package of a card that was withdrawn while
+   * the signing key was unavailable (#586), and let `record` write its audit
+   * event in the same transaction. Serializable, so two readers issuing it
+   * at once store one: the other gets `null`, as does a card that already
+   * has a WITHDRAWN package or is no longer WITHDRAWN.
+   */
+  async issueWithdrawnPackage(args: {
+    modelCardId: string;
+    issue: IssuePackageArgs;
+    record: (tx: AuditTransactionPort, issued: ModelCardPackage) => Promise<void>;
+  }): Promise<ModelCardPackage | null> {
+    try {
+      return await this.prisma.client.$transaction(
+        async (tx: Prisma.TransactionClient) => {
+          const card = await tx.modelCard.findUnique({
+            where: { id: args.modelCardId },
+            select: { status: true },
+          });
+          if (card?.status !== 'WITHDRAWN') return null;
+          const already = await tx.modelCardPackage.findFirst({
+            where: { modelCardId: args.modelCardId, status: 'WITHDRAWN' },
+            select: { id: true },
+          });
+          if (already) return null;
+          const issued = await tx.modelCardPackage.create({
+            data: { modelCardId: args.modelCardId, ...args.issue },
+          });
+          await args.record(tx as unknown as AuditTransactionPort, issued);
+          return issued;
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      );
+    } catch (err) {
+      // P2034: a concurrent issue won the serialization; P2002: same instant.
+      const code = (err as { code?: string }).code;
+      if (code === 'P2034' || code === 'P2002') return null;
+      throw err;
+    }
+  }
+
+  /** The package issued last for a card (#586), or `null` if none was. */
+  async latestPackage(modelCardId: string): Promise<ModelCardPackage | null> {
+    return this.prisma.client.modelCardPackage.findFirst({
+      where: { modelCardId },
+      orderBy: [{ issuedAt: 'desc' }, { createdAt: 'desc' }],
     });
   }
 

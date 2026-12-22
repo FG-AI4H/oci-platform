@@ -1,6 +1,6 @@
 # ADR-0023: The Sandbox model package is a signed projection of the model card
 
-- **Status:** accepted (2026-10-27), amended 2026-11-14 (profile name and signature member, see D5 and D6)
+- **Status:** accepted (2026-10-27), amended 2026-11-14 (profile name and signature member, see D5 and D6), amended 2026-12-17 (issued packages are stored, see D7 and D8; decided on PR #919), amended 2026-12-21 (pinned manifest, retired keys, withdrawal, package address, see D4, D6, D7 and D8; decided on PR #919)
 - **Date:** 2026-10-22
 - **Deciders:** Marc Lecoultre
 - **Tags:** `area:prediction` | `area:platform` | `package:PP` | `phase:C`
@@ -46,6 +46,7 @@ Nothing about a model is signed today. Datasets have a manifest hash, submission
 3. **Assurance comes from evaluation, not the provider.** The package's assurance section lists results only from submissions linked to the card ([#587](https://github.com/FG-AI4H/oci-platform/issues/587)) and only from APPROVED route versions. Provisional results are listed separately and marked as such (ADR-0019 D5, route review gate).
 
 4. **Sovereignty is derived, not just declared.** Transfer limits are computed from the referenced datasets' BIOCroissant `crossBorderSharingPermitted` and `jurisdictionsEligible`, alongside the card's declared jurisdictions.
+   - _Amended 2026-12-21._ The terms are read from the manifest version the card pins for each training dataset, the version the package names, not from the dataset's current manifest. A training dataset pinned to no version gives no terms.
 
 5. **Serialisation: JSON with a JSON-LD context.** The Zod schema in `@oci/shared-types` is normative. It carries a `profile` field (`aiforgood-sandbox-model-package/0.1`), and a generated JSON Schema is published for partners. The profile belongs to the Sandbox, not to OCI: every platform that issues packages uses the same name, starting with OCI and the AI for Good challenge platform (ADR-0025). It was first written here as `oci-sandbox-model-package/0.1`; no endpoint ever served it, and verifiers reject it. The context maps to schema.org `SoftwareApplication` and references datasets by their Croissant `@id`.
 
@@ -54,10 +55,15 @@ Nothing about a model is signed today. Datasets have a manifest hash, submission
    - **The signature covers** the image digest and every dataset manifest hash, so verifying the package also pins what it references.
    - **The signature member** is `{ alg, kid, jws, jcs_sha256 }`: `jws` is a compact JWS whose payload is the canonical bytes, and `jcs_sha256` is the hex SHA-256 of the same bytes. A verifier selects the key by `kid` and fails when no key in the issuer's JWKS matches it, rather than trying every key.
    - **The package carries** `status` and `issuedAt`. A verifier treats a `WITHDRAWN` package as revoked, whatever its signature.
+   - _Amended 2026-12-21._ **Retired keys stay in the JWKS.** A stored package keeps the `kid` it was signed with, so after a rotation the JWKS publishes the current key and every retired one (`OCI_KMS_RETIRED_SIGNING_KEY_ARNS`); retired keys never sign. Provisioning them in the CDK, and the rotation runbook, are [#931](https://github.com/FG-AI4H/oci-platform/issues/931).
 
 7. **Register:** the transition to `PUBLISHED` writes an audit event (ADR-0014) holding the package's JCS hash. That way the audit chain proves which package was published, and when.
+   - _Amended 2026-12-17._ A package is a snapshot, signed once when it is issued and stored as issued (`prediction.model_card_packages`: document, `jcs_sha256`, `kid`, `issuedAt`). Rendering it on every read broke this decision as soon as a result was linked or retracted, made every anonymous read a KMS `Sign` call, and gave a verifier holding a package no way to fetch the same document again. Publishing issues the first package; withdrawing issues a signed `WITHDRAWN` one. The package is rendered and signed before the move, and the move, the package and the audit events (`modelcard.status.changed`, then `modelcard.package.issued`) commit in one transaction. Re-issuing when the assurance results change is [#920](https://github.com/FG-AI4H/oci-platform/issues/920).
+   - _Amended 2026-12-21._ **The key never blocks a withdrawal.** Withdrawing is a safety action. When the key is unavailable, the card is withdrawn without its `WITHDRAWN` package (the move's event says `packagePending`), and the package is signed and stored by the first read that can, with its own `modelcard.package.issued` event and no actor. Until then the endpoint answers `410` from the card's status, with the package issued last. Publishing still needs the key: a card is not published without its package. Publishing also refuses a card whose `imageDigest` matches none of the linked results that ran a container, since the signature would pin an image the results were not measured on.
 
 8. **Endpoint:** `GET /v2/prediction/model-cards/:slug/package` returns the signed package. It's public for PUBLISHED cards and follows the card's own read rules otherwise. A verification script and its runbook ship with it.
+   - _Amended 2026-12-17._ It serves the package issued last, byte for byte, and never signs. A card published before packages were issued has none: `404` saying so, and no placeholder is issued, since a licence or an artefact the platform made up, under its signature, would be a false claim. Its owner gets one by publishing a new version of the card.
+   - _Amended 2026-12-21._ **Address.** The package's `id` is `…/v2/prediction/model-cards/<slug>/` and the package is served at `<id>package.json`, the layout of the challenge platform (`…/model-packages/<n>/` plus `package.json`), so a verifier finds the status of every issuer by one rule. `…/<slug>/package` stays as an alias. **A withdrawn package is public:** the `410` with it is served to anyone, although the withdrawn card itself needs sign-in, so a verifier learns of the withdrawal without an account.
 
 **Prerequisites before the endpoint ships:** publishing a card is restricted by role; the signing key is configured (#584); submissions are pinned to a route version ([#583](https://github.com/FG-AI4H/oci-platform/issues/583)).
 

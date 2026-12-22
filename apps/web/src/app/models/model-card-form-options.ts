@@ -7,6 +7,7 @@ import {
   ModelCardDatasetRoleSchema,
   OperatingEnvironmentSchema,
   RegulatoryApprovalSchema,
+  type EvaluationTaskSummary,
   type ListDatasetsResponse,
 } from '@oci/shared-types';
 import { apiFetch } from '../../lib/api';
@@ -20,8 +21,13 @@ import type { ModelCardFormOptions } from './model-card-form';
  * `Models` namespace does not travel to the browser.
  */
 export async function modelCardFormOptions(session: Session | null): Promise<ModelCardFormOptions> {
-  const [t, datasets] = await Promise.all([getTranslations('Models'), visibleDatasets(session)]);
+  const [t, datasets, evaluationTasks] = await Promise.all([
+    getTranslations('Models'),
+    visibleDatasets(session),
+    evaluationTaskOptions(),
+  ]);
   return {
+    evaluationTasks,
     datasetRole: ModelCardDatasetRoleSchema.options.map((v) => ({
       value: v,
       label: t(`datasetRole.${v}`),
@@ -66,6 +72,22 @@ async function visibleDatasets(session: Session | null): Promise<ModelCardFormOp
       { session, revalidate: 0 },
     );
     return (page?.items ?? []).map((d) => ({ value: d.slug, label: d.name }));
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The evaluation tasks, as suggestions for an I/O contract taken from one
+ * (#586). Suggestions only, like the datasets: the API checks the task exists,
+ * and a failed read gives none.
+ */
+async function evaluationTaskOptions(): Promise<ModelCardFormOptions['evaluationTasks']> {
+  try {
+    const tasks = await apiFetch<EvaluationTaskSummary[]>('/v2/evaluation/tasks', {
+      revalidate: 0,
+    });
+    return (tasks ?? []).map((task) => ({ value: task.slug, label: task.name }));
   } catch {
     return [];
   }

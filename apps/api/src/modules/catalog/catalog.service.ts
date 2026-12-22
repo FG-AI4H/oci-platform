@@ -222,16 +222,42 @@ export class CatalogService {
     };
   }
 
+  private async pinnedSharingTerms(
+    datasetId: string,
+    version: string | null,
+  ): Promise<
+    Pick<
+      DatasetReferenceFacts,
+      'crossBorderSharingPermitted' | 'jurisdictionsEligible' | 'sharingTermsVersion'
+    >
+  > {
+    const croissant = version ? await this.repo.findVersionCroissant(datasetId, version) : null;
+    if (croissant === null) {
+      return {
+        crossBorderSharingPermitted: null,
+        jurisdictionsEligible: [],
+        sharingTermsVersion: null,
+      };
+    }
+    return { ...sharingTerms(croissant), sharingTermsVersion: version };
+  }
+
   /**
    * What sibling modules may say about datasets they name by slug (#820: a
    * model card's declared datasets). One entry per slug `user` may see, read
    * through `detail`, so the rule for who sees a dataset stays in this module.
    * A slug that does not exist and a slug the caller may not see are both
    * simply absent: the caller cannot tell them apart.
+   *
+   * `pinnedVersions` (slug → version) asks for the cross-border terms of
+   * that version's manifest instead of the current one (#586: a model
+   * package pins the version, so its transfer limits must come from it). A
+   * slug pinned to no version, or to one that does not exist, has no terms.
    */
   async referenceFacts(
     slugs: ReadonlyArray<string>,
     user?: CognitoAccessTokenPayload,
+    pinnedVersions?: ReadonlyMap<string, string | null>,
   ): Promise<Map<string, DatasetReferenceFacts>> {
     const facts = new Map<string, DatasetReferenceFacts>();
     for (const raw of new Set(slugs)) {
@@ -253,6 +279,9 @@ export class CatalogService {
         latestVersion: ds.latestVersion,
         // `versions` is newest first (see `findBySlug`).
         latestManifestSha256: ds.versions[0]?.croissantHash ?? null,
+        ...(pinnedVersions?.has(raw)
+          ? await this.pinnedSharingTerms(ds.id, pinnedVersions.get(raw) ?? null)
+          : { ...sharingTerms(ds.croissant), sharingTermsVersion: ds.latestVersion }),
       });
     }
     return facts;
@@ -546,6 +575,37 @@ export interface DatasetReferenceFacts {
   licence: string | null;
   latestVersion: string | null;
   latestManifestSha256: string | null;
+  /**
+   * BIOCroissant `crossBorderSharingPermitted` of the manifest named by
+   * `sharingTermsVersion`; null when it says nothing. The Sandbox model
+   * package derives its transfer limits from it (#586, ADR-0023 D4).
+   */
+  crossBorderSharingPermitted: boolean | null;
+  /** BIOCroissant `jurisdictionsEligible` of that manifest; empty when absent. */
+  jurisdictionsEligible: string[];
+  /**
+   * The version whose manifest the two terms above come from: the pinned
+   * one when asked for (see `referenceFacts`), else the current one; null
+   * when there is none.
+   */
+  sharingTermsVersion: string | null;
+}
+
+/** The BIOCroissant cross-border terms of a manifest, read defensively. */
+function sharingTerms(
+  croissant: unknown,
+): Pick<DatasetReferenceFacts, 'crossBorderSharingPermitted' | 'jurisdictionsEligible'> {
+  const doc = (croissant ?? {}) as {
+    crossBorderSharingPermitted?: unknown;
+    jurisdictionsEligible?: unknown;
+  };
+  return {
+    crossBorderSharingPermitted:
+      typeof doc.crossBorderSharingPermitted === 'boolean' ? doc.crossBorderSharingPermitted : null,
+    jurisdictionsEligible: Array.isArray(doc.jurisdictionsEligible)
+      ? doc.jurisdictionsEligible.filter((j): j is string => typeof j === 'string')
+      : [],
+  };
 }
 
 /** Distinct values, most frequent first; ties keep first-seen order. */

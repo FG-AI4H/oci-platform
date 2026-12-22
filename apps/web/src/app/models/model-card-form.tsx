@@ -17,6 +17,7 @@ import {
 import { MAX_MODEL_CARD_DATASET_REFS, RegulatoryPathwaySchema } from '@oci/shared-types';
 import {
   DATASET_REF_INPUTS,
+  IO_SCHEMA_KINDS,
   MODEL_CARD_FORM_STEPS,
   firstStepWithError,
   isWebAddress,
@@ -32,11 +33,10 @@ import type { ModelCardFormState } from './model-card-action-state';
 /**
  * The model-card form (#651), for `/models/new` and `/models/[slug]/edit`.
  *
- * One `<form>` in five steps: the model, its intended use, the risk tier,
- * evidence and limits, review. Every step stays in the DOM (hidden when not
- * current) so the server action receives the whole card in one submission;
- * "Next" checks only the current step. A step for the Sandbox package fields
- * (#586) is one more entry in `MODEL_CARD_FORM_STEPS` and one more panel.
+ * One `<form>` in six steps: the model, its intended use, the risk tier,
+ * evidence and limits, the Sandbox package fields (#586), review. Every step
+ * stays in the DOM (hidden when not current) so the server action receives
+ * the whole card in one submission; "Next" checks only the current step.
  *
  * The risk tier is never an input. It is derived live, while the user
  * answers, by `riskTierFromValues` (which calls `explainRiskTier` from
@@ -64,6 +64,8 @@ export interface ModelCardFormOptions {
   datasetRole: ReadonlyArray<ModelCardFormOption>;
   /** Datasets of the catalogue the user may see, offered as suggestions (#820). */
   datasets: ReadonlyArray<ModelCardFormOption>;
+  /** Evaluation tasks, offered for an I/O contract taken from one (#586). */
+  evaluationTasks: ReadonlyArray<ModelCardFormOption>;
 }
 
 interface Props {
@@ -127,6 +129,8 @@ export function ModelCardForm({ mode, action, initialValues, options }: Props) {
   // Dataset rows are added and removed here, so they are held in state; every
   // other field is an uncontrolled input read from the form on submit.
   const [datasetRows, setDatasetRows] = useState<DatasetRefFormRow[]>(values.datasetRefs);
+  // Which I/O contract input to show (#586); the inputs themselves stay uncontrolled.
+  const [ioSchemaKind, setIoSchemaKind] = useState(values.ioSchemaKind);
   const datasetRowErrors = state.status === 'error' ? state.datasetRefErrors : undefined;
   const focusDatasetRow = useRef<number | null>(null);
   const addDatasetButton = useRef<HTMLButtonElement>(null);
@@ -143,6 +147,7 @@ export function ModelCardForm({ mode, action, initialValues, options }: Props) {
     setAnswers(tierAnswers(echoed));
     setReview(echoed);
     setDatasetRows(echoed.datasetRefs);
+    setIoSchemaKind(echoed.ioSchemaKind);
     setReached(lastIndex);
     const first = state.fieldErrors ? firstStepWithError(state.fieldErrors.keys()) : null;
     focusHeading.current = true;
@@ -210,7 +215,13 @@ export function ModelCardForm({ mode, action, initialValues, options }: Props) {
     focusDatasetRow.current = datasetRows.length;
     setDatasetRows((rows) => [
       ...rows,
-      { role: options.datasetRole[0]?.value ?? 'TRAINING', target: '', name: '', note: '' },
+      {
+        role: options.datasetRole[0]?.value ?? 'TRAINING',
+        target: '',
+        name: '',
+        note: '',
+        manifest: '',
+      },
     ]);
   }
 
@@ -717,8 +728,30 @@ export function ModelCardForm({ mode, action, initialValues, options }: Props) {
                             />
                           </Field>
                         ) : (
-                          // Every row sends its four inputs, so the columns stay aligned.
+                          // Every row sends its five inputs, so the columns stay aligned.
                           <input type="hidden" name={DATASET_REF_INPUTS.name} value="" />
+                        )}
+                        {external ? (
+                          <Field
+                            label={t('fields.datasetRefs.manifest.label')}
+                            htmlFor={`${id}-manifest`}
+                            hint={t('fields.datasetRefs.manifest.hint')}
+                          >
+                            <Input
+                              id={`${id}-manifest`}
+                              name={DATASET_REF_INPUTS.manifest}
+                              maxLength={64}
+                              pattern="[0-9a-fA-F]{64}"
+                              autoComplete="off"
+                              spellCheck={false}
+                              translate="no"
+                              value={row.manifest}
+                              onChange={(e) => editDatasetRow(index, { manifest: e.target.value })}
+                            />
+                          </Field>
+                        ) : (
+                          // The catalogue pins the manifest of its own datasets.
+                          <input type="hidden" name={DATASET_REF_INPUTS.manifest} value="" />
                         )}
                         <Field
                           label={t('fields.datasetRefs.note.label')}
@@ -820,7 +853,118 @@ export function ModelCardForm({ mode, action, initialValues, options }: Props) {
           <TextArea name="ongoingMaintenance" values={values} err={err} rows={3} maxLength={4000} />
         </fieldset>
 
-        {/* ---- 5. Review ----------------------------------------------- */}
+        {/* ---- 5. Sandbox package (#586) -------------------------------- */}
+        <fieldset data-step="package" hidden={step !== 'package'} className="space-y-5">
+          <legend className="sr-only">{stepLabel('package')}</legend>
+          <p className="max-w-prose text-sm text-[var(--color-muted-foreground)]">
+            {t('steps.package.intro')}
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextInput name="artefactRef" values={values} err={err} maxLength={2000} type="url" />
+            <TextInput name="licence" values={values} err={err} maxLength={100} />
+          </div>
+          <TextInput name="imageDigest" values={values} err={err} maxLength={71} mono />
+          <TextInput name="sbomRef" values={values} err={err} maxLength={2000} type="url" />
+
+          <fieldset className="space-y-3" aria-describedby="mc-ioSchemaKind-hint">
+            <legend className="text-sm font-medium">{t('fields.ioSchemaKind.label')}</legend>
+            <p id="mc-ioSchemaKind-hint" className="text-xs text-[var(--color-muted-foreground)]">
+              {t('fields.ioSchemaKind.hint')}
+            </p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {IO_SCHEMA_KINDS.map((kind) => (
+                <label key={kind || 'none'} className={CHOICE_CLASS}>
+                  <input
+                    type="radio"
+                    name="ioSchemaKind"
+                    value={kind}
+                    checked={ioSchemaKind === kind}
+                    onChange={() => setIoSchemaKind(kind)}
+                    className="mt-0.5 accent-[var(--color-primary)]"
+                  />
+                  <span>{t(`fields.ioSchemaKind.${kind || 'none'}`)}</span>
+                </label>
+              ))}
+            </div>
+            {err('ioSchemaKind') ? (
+              <p role="alert" className="text-xs text-[var(--color-danger)]">
+                {err('ioSchemaKind')}
+              </p>
+            ) : null}
+          </fieldset>
+          {ioSchemaKind === 'task' ? (
+            <>
+              <TextInput
+                name="ioSchemaTask"
+                values={values}
+                err={err}
+                maxLength={120}
+                required
+                list="mc-ioSchemaTask-options"
+              />
+              <datalist id="mc-ioSchemaTask-options">
+                {options.evaluationTasks.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </datalist>
+            </>
+          ) : null}
+          {ioSchemaKind === 'url' ? (
+            <TextInput
+              name="ioSchemaUrl"
+              values={values}
+              err={err}
+              maxLength={2000}
+              type="url"
+              required
+            />
+          ) : null}
+          {ioSchemaKind === 'json-schema' ? (
+            <TextArea
+              name="ioSchemaJson"
+              values={values}
+              err={err}
+              rows={8}
+              maxLength={65536}
+              required
+              mono
+            />
+          ) : null}
+
+          <fieldset
+            className="space-y-4 rounded-md border border-[var(--color-border)] p-4"
+            aria-describedby="mc-runtime-hint"
+          >
+            <legend className="px-1 text-sm font-medium">{t('fields.runtime.legend')}</legend>
+            <p id="mc-runtime-hint" className="text-xs text-[var(--color-muted-foreground)]">
+              {t('fields.runtime.hint')}
+            </p>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <TextInput
+                name="runtimeCpu"
+                values={values}
+                err={err}
+                type="number"
+                min={0}
+                max={1024}
+                step="any"
+              />
+              <TextInput
+                name="runtimeMemoryMb"
+                values={values}
+                err={err}
+                type="number"
+                min={1}
+                step={1}
+              />
+              <TextInput name="runtimeGpu" values={values} err={err} maxLength={200} />
+            </div>
+          </fieldset>
+        </fieldset>
+
+        {/* ---- 6. Review ----------------------------------------------- */}
         <section data-step="review" hidden={step !== 'review'} className="space-y-5">
           <ReviewGroup
             title={stepLabel('model')}
@@ -894,6 +1038,34 @@ export function ModelCardForm({ mode, action, initialValues, options }: Props) {
                 : t('fields.regulatoryPathway.none')}
             </DefinitionItem>
           </ReviewGroup>
+          <ReviewGroup
+            title={stepLabel('package')}
+            onEdit={() => go('package')}
+            editLabel={t('review.edit', { step: stepLabel('package') })}
+          >
+            <DefinitionItem term={t('fields.artefactRef.label')}>
+              <span className="break-all">{review.artefactRef || '—'}</span>
+            </DefinitionItem>
+            <DefinitionItem term={t('fields.licence.label')} mono>
+              {review.licence || '—'}
+            </DefinitionItem>
+            <DefinitionItem term={t('fields.imageDigest.label')} mono>
+              <span className="break-all">{review.imageDigest || '—'}</span>
+            </DefinitionItem>
+            <DefinitionItem term={t('fields.ioSchemaKind.label')}>
+              {t(`fields.ioSchemaKind.${(review.ioSchemaKind || 'none') as 'none'}`)}
+              {review.ioSchemaKind === 'task' && review.ioSchemaTask
+                ? `: ${review.ioSchemaTask}`
+                : review.ioSchemaKind === 'url' && review.ioSchemaUrl
+                  ? `: ${review.ioSchemaUrl}`
+                  : ''}
+            </DefinitionItem>
+          </ReviewGroup>
+          {!review.artefactRef.trim() || !review.licence.trim() ? (
+            <p className="text-sm text-[var(--color-muted-foreground)]">
+              {t('steps.package.requiredToPublish')}
+            </p>
+          ) : null}
           <p className="text-sm text-[var(--color-muted-foreground)]">
             {mode === 'edit' ? t('review.noteEdit') : t('review.noteCreate')}
           </p>
@@ -959,7 +1131,16 @@ type TextFieldName =
   | 'ageMax'
   | 'trainingDataJurisdictions'
   | 'regulatoryJurisdictions'
-  | 'regulatoryIdentifier';
+  | 'regulatoryIdentifier'
+  | 'artefactRef'
+  | 'licence'
+  | 'imageDigest'
+  | 'sbomRef'
+  | 'ioSchemaTask'
+  | 'ioSchemaUrl'
+  | 'runtimeCpu'
+  | 'runtimeMemoryMb'
+  | 'runtimeGpu';
 
 type TextAreaName =
   | 'clinicalSummary'
@@ -971,7 +1152,8 @@ type TextAreaName =
   | 'trainingDataSummary'
   | 'knownBiases'
   | 'biasMitigation'
-  | 'ongoingMaintenance';
+  | 'ongoingMaintenance'
+  | 'ioSchemaJson';
 
 /** Fields whose messages carry a hint (`fields.<name>.hint`). */
 const HINTED = new Set<string>([
@@ -989,6 +1171,14 @@ const HINTED = new Set<string>([
   'trainingDataSummary',
   'knownBiases',
   'ongoingMaintenance',
+  'artefactRef',
+  'licence',
+  'imageDigest',
+  'sbomRef',
+  'ioSchemaTask',
+  'ioSchemaUrl',
+  'ioSchemaJson',
+  'runtimeGpu',
 ]);
 
 function TextInput({
@@ -999,16 +1189,24 @@ function TextInput({
   type,
   min,
   max,
+  step,
   maxLength,
+  list,
+  mono,
 }: {
   name: TextFieldName;
   values: ModelCardFormValues;
   err: (field: ModelCardFormField) => string | undefined;
   required?: boolean;
-  type?: 'text' | 'number';
+  type?: 'text' | 'number' | 'url';
   min?: number;
   max?: number;
+  step?: number | 'any';
   maxLength?: number;
+  /** Id of a `<datalist>` of suggestions. */
+  list?: string;
+  /** Identifiers and digests: monospace, no spell check, not translated. */
+  mono?: boolean;
 }) {
   const t = useTranslations('ModelCardForm');
   const tCommon = useTranslations('Common');
@@ -1034,7 +1232,13 @@ function TextInput({
         aria-describedby={error ? `${id}-err` : undefined}
         min={min}
         max={max}
+        step={step}
         maxLength={maxLength}
+        list={list}
+        autoComplete={list || mono ? 'off' : undefined}
+        spellCheck={mono ? false : undefined}
+        translate={mono ? 'no' : undefined}
+        className={mono ? 'font-mono' : undefined}
       />
     </Field>
   );
@@ -1047,6 +1251,7 @@ function TextArea({
   rows,
   maxLength,
   required,
+  mono,
 }: {
   name: TextAreaName;
   values: ModelCardFormValues;
@@ -1054,6 +1259,8 @@ function TextArea({
   rows: number;
   maxLength: number;
   required?: boolean;
+  /** Code (an inline JSON Schema): monospace, no spell check, not translated. */
+  mono?: boolean;
 }) {
   const t = useTranslations('ModelCardForm');
   const tCommon = useTranslations('Common');
@@ -1080,6 +1287,9 @@ function TextArea({
         defaultValue={values[name]}
         invalid={!!error}
         aria-describedby={error ? `${id}-err` : undefined}
+        spellCheck={mono ? false : undefined}
+        translate={mono ? 'no' : undefined}
+        className={mono ? 'font-mono text-xs' : undefined}
       />
     </Field>
   );

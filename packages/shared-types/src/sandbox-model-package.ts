@@ -110,6 +110,8 @@ export const SandboxAssuranceResultSchema = z.object({
   submissionId: z.union([z.string(), z.number().int()]),
 });
 
+export type SandboxAssuranceResult = z.infer<typeof SandboxAssuranceResultSchema>;
+
 export const SandboxAssuranceSectionSchema = z.object({
   /**
    * How the scores were produced. Free text in 0.1, so a new route doesn't

@@ -1,7 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { ModelCardSlugSchema, ModelCardStatusSchema } from '@oci/shared-types';
 import { fetchAsUser } from '../../../lib/api-action';
 import { sessionForAction } from '../../../lib/session-recovery';
@@ -44,8 +44,28 @@ export async function changeModelCardStatusAction(
     { returnTo: page },
   );
   if (res.status === 403) return { status: 'error', message: t('lifecycle.forbidden') };
+  if (res.status === 409) {
+    // Publishing a card its Sandbox model package cannot be issued from (#586):
+    // say what is missing rather than "reload".
+    const missing = missingPackageFields(await res.json().catch(() => null));
+    if (missing.length > 0) {
+      return {
+        status: 'error',
+        message: t('lifecycle.packageMissing', {
+          fields: new Intl.ListFormat(await getLocale(), { type: 'conjunction' }).format(
+            missing.map((f) => t(`lifecycle.packageField.${f}`)),
+          ),
+        }),
+      };
+    }
+  }
   if (res.status === 400 || res.status === 409) {
     return { status: 'error', message: t('lifecycle.stale') };
+  }
+  // Publishing signs a Sandbox model package (#586); with no key to sign
+  // with right now the card is not published. Withdrawing never waits on it.
+  if (res.status === 503) {
+    return { status: 'error', message: t('lifecycle.signingUnavailable') };
   }
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
@@ -59,4 +79,17 @@ export async function changeModelCardStatusAction(
     };
   }
   redirect(page);
+}
+
+const PACKAGE_FIELDS = ['artefactRef', 'licence', 'imageDigest', 'imageDigestUnmatched'] as const;
+type PackageField = (typeof PACKAGE_FIELDS)[number];
+
+/** The card fields the API's 409 names as missing for the package (#586); known names only. */
+function missingPackageFields(body: unknown): PackageField[] {
+  const listed =
+    body !== null && typeof body === 'object'
+      ? (body as { missingPackageFields?: unknown }).missingPackageFields
+      : undefined;
+  if (!Array.isArray(listed)) return [];
+  return PACKAGE_FIELDS.filter((f) => listed.includes(f));
 }

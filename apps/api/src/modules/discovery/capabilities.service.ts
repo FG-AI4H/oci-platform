@@ -211,7 +211,16 @@ export const CAPABILITY_GROUPS: OciCapabilitiesDocument['capabilities'] = {
         method: 'GET',
         path: '/.well-known/jwks.json',
         auth: 'none',
-        description: 'Public keys for verifying OCI-issued GA4GH Passport visas.',
+        description:
+          'Public keys for verifying OCI-issued GA4GH Passport visas (RS256) and signed artefacts such as model packages (ES256), chosen by kid.',
+      },
+      {
+        id: 'model.package',
+        method: 'GET',
+        path: '/v2/prediction/model-cards/{slug}/package.json',
+        auth: 'none',
+        description:
+          'The signed Sandbox model package (aiforgood-sandbox-model-package/0.1) of a published model card, as issued, at <id>package.json; 410 with the signed withdrawn package once withdrawn.',
       },
       {
         id: 'artefact.verify',

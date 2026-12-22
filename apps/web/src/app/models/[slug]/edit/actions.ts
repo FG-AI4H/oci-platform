@@ -13,8 +13,10 @@ import { fetchAsUser } from '../../../../lib/api-action';
 import {
   editBodyFrom,
   fieldErrorsFromIssues,
+  invalidIoSchemaJson,
   modelCardRequestFromValues,
   readModelCardForm,
+  refusedIoSchemaTask,
   unknownDatasetRows,
 } from '../../../../lib/model-card-form';
 import { sessionForAction } from '../../../../lib/session-recovery';
@@ -69,6 +71,18 @@ export async function updateModelCardAction(
   }
   const existing = (await current.json()) as Partial<ModelCardResponse>;
 
+  // An inline I/O schema that is not a JSON object (#586): the schema parse
+  // could only say "expected an object", so the form says what to do.
+  if (invalidIoSchemaJson(values)) {
+    return {
+      status: 'error',
+      message: tCommon('correctErrors'),
+      fieldErrors: new Map([['ioSchemaJson', t('errors.ioSchemaJson')]]),
+      values,
+      attempt,
+    };
+  }
+
   const locale = await getLocale();
   const parsed = CreateModelCardRequestSchema.safeParse(
     modelCardRequestFromValues(values, existing.trainingDataLineage ?? {}),
@@ -105,14 +119,22 @@ export async function updateModelCardAction(
     return { status: 'error', message: t('errors.notFound'), values, attempt };
   }
   if (res.status === 400) {
+    const refusal: unknown = await res
+      .clone()
+      .json()
+      .catch(() => null);
+    // The I/O contract names an evaluation task that does not exist (#586).
+    if (refusedIoSchemaTask(refusal)) {
+      return {
+        status: 'error',
+        message: tCommon('correctErrors'),
+        fieldErrors: new Map([['ioSchemaTask', t('errors.ioSchemaTaskUnknown')]]),
+        values,
+        attempt,
+      };
+    }
     // A dataset row names something the catalogue does not show this user (#820).
-    const rows = unknownDatasetRows(
-      values,
-      await res
-        .clone()
-        .json()
-        .catch(() => null),
-    );
+    const rows = unknownDatasetRows(values, refusal);
     if (rows.length > 0) {
       const text = t('errors.datasetUnknown');
       return {

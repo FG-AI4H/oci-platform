@@ -259,6 +259,17 @@ export const ModelCardDatasetRefInputSchema = z
       .refine(isHttpUrl, 'Give a web address that starts with https:// or http://')
       .optional(),
     externalName: z.string().trim().min(1).max(200).optional(),
+    /**
+     * SHA-256 of the external dataset's Croissant manifest, when the provider
+     * publishes one (#586): the Sandbox model package pins it. A dataset of
+     * the catalogue has its hash pinned by the platform instead.
+     */
+    manifestSha256: z
+      .string()
+      .trim()
+      .regex(/^[0-9a-f]{64}$/, 'Give the SHA-256 as 64 lowercase hex characters')
+      .nullable()
+      .optional(),
     note: z.string().trim().max(500).nullable().optional(),
   })
   .strict()
@@ -285,6 +296,13 @@ export const ModelCardDatasetRefInputSchema = z
         code: 'custom',
         path: ['externalName'],
         message: 'A dataset of the catalogue is shown under its own name',
+      });
+    }
+    if (hasSlug && ref.manifestSha256 != null) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['manifestSha256'],
+        message: 'The platform pins the manifest of a dataset of the catalogue itself',
       });
     }
   });
@@ -360,6 +378,106 @@ export const ModelCardEvaluatedOnSchema = z.object({
 });
 export type ModelCardEvaluatedOn = z.infer<typeof ModelCardEvaluatedOnSchema>;
 
+// -- Sandbox model package fields (#586, ADR-0023 D1) -----------------------
+// What the card holds as typed fields so the platform can render the AI for
+// Good Sandbox model package from it. Everything here is declared by the
+// provider; the platform holds references, never the artefacts themselves
+// (ADR-0023 D2).
+
+/** A web address the provider holds: the artefact, the SBOM, an I/O schema. */
+const ProviderUrlSchema = z
+  .string()
+  .trim()
+  .max(2000)
+  .refine(isHttpUrl, 'Give a web address that starts with https:// or http://');
+
+/** `sha256:` and 64 lowercase hex characters, as a registry reports a container digest. */
+export const ModelCardImageDigestSchema = z
+  .string()
+  .trim()
+  .regex(
+    /^sha256:[0-9a-f]{64}$/,
+    'Give the digest as sha256: followed by 64 lowercase hex characters',
+  );
+
+/**
+ * An SPDX licence identifier (`Apache-2.0`, `MIT`, `LicenseRef-Proprietary`).
+ * The form checks the shape only: the SPDX list grows, and a `LicenseRef-` id
+ * is valid by construction.
+ */
+export const ModelCardLicenceSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(100)
+  .regex(/^[A-Za-z0-9][A-Za-z0-9.+-]*$/, 'Give an SPDX licence identifier, such as Apache-2.0');
+
+/** Most bytes an inline I/O JSON Schema may take, serialised. */
+export const MAX_MODEL_CARD_IO_SCHEMA_BYTES = 64 * 1024;
+
+/**
+ * The model's input and output contract (ADR-0023 D1). Most models answer an
+ * evaluation task of this platform and take its I/O contract as theirs
+ * (`task`); a model with its own contract points at it (`url`) or carries it
+ * inline (`json-schema`).
+ */
+export const ModelCardIoSchemaSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('task'), taskSlug: z.string().min(1).max(120).regex(SLUG) }).strict(),
+  z.object({ kind: z.literal('url'), url: ProviderUrlSchema }).strict(),
+  z
+    .object({
+      kind: z.literal('json-schema'),
+      schema: z
+        .record(z.string(), z.unknown())
+        .refine(
+          (schema) => JSON.stringify(schema).length <= MAX_MODEL_CARD_IO_SCHEMA_BYTES,
+          `A JSON Schema of at most ${MAX_MODEL_CARD_IO_SCHEMA_BYTES / 1024} KB`,
+        ),
+    })
+    .strict(),
+]);
+export type ModelCardIoSchema = z.infer<typeof ModelCardIoSchemaSchema>;
+
+/**
+ * Resources the provider declares the model needs to run. The platform does
+ * not run the model (ADR-0023 D2), so these are the provider's word. `gpu` is
+ * a count, or a description such as `1x A100 40 GB`.
+ */
+export const ModelCardRuntimeSchema = z
+  .object({
+    cpu: z.number().positive().max(1024).nullable(),
+    memoryMb: z
+      .number()
+      .int()
+      .positive()
+      .max(16 * 1024 * 1024)
+      .nullable(),
+    gpu: z
+      .union([z.number().int().nonnegative().max(1024), z.string().trim().min(1).max(200)])
+      .nullable(),
+  })
+  .strict();
+export type ModelCardRuntime = z.infer<typeof ModelCardRuntimeSchema>;
+
+/** The package fields of a card, as the create and edit requests take them. */
+const ModelCardPackageFieldsSchema = z.object({
+  /** URL of the model artefact or API endpoint, held by the provider. */
+  artefactRef: ProviderUrlSchema.nullable().optional(),
+  /** Digest of the container that was evaluated; required to publish when a linked result ran one. */
+  imageDigest: ModelCardImageDigestSchema.nullable().optional(),
+  licence: ModelCardLicenceSchema.nullable().optional(),
+  ioSchema: ModelCardIoSchemaSchema.nullable().optional(),
+  runtime: ModelCardRuntimeSchema.nullable().optional(),
+  /** URL of a CycloneDX or SPDX SBOM. */
+  sbomRef: ProviderUrlSchema.nullable().optional(),
+});
+
+/**
+ * The card fields the Sandbox model package needs before a card can be
+ * published (#586): without them the package would not parse.
+ */
+export const MODEL_CARD_PACKAGE_REQUIRED_FIELDS = ['artefactRef', 'licence'] as const;
+
 /** A published card that declares a dataset: one row of the dataset page (#820). */
 export interface ModelCardForDataset {
   slug: string;
@@ -410,6 +528,9 @@ export const CreateModelCardRequestSchema = z
     /** Post-market surveillance / monitoring commitments. */
     ongoingMaintenance: z.string().max(4000).nullable().optional(),
     securityPosture: z.string().max(4000).nullable().optional(),
+
+    // -- #586 / ADR-0023 D1: the Sandbox model package fields --------------
+    ...ModelCardPackageFieldsSchema.shape,
   })
   .strict();
 export type CreateModelCardRequest = z.infer<typeof CreateModelCardRequestSchema>;
@@ -493,6 +614,15 @@ export const ModelCardResponseSchema = z.object({
   biasMitigationApproaches: z.string().nullable(),
   ongoingMaintenance: z.string().nullable(),
   securityPosture: z.string().nullable(),
+  // -- #586 / ADR-0023 D1 ---------------------------------------------------
+  artefactRef: z.string().nullable(),
+  imageDigest: z.string().nullable(),
+  licence: z.string().nullable(),
+  ioSchema: ModelCardIoSchemaSchema.nullable(),
+  runtime: ModelCardRuntimeSchema.nullable(),
+  sbomRef: z.string().nullable(),
+  /** When the card was last published; the Sandbox model package's `issuedAt` (#586). */
+  publishedAt: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -534,6 +664,14 @@ export const PublicModelCardSchema = ModelCardResponseSchema.pick({
   knownBiasesOrEthicalConsiderations: true,
   biasMitigationApproaches: true,
   ongoingMaintenance: true,
+  // Public: the Sandbox model package (#586) publishes each of them, signed.
+  artefactRef: true,
+  imageDigest: true,
+  licence: true,
+  ioSchema: true,
+  runtime: true,
+  sbomRef: true,
+  publishedAt: true,
   createdAt: true,
   updatedAt: true,
 });

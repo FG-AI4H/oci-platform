@@ -26,6 +26,7 @@ import { IntendedUseService } from '../intended-use/intended-use.service.js';
 import { PredictionController } from '../prediction/prediction.controller.js';
 import { PredictionRepository } from '../prediction/prediction.repository.js';
 import { PredictionService } from '../prediction/prediction.service.js';
+import { ArtefactSigningKeyService } from '../artefact-signing/artefact-signing-key.service.js';
 import { SubmissionBodyPipe } from './dto/submission-body.pipe.js';
 import { EvalQueueProvider } from './eval-queue.js';
 import { EvaluationController } from './evaluation.controller.js';
@@ -100,6 +101,7 @@ describe.skipIf(!dockerAvailable)('Submission to model card link against Postgre
         RouteRegistryRepository,
         ModelCardEvidenceService,
         PredictionService,
+        ArtefactSigningKeyService,
         PredictionRepository,
         // The card names the datasets of its published results (#820).
         CatalogService,

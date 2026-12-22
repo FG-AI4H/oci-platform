@@ -5,7 +5,12 @@ import type {
   EvaluationRepository,
   LinkedSubmissionRow,
 } from './evaluation.repository.js';
-import { datasetVersionAt, modelCardPerformance, standingOf } from './model-card-evidence.js';
+import {
+  datasetVersionAt,
+  modelCardPackageEvidence,
+  modelCardPerformance,
+  standingOf,
+} from './model-card-evidence.js';
 import { ModelCardEvidenceService } from './model-card-evidence.service.js';
 import { attributionFor } from './route-registry.js';
 
@@ -59,6 +64,8 @@ function row(
     createdAt: new Date('2026-11-20T10:00:00.000Z'),
     resultReceivedAt: null,
     retractedAt: null,
+    mode: 'PREDICTIONS',
+    imageDigest: null,
     routeVersionRef: review
       ? { version: '1.0.0', reviewStatus: review, route: { slug: 'oci-predictions-scoring' } }
       : null,
@@ -212,5 +219,74 @@ describe('ModelCardEvidenceService (#587)', () => {
     expect(repo.findScoredSubmissionsForModelCard).toHaveBeenCalledWith('card-id');
     expect(repo.findDatasetVersions).toHaveBeenCalledWith(['idrid']);
     expect(out.entries.map((e) => e.standing)).toEqual(['PUBLISHED', 'NOT_ATTRIBUTED']);
+  });
+});
+
+describe('modelCardPackageEvidence (#586)', () => {
+  it('lists published and provisional results only, by the same rule as the label', () => {
+    const out = modelCardPackageEvidence(
+      [
+        row({ review: 'APPROVED' }),
+        row({ review: 'UNDER_REVIEW' }),
+        row({ review: 'REJECTED' }),
+        row(),
+        row({ review: 'APPROVED', scores: BINARY_NOT_ESTIMABLE }),
+      ],
+      VERSIONS,
+    );
+    expect(out.results.map((r) => r.standing)).toEqual(['PUBLISHED', 'PROVISIONAL']);
+  });
+
+  it('carries every scalar metric, the primary one first, and what ran', () => {
+    const out = modelCardPackageEvidence(
+      [
+        row({
+          review: 'APPROVED',
+          mode: 'CONTAINER',
+          imageDigest: `sha256:${'e'.repeat(64)}`,
+          resultReceivedAt: new Date('2026-11-25T00:00:00.000Z'),
+        }),
+      ],
+      VERSIONS,
+    );
+    expect(out.results[0]).toMatchObject({
+      mode: 'CONTAINER',
+      imageDigest: `sha256:${'e'.repeat(64)}`,
+      routeSlug: 'oci-predictions-scoring',
+      routeVersion: '1.0.0',
+      datasetVersion: '2.0.0',
+      scoredAt: '2026-11-25T00:00:00.000Z',
+      metrics: [
+        ['qwk', 0.8123],
+        ['accuracy', 0.9],
+        ['referableSensitivity', 1],
+        ['referableSpecificity', 0.5],
+        ['coverage', 0.95],
+      ],
+    });
+  });
+
+  it('says a container ran even when that result is not listed', () => {
+    const out = modelCardPackageEvidence([row({ mode: 'CONTAINER' })], VERSIONS);
+    expect(out.results).toEqual([]);
+    expect(out.ranContainer).toBe(true);
+    expect(modelCardPackageEvidence([row()], VERSIONS).ranContainer).toBe(false);
+  });
+
+  it('lists the digests the container runs recorded, each once, listed or not', () => {
+    const a = `sha256:${'a'.repeat(64)}`;
+    const b = `sha256:${'b'.repeat(64)}`;
+    const out = modelCardPackageEvidence(
+      [
+        row({ mode: 'CONTAINER', imageDigest: a }),
+        row({ mode: 'CONTAINER', imageDigest: b }),
+        row({ mode: 'CONTAINER', imageDigest: a }),
+        row({ mode: 'CONTAINER', imageDigest: null }),
+        row({ mode: 'PREDICTIONS', imageDigest: `sha256:${'c'.repeat(64)}` }),
+      ],
+      VERSIONS,
+    );
+    expect(out.containerImageDigests).toEqual([a, b]);
+    expect(modelCardPackageEvidence([row()], VERSIONS).containerImageDigests).toEqual([]);
   });
 });
