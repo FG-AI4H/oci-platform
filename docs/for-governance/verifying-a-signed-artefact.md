@@ -24,6 +24,6 @@ Below the result: who signed it (the issuer's web address), when, what it pins (
 - It proves **who issued the document and that it is unchanged**. The issuer is taken from the document's own identifier, and its key from the issuer's website, never from a link inside the document.
 - It does **not** judge the model. A valid package says what was evaluated and how; whether that is enough for your context is your decision (see [reading an evidence summary](./reading-an-evidence-summary.md)).
 - A signed copy can't withdraw itself, so the OCI asks the issuer each time. If the issuer can't be reached, the page says so: a withdrawal can't be ruled out until you check again.
-- Only issuers the OCI deployment trusts are accepted. By default: the OCI itself and the AI for Good challenge platform. The OCI does not issue model packages yet ([#586](https://github.com/FG-AI4H/oci-platform/issues/586)).
+- Only issuers the OCI deployment trusts are accepted. By default: the OCI itself and the AI for Good challenge platform. The OCI issues a model package for each published model card ([#586](https://github.com/FG-AI4H/oci-platform/issues/586)); to check one without the page, see [verifying an OCI model package offline](../runbooks/verify-model-package.md).
 
 For integrators, the same check is an API call: [`POST /v2/verify`](../for-developers/api-reference.md#verify-a-signed-artefact-631).
