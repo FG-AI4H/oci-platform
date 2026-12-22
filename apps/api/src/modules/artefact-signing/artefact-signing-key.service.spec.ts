@@ -195,6 +195,76 @@ describe('ArtefactSigningKeyService — KMS key from #584', () => {
   });
 });
 
+describe('ArtefactSigningKeyService — retired keys in the JWKS (ADR-0023)', () => {
+  const OLD = 'arn:aws:kms:eu-central-1:000000000000:key/00000000-0000-0000-0000-000000000001';
+  const OLDER = 'arn:aws:kms:eu-central-1:000000000000:key/00000000-0000-0000-0000-000000000002';
+
+  beforeEach(() => {
+    process.env.NODE_ENV = 'production';
+    process.env.OCI_KMS_SIGNING_KEY_ARN = ARN;
+  });
+
+  /** KMS holding several P-256 keys by ARN; `down` ARNs fail. */
+  function kmsWith(arns: string[], down = new Set<string>()) {
+    const keys = new Map(
+      arns.map((arn) => [arn, generateKeyPairSync('ec', { namedCurve: 'P-256' }).publicKey]),
+    );
+    const send = vi.fn(async (command: GetPublicKeyCommand | SignCommand) => {
+      const arn = command.input.KeyId!;
+      if (down.has(arn)) throw new Error(`KMS unreachable for ${arn}`);
+      const key = keys.get(arn);
+      if (!key || !(command instanceof GetPublicKeyCommand)) throw new Error('unexpected call');
+      return {
+        PublicKey: new Uint8Array(key.export({ format: 'der', type: 'spki' })),
+        KeySpec: 'ECC_NIST_P256',
+      };
+    });
+    const kidOf = async (arn: string) => calculateJwkThumbprint(await exportJWK(keys.get(arn)!));
+    return { kms: { send } as unknown as KmsSignPort, send, kidOf, down };
+  }
+
+  it('publishes the current key, then each retired one, never signing with them', async () => {
+    process.env.OCI_KMS_RETIRED_SIGNING_KEY_ARNS = ` ${OLD}, ${OLDER},,${OLD}, ${ARN}`;
+    const fake = kmsWith([ARN, OLD, OLDER]);
+    const service = new ArtefactSigningKeyService(fake.kms);
+
+    const keys = await service.publishedKeys();
+
+    expect(keys.map((k) => k.kid)).toEqual([
+      await fake.kidOf(ARN),
+      await fake.kidOf(OLD),
+      await fake.kidOf(OLDER),
+    ]);
+    expect(keys.every((k) => k.alg === 'ES256' && k.use === 'sig')).toBe(true);
+    // Read once each, then kept.
+    await service.publishedKeys();
+    expect(fake.send).toHaveBeenCalledTimes(3);
+  });
+
+  it('leaves out a retired key KMS cannot read, keeps the rest, and tries it again later', async () => {
+    process.env.OCI_KMS_RETIRED_SIGNING_KEY_ARNS = `${OLD},${OLDER}`;
+    const fake = kmsWith([ARN, OLD, OLDER], new Set([OLD]));
+    const service = new ArtefactSigningKeyService(fake.kms);
+
+    expect((await service.publishedKeys()).map((k) => k.kid)).toEqual([
+      await fake.kidOf(ARN),
+      await fake.kidOf(OLDER),
+    ]);
+
+    fake.down.clear();
+    expect((await service.publishedKeys()).map((k) => k.kid)).toContain(await fake.kidOf(OLD));
+  });
+
+  it('still publishes the retired keys when the current one is unavailable', async () => {
+    process.env.OCI_KMS_RETIRED_SIGNING_KEY_ARNS = OLD;
+    const fake = kmsWith([ARN, OLD], new Set([ARN]));
+    const service = new ArtefactSigningKeyService(fake.kms);
+
+    expect((await service.publishedKeys()).map((k) => k.kid)).toEqual([await fake.kidOf(OLD)]);
+    await expect(service.signJws(PAYLOAD)).rejects.toBeInstanceOf(ArtefactSigningUnavailableError);
+  });
+});
+
 describe('derToJoseP256', () => {
   it('drops sign padding and left-pads short integers to 32 bytes', () => {
     const r = Buffer.concat([Buffer.from([0x00, 0x80]), Buffer.alloc(31, 1)]); // 33 bytes, padded

@@ -42,8 +42,8 @@ interface Signer {
  * The platform's ES256 key for signed artefacts (#586, ADR-0023 D6): today the
  * Sandbox model package of a published model card.
  *
- * It is the receipt-signing key from #584 (`OCI_KMS_SIGNING_KEY_ARN`, a KMS
- * `ECC_NIST_P256` key), as the ticket says. Sharing it with the receipts is
+ * It is the platform signing key from #584 (`OCI_KMS_SIGNING_KEY_ARN`, a KMS
+ * `ECC_NIST_P256` key, alias `alias/oci-<env>-platform-signing`). Sharing it with the receipts is
  * safe: a receipt signature covers the SHA-256 of a JSON envelope starting
  * `{"id":`, a JWS signature the SHA-256 of `<base64url header>.<payload>`,
  * which starts `eyJ`, so neither can be passed off as the other.
@@ -61,6 +61,11 @@ interface Signer {
  * `kid` is the RFC 7638 thumbprint of the public key, published in
  * `/.well-known/jwks.json` next to the Passport issuer's RS256 key.
  *
+ * Retired keys (ADR-0023): `OCI_KMS_RETIRED_SIGNING_KEY_ARNS`, a comma-separated
+ * list of KMS key ARNs, are published in the JWKS too but never sign. Each
+ * issued package keeps the `kid` it was signed with, so after a rotation the
+ * packages signed before it still verify. Provisioning them is #931.
+ *
  * Called when an artefact is issued, never when it is read: an issued model
  * package is stored with its signature (#586).
  */
@@ -69,20 +74,60 @@ export class ArtefactSigningKeyService {
   private readonly logger = new Logger(ArtefactSigningKeyService.name);
   private readonly kmsKeyArn: string | null;
   private readonly kms: KmsSignPort | null;
+  private readonly retiredKeyArns: string[];
   private signer: Promise<Signer> | null = null;
+  /** Public keys of the retired ARNs, by ARN, kept once fetched. */
+  private readonly retired = new Map<string, Promise<PublicJwk>>();
 
   constructor(@Optional() @Inject(KMS_SIGN_PORT) kms?: KmsSignPort) {
     this.kmsKeyArn = process.env.OCI_KMS_SIGNING_KEY_ARN?.trim() || null;
-    this.kms = kms ?? (this.kmsKeyArn ? (new KMSClient({}) as KmsSignPort) : null);
+    this.retiredKeyArns = [
+      ...new Set(
+        (process.env.OCI_KMS_RETIRED_SIGNING_KEY_ARNS ?? '')
+          .split(',')
+          .map((a) => a.trim())
+          .filter((a) => a !== '' && a !== this.kmsKeyArn),
+      ),
+    ];
+    const needsKms = this.kmsKeyArn !== null || this.retiredKeyArns.length > 0;
+    this.kms = kms ?? (needsKms ? (new KMSClient({}) as KmsSignPort) : null);
   }
 
-  /** The public key for the JWKS; none when there is no key to sign with. */
+  /**
+   * The public keys for the JWKS: the current one, then the retired ones.
+   * A key that cannot be read is left out (and tried again on the next
+   * call), so one unreachable key never empties the JWKS.
+   */
   async publishedKeys(): Promise<PublicJwk[]> {
+    const keys: PublicJwk[] = [];
     try {
-      return [(await this.resolveSigner()).publicJwk];
+      keys.push((await this.resolveSigner()).publicJwk);
     } catch (err) {
       this.logger.warn(`Artefact signing key left out of the JWKS: ${(err as Error).message}`);
-      return [];
+    }
+    const retired = await Promise.all(this.retiredKeyArns.map((arn) => this.retiredKey(arn)));
+    for (const jwk of retired) {
+      if (jwk && !keys.some((k) => k.kid === jwk.kid)) keys.push(jwk);
+    }
+    return keys;
+  }
+
+  private async retiredKey(arn: string): Promise<PublicJwk | null> {
+    let pending = this.retired.get(arn);
+    if (!pending) {
+      const kms = this.kms;
+      if (!kms) return null;
+      pending = kmsPublicKey(arn, kms).then((k) => k.publicJwk);
+      this.retired.set(arn, pending);
+    }
+    try {
+      return await pending;
+    } catch (err) {
+      this.retired.delete(arn);
+      this.logger.warn(
+        `Retired signing key ${arn} left out of the JWKS: ${(err as Error).message}`,
+      );
+      return null;
     }
   }
 
@@ -126,17 +171,7 @@ export class ArtefactSigningKeyService {
   }
 
   private async kmsSigner(arn: string, kms: KmsSignPort): Promise<Signer> {
-    const out = await kms.send(new GetPublicKeyCommand({ KeyId: arn }));
-    if (!out.PublicKey) throw new Error(`KMS GetPublicKey returned no key for ${arn}`);
-    if (out.KeySpec !== 'ECC_NIST_P256') {
-      throw new Error(`The artefact signing key must be ECC_NIST_P256, got ${out.KeySpec}`);
-    }
-    const publicKey = createPublicKey({
-      key: Buffer.from(out.PublicKey),
-      format: 'der',
-      type: 'spki',
-    });
-    const { kid, publicJwk } = await describeKey(publicKey);
+    const { kid, publicJwk } = await kmsPublicKey(arn, kms);
     this.logger.log(`Artefact signing key ready (kid=${kid})`);
     return {
       kid,
@@ -158,6 +193,24 @@ export class ArtefactSigningKeyService {
       },
     };
   }
+}
+
+/** The ES256 public key of a KMS key, with its thumbprint `kid`. */
+async function kmsPublicKey(
+  arn: string,
+  kms: KmsSignPort,
+): Promise<{ kid: string; publicJwk: PublicJwk }> {
+  const out = await kms.send(new GetPublicKeyCommand({ KeyId: arn }));
+  if (!out.PublicKey) throw new Error(`KMS GetPublicKey returned no key for ${arn}`);
+  if (out.KeySpec !== 'ECC_NIST_P256') {
+    throw new Error(`The artefact signing key must be ECC_NIST_P256, got ${out.KeySpec}`);
+  }
+  const publicKey = createPublicKey({
+    key: Buffer.from(out.PublicKey),
+    format: 'der',
+    type: 'spki',
+  });
+  return describeKey(publicKey);
 }
 
 async function describeKey(publicKey: KeyObject): Promise<{ kid: string; publicJwk: PublicJwk }> {

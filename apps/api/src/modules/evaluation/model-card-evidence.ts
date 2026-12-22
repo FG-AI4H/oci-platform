@@ -145,6 +145,11 @@ export interface ModelCardPackageEvidence {
   results: ModelCardPackageResult[];
   /** Whether any scored submission linked to the card ran a container, listed or not. */
   ranContainer: boolean;
+  /**
+   * The image digests those container runs recorded, distinct, in the order
+   * met. Publishing refuses a card whose own digest is none of them.
+   */
+  containerImageDigests: string[];
 }
 
 /**
@@ -181,7 +186,14 @@ export function modelCardPackageEvidence(
       scoredAt: scoredAt.toISOString(),
     });
   }
-  return { results, ranContainer: rows.some((r) => r.mode === 'CONTAINER') };
+  const containers = rows.filter((r) => r.mode === 'CONTAINER');
+  return {
+    results,
+    ranContainer: containers.length > 0,
+    containerImageDigests: [
+      ...new Set(containers.flatMap((r) => (r.imageDigest ? [r.imageDigest] : []))),
+    ],
+  };
 }
 
 /** The metrics key whose value `primaryMetricOf` returns, found by value. */

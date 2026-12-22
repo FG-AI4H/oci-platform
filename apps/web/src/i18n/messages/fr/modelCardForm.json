@@ -333,7 +333,8 @@
     "packageField": {
       "artefactRef": "l’artefact ou l’API du modèle",
       "licence": "la licence",
-      "imageDigest": "l’empreinte de l’image de conteneur"
+      "imageDigest": "l’empreinte de l’image de conteneur",
+      "imageDigestUnmatched": "une empreinte d’image de conteneur qui correspond à l’une de ses exécutions en conteneur"
     }
   },
   "errors": {

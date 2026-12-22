@@ -265,7 +265,7 @@ test('a reviewer publishes a card someone else submitted, which issues its packa
 
   // And its Sandbox model package is served to anyone (#586).
   const api = await playwright.request.newContext();
-  const res = await api.get(`${API}/v2/prediction/model-cards/${slug}/package`);
+  const res = await api.get(`${API}/v2/prediction/model-cards/${slug}/package.json`);
   expect(res.status()).toBe(200);
   expect(await res.json()).toMatchObject({
     profile: 'aiforgood-sandbox-model-package/0.1',

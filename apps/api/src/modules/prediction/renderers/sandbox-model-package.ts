@@ -43,21 +43,32 @@ const OPERATIONS_NOTE =
   'Operated by the provider. The OCI Platform evaluates and attests; it does not host, deploy or monitor the model.';
 
 /** A card field the package cannot do without, named as the card names it. */
-export type ModelCardPackageGap = 'artefactRef' | 'licence' | 'imageDigest';
+export type ModelCardPackageGap =
+  | 'artefactRef'
+  | 'licence'
+  | 'imageDigest'
+  | 'imageDigestUnmatched';
 
 /**
  * What the card lacks for its package to be issued. `imageDigest` is needed
  * only when a linked submission ran a container (ADR-0023 D1), so that the
- * package pins what was evaluated.
+ * package pins what was evaluated, and it must then be the digest of one of
+ * those runs (`imageDigestUnmatched` otherwise): a signature pinning an image
+ * the results were not measured on would be a false claim.
  */
 export function modelCardPackageGaps(
   card: Pick<ModelCardWithRefs, 'artefactRef' | 'licence' | 'imageDigest'>,
-  evidence: Pick<ModelCardPackageEvidence, 'ranContainer'>,
+  evidence: Pick<ModelCardPackageEvidence, 'ranContainer' | 'containerImageDigests'>,
 ): ModelCardPackageGap[] {
   const gaps: ModelCardPackageGap[] = [];
   if (!card.artefactRef) gaps.push('artefactRef');
   if (!card.licence) gaps.push('licence');
-  if (evidence.ranContainer && !card.imageDigest) gaps.push('imageDigest');
+  if (evidence.ranContainer) {
+    if (!card.imageDigest) gaps.push('imageDigest');
+    else if (!evidence.containerImageDigests.includes(card.imageDigest)) {
+      gaps.push('imageDigestUnmatched');
+    }
+  }
   return gaps;
 }
 
@@ -149,7 +160,9 @@ export function renderSandboxModelPackage(
     profile: SANDBOX_MODEL_PACKAGE_PROFILE,
     '@context': { ...PACKAGE_CONTEXT },
     '@type': 'SoftwareApplication',
-    id: `${origin}/v2/prediction/model-cards/${card.slug}/package`,
+    // Ends in `/`, with the package at `<id>package.json`: the issuer layout
+    // verifiers ask for the status at, as on the challenge platform.
+    id: `${origin}/v2/prediction/model-cards/${card.slug}/`,
     status: input.status,
     issuedAt: input.issuedAt.toISOString(),
     model: {
@@ -305,7 +318,8 @@ function assuranceResult(
 /**
  * Sovereignty (ADR-0023 D4): the jurisdictions the card declares, and
  * transfer limits derived from what each declared training dataset of the
- * catalogue says about cross-border sharing.
+ * catalogue says about cross-border sharing, in the manifest version the
+ * card pins (the one `trainingDatasets` names).
  */
 function deriveSovereignty(
   card: ModelCardWithRefs,
@@ -323,6 +337,8 @@ function deriveSovereignty(
     const eligible = [...new Set(facts.jurisdictionsEligible)].sort();
     derivedFrom.push({
       '@id': catalogueDatasetId(origin, ref.datasetSlug),
+      // The manifest version the terms were read from: the one the card pins.
+      version: facts.sharingTermsVersion,
       crossBorderSharingPermitted: facts.crossBorderSharingPermitted,
       jurisdictionsEligible: eligible,
     });

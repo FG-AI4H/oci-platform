@@ -369,7 +369,7 @@ Auto-mint hooks (no caller-driven endpoint needed):
 
 ### `GET /.well-known/jwks.json`
 
-RFC 7517 — public JWKS so external verifiers can validate what the platform signs: Passport visas (RS256 keys) and signed artefacts such as the Sandbox model package (one ES256 key, #586). Returns `{ keys: PublicJwk[] }`; a verifier picks the key by `kid`. Mounted at the root well-known prefix per JOSE convention (version-neutral: not under `/v2/`), so `<issuer>/.well-known/jwks.json` resolves.
+RFC 7517 — public JWKS so external verifiers can validate what the platform signs: Passport visas (RS256 keys) and signed artefacts such as the Sandbox model package (ES256: the current key, then each retired one from `OCI_KMS_RETIRED_SIGNING_KEY_ARNS`, so packages signed before a rotation still verify; #586). Returns `{ keys: PublicJwk[] }`; a verifier picks the key by `kid`. Mounted at the root well-known prefix per JOSE convention (version-neutral: not under `/v2/`), so `<issuer>/.well-known/jwks.json` resolves.
 
 ### `GET /v2/me/passport/issued`
 
@@ -524,16 +524,18 @@ A published card is also issued as an AI for Good Sandbox **model package**, pro
 
 Card fields the package needs, on `POST` and `PATCH /v2/prediction/model-cards`: `artefactRef` (where the model artefact lives), `licence` (SPDX id), `imageDigest` (`sha256:<64 hex>`), `ioSchema` (`{ kind: "task", taskSlug }`, `{ kind: "url", url }` or `{ kind: "json-schema", schema }`; an unknown task is a `400` naming it under `unknownEvaluationTask`), `runtime` (`cpu`, `memoryMb`, `gpu`) and `sbomRef`. An external dataset reference may carry `manifestSha256`.
 
-**Publishing** a card (`POST …/:slug/status` to `PUBLISHED`) issues its package: it is rendered, signed and stored once, and served as stored from then on. Publishing is refused with `409` and `missingPackageFields` when `artefactRef` or `licence` is missing, or `imageDigest` when a linked result ran a container, and with `503` when the platform has no key to sign with; then the card is not moved. **Withdrawing** issues a second package: the one issued last, marked `"status": "withdrawn"`, dated now and signed again. The move, the package and its audit events commit together: `modelcard.status.changed` (with `packageProfile` and `packageJcsSha256`), then `modelcard.package.issued` (`packageId`, `status`, `jcsSha256`, `kid`, `issuedAt`).
+**Publishing** a card (`POST …/:slug/status` to `PUBLISHED`) issues its package: it is rendered, signed and stored once, and served as stored from then on. Publishing is refused with `409` and `missingPackageFields` when `artefactRef` or `licence` is missing, `imageDigest` when a linked result ran a container, or `imageDigestUnmatched` when the card's digest is none of those its linked container runs recorded, and with `503` when the platform has no key to sign with; then the card is not moved. **Withdrawing** issues a second package: the one issued last, marked `"status": "withdrawn"`, dated now and signed again. The key never blocks a withdrawal: with no key, the card is withdrawn, `modelcard.status.changed` carries `packagePending: true`, and the first read of the package that can sign it stores it (with its own `modelcard.package.issued`, no actor; a read that cannot tries again a minute later). The move, the package and its audit events commit together: `modelcard.status.changed` (with `packageProfile` and `packageJcsSha256`), then `modelcard.package.issued` (`packageId`, `status`, `jcsSha256`, `kid`, `issuedAt`).
 
-#### `GET /v2/prediction/model-cards/:slug/package`
+#### `GET /v2/prediction/model-cards/:slug/package.json`
+
+The package's `id` is `<API origin>/v2/prediction/model-cards/<slug>/`, and it is served at `<id>package.json`, the layout `POST /v2/verify` asks every issuer for a status at. `…/:slug/package` answers the same, as an alias.
 
 - PUBLISHED: `200` with the package, to anyone, and `X-Package-Status: published`.
-- WITHDRAWN: `410` with the package marked `"status": "withdrawn"`, to anyone, and `X-Package-Status: withdrawn`, so a verifier learns of the withdrawal without signing in.
+- WITHDRAWN: `410` with the package marked `"status": "withdrawn"`, to anyone, and `X-Package-Status: withdrawn`, so a verifier learns of the withdrawal without signing in. While a withdrawn package is pending (above), the same `410` and header, with the package issued last.
 - DRAFT or SUBMITTED: the card's own read rules: `404` for anyone who may not see the card, `409` for those who may (nothing has been issued).
 - A card published before packages were issued: `404` with `reason: "no-package-issued"`. Its owner gets one by publishing a new version of the card.
 
-The body is the package issued last, byte for byte as it was issued; a read never renders or signs. `issuedAt` is when that package was issued. Assurance lists only results from APPROVED route versions; provisional ones are under `assurance.provisionalResults`. Sovereignty is derived from the training datasets' cross-border terms. Re-issuing a package when the evidence behind the card changes is [#920](https://github.com/FG-AI4H/oci-platform/issues/920).
+The body is the package issued last, byte for byte as it was issued; a read never renders or signs. `issuedAt` is when that package was issued. Assurance lists only results from APPROVED route versions; provisional ones are under `assurance.provisionalResults`. Sovereignty is derived from the training datasets' cross-border terms, read from the manifest version the card pins. Re-issuing a package when the evidence behind the card changes is [#920](https://github.com/FG-AI4H/oci-platform/issues/920).
 
 **Signature** (ADR-0023 D6): `signature: { alg: "ES256", kid, jws, jcs_sha256 }`. `jws` is a compact JWS whose payload is the RFC 8785 form of the package without `signature`; `jcs_sha256` is that form's hex SHA-256. The key is the platform's ES256 key (`OCI_KMS_SIGNING_KEY_ARN`, a KMS `ECC_NIST_P256` key, shared with policy and consent receipts); its public half is in `/.well-known/jwks.json` with `kid` = its RFC 7638 thumbprint. Outside production without the variable, the API makes an ephemeral key at start, so a package issued before a restart no longer verifies after it. `POST /v2/verify` checks a package; [verify-model-package.md](../runbooks/verify-model-package.md) checks one offline.
 

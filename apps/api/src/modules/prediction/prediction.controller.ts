@@ -142,7 +142,9 @@ export class PredictionController {
     return this.prediction.modelFactsMarkdown(slug, req.user);
   }
 
-  @Get(':slug/package')
+  // `package.json` under the package's `id` (`.../model-cards/<slug>/`) is
+  // where a verifier asks for its status; `package` is kept as an alias.
+  @Get([':slug/package.json', ':slug/package'])
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'AI for Good Sandbox model package of a model card (#586, ADR-0023)',

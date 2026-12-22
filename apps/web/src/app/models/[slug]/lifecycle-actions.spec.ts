@@ -56,6 +56,22 @@ describe('changeModelCardStatusAction: publishing needs the package fields (#586
     });
   });
 
+  it('says the image digest must be one of the card’s container runs', async () => {
+    mocks.fetchAsUser.mockResolvedValue(
+      new Response(JSON.stringify({ missingPackageFields: ['imageDigestUnmatched'] }), {
+        status: 409,
+      }),
+    );
+
+    const state = await changeModelCardStatusAction({ status: 'idle' }, publish());
+
+    expect(state).toMatchObject({
+      message: expect.stringContaining(
+        'needs a container image digest that matches one of its container runs',
+      ),
+    });
+  });
+
   it('keeps the "changed in the meantime" message for any other 409', async () => {
     mocks.fetchAsUser.mockResolvedValue(new Response('{}', { status: 409 }));
 

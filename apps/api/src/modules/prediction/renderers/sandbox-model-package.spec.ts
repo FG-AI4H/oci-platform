@@ -105,10 +105,15 @@ const RSNA: DatasetReferenceFacts = {
   latestManifestSha256: 'b'.repeat(64),
   crossBorderSharingPermitted: true,
   jurisdictionsEligible: ['US', 'CH'],
+  sharingTermsVersion: '1.0.0',
 };
 
 function input(over: Partial<SandboxModelPackageInput> = {}): SandboxModelPackageInput {
-  const evidence: ModelCardPackageEvidence = { results: [result()], ranContainer: true };
+  const evidence: ModelCardPackageEvidence = {
+    results: [result()],
+    ranContainer: true,
+    containerImageDigests: [DIGEST],
+  };
   return {
     card: card(),
     evidence,
@@ -127,7 +132,7 @@ describe('renderSandboxModelPackage (#586)', () => {
     expect(parsed.success, JSON.stringify(parsed.error?.issues)).toBe(true);
     expect(pkg).toMatchObject({
       profile: 'aiforgood-sandbox-model-package/0.1',
-      id: `${ORIGIN}/v2/prediction/model-cards/demo-chest-xray-triage/package`,
+      id: `${ORIGIN}/v2/prediction/model-cards/demo-chest-xray-triage/`,
       status: 'published',
       issuedAt: '2026-12-01T09:00:00.000Z',
       model: {
@@ -173,6 +178,7 @@ describe('renderSandboxModelPackage (#586)', () => {
             result(),
           ],
           ranContainer: true,
+          containerImageDigests: [DIGEST],
         },
       }),
     );
@@ -196,7 +202,13 @@ describe('renderSandboxModelPackage (#586)', () => {
   it('names the route by what ran: predictions, sealed, or a mix', () => {
     const route = (modes: Array<'CONTAINER' | 'PREDICTIONS'>) =>
       renderSandboxModelPackage(
-        input({ evidence: { results: modes.map((mode) => result({ mode })), ranContainer: true } }),
+        input({
+          evidence: {
+            results: modes.map((mode) => result({ mode })),
+            ranContainer: true,
+            containerImageDigests: [DIGEST],
+          },
+        }),
       ).assurance.route;
     expect(route(['PREDICTIONS'])).toBe('oci-predictions');
     expect(route(['CONTAINER', 'CONTAINER'])).toBe('oci-sealed');
@@ -212,7 +224,7 @@ describe('renderSandboxModelPackage (#586)', () => {
       url: `${ORIGIN}/evaluation/rsna-pneumonia-detection`,
     });
     const none = renderSandboxModelPackage(
-      input({ evidence: { results: [], ranContainer: false } }),
+      input({ evidence: { results: [], ranContainer: false, containerImageDigests: [] } }),
     );
     expect(none.model.challenge.url).toBe(`${ORIGIN}/models/demo-chest-xray-triage`);
     expect(UnsignedSandboxModelPackageSchema.safeParse(none).success).toBe(true);
@@ -270,6 +282,7 @@ describe('renderSandboxModelPackage (#586)', () => {
       derivedFrom: [
         {
           '@id': `${ORIGIN}/v2/catalog/datasets/rsna-pneumonia`,
+          version: '1.0.0',
           crossBorderSharingPermitted: true,
           jurisdictionsEligible: ['CH', 'US'],
         },
@@ -310,14 +323,31 @@ describe('renderSandboxModelPackage (#586)', () => {
 describe('modelCardPackageGaps (#586)', () => {
   it('needs an artefact reference and a licence', () => {
     expect(
-      modelCardPackageGaps(card({ artefactRef: null, licence: null }), { ranContainer: false }),
+      modelCardPackageGaps(card({ artefactRef: null, licence: null }), {
+        ranContainer: false,
+        containerImageDigests: [],
+      }),
     ).toEqual(['artefactRef', 'licence']);
   });
 
   it('needs an image digest only when a linked result ran a container', () => {
-    expect(modelCardPackageGaps(card({ imageDigest: null }), { ranContainer: false })).toEqual([]);
-    expect(modelCardPackageGaps(card({ imageDigest: null }), { ranContainer: true })).toEqual([
-      'imageDigest',
-    ]);
+    const none = { ranContainer: false, containerImageDigests: [] };
+    const ran = { ranContainer: true, containerImageDigests: [DIGEST] };
+    expect(modelCardPackageGaps(card({ imageDigest: null }), none)).toEqual([]);
+    expect(modelCardPackageGaps(card({ imageDigest: null }), ran)).toEqual(['imageDigest']);
+  });
+
+  it('refuses a digest that none of the linked container runs recorded', () => {
+    const other = `sha256:${'f'.repeat(64)}`;
+    const ran = (digests: string[]) => ({ ranContainer: true, containerImageDigests: digests });
+    expect(modelCardPackageGaps(card(), ran([DIGEST]))).toEqual([]);
+    expect(modelCardPackageGaps(card(), ran([other, DIGEST]))).toEqual([]);
+    expect(modelCardPackageGaps(card(), ran([other]))).toEqual(['imageDigestUnmatched']);
+    // A container run that recorded no digest matches nothing.
+    expect(modelCardPackageGaps(card(), ran([]))).toEqual(['imageDigestUnmatched']);
+    // No container ran: the card's digest is not checked.
+    expect(
+      modelCardPackageGaps(card(), { ranContainer: false, containerImageDigests: [] }),
+    ).toEqual([]);
   });
 });

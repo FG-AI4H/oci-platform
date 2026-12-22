@@ -401,6 +401,47 @@ export class PredictionRepository {
     });
   }
 
+  /**
+   * Store the signed WITHDRAWN package of a card that was withdrawn while
+   * the signing key was unavailable (#586), and let `record` write its audit
+   * event in the same transaction. Serializable, so two readers issuing it
+   * at once store one: the other gets `null`, as does a card that already
+   * has a WITHDRAWN package or is no longer WITHDRAWN.
+   */
+  async issueWithdrawnPackage(args: {
+    modelCardId: string;
+    issue: IssuePackageArgs;
+    record: (tx: AuditTransactionPort, issued: ModelCardPackage) => Promise<void>;
+  }): Promise<ModelCardPackage | null> {
+    try {
+      return await this.prisma.client.$transaction(
+        async (tx: Prisma.TransactionClient) => {
+          const card = await tx.modelCard.findUnique({
+            where: { id: args.modelCardId },
+            select: { status: true },
+          });
+          if (card?.status !== 'WITHDRAWN') return null;
+          const already = await tx.modelCardPackage.findFirst({
+            where: { modelCardId: args.modelCardId, status: 'WITHDRAWN' },
+            select: { id: true },
+          });
+          if (already) return null;
+          const issued = await tx.modelCardPackage.create({
+            data: { modelCardId: args.modelCardId, ...args.issue },
+          });
+          await args.record(tx as unknown as AuditTransactionPort, issued);
+          return issued;
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      );
+    } catch (err) {
+      // P2034: a concurrent issue won the serialization; P2002: same instant.
+      const code = (err as { code?: string }).code;
+      if (code === 'P2034' || code === 'P2002') return null;
+      throw err;
+    }
+  }
+
   /** The package issued last for a card (#586), or `null` if none was. */
   async latestPackage(modelCardId: string): Promise<ModelCardPackage | null> {
     return this.prisma.client.modelCardPackage.findFirst({

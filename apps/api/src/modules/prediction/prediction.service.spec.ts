@@ -112,6 +112,7 @@ interface RepoMock {
   update: ReturnType<typeof vi.fn>;
   moveStatus: ReturnType<typeof vi.fn>;
   latestPackage: ReturnType<typeof vi.fn>;
+  issueWithdrawnPackage: ReturnType<typeof vi.fn>;
   searchPublished: ReturnType<typeof vi.fn>;
   findPublishedByDatasetSlug: ReturnType<typeof vi.fn>;
 }
@@ -166,6 +167,24 @@ beforeEach(() => {
       },
     ),
     latestPackage: vi.fn(async () => issuedPackages.at(-1) ?? null),
+    // The late WITHDRAWN package (#586): stored once, with its event.
+    issueWithdrawnPackage: vi.fn(
+      async (args: {
+        modelCardId: string;
+        issue: Record<string, unknown>;
+        record: (tx: unknown, issued: unknown) => Promise<void>;
+      }) => {
+        if (issuedPackages.some((p) => p.status === 'WITHDRAWN')) return null;
+        const issued = {
+          id: `pkg-${issuedPackages.length + 1}`,
+          modelCardId: args.modelCardId,
+          ...args.issue,
+        };
+        issuedPackages.push(issued as unknown as (typeof issuedPackages)[number]);
+        await args.record('tx', issued);
+        return issued;
+      },
+    ),
     searchPublished: vi.fn(),
     findPublishedByDatasetSlug: vi.fn(),
   };
@@ -174,7 +193,9 @@ beforeEach(() => {
   audit = { emit: vi.fn().mockResolvedValue(undefined), emitSync: vi.fn().mockResolvedValue({}) };
   evidence = {
     performanceFor: vi.fn().mockResolvedValue(NO_EVIDENCE),
-    packageEvidenceFor: vi.fn().mockResolvedValue({ results: [], ranContainer: false }),
+    packageEvidenceFor: vi
+      .fn()
+      .mockResolvedValue({ results: [], ranContainer: false, containerImageDigests: [] }),
     taskExists: vi.fn().mockResolvedValue(true),
   };
   // By default the caller sees no dataset at all.
@@ -522,6 +543,7 @@ const IDRID: DatasetReferenceFacts = {
   latestManifestSha256: 'a'.repeat(64),
   crossBorderSharingPermitted: null,
   jurisdictionsEligible: [],
+  sharingTermsVersion: null,
 };
 
 function seenBy(...facts: DatasetReferenceFacts[]) {
@@ -857,11 +879,38 @@ describe('PredictionService: publishing issues the Sandbox model package (#586)'
 
   it('needs the image digest when a linked result ran a container', async () => {
     repo.findBySlug.mockResolvedValue(dbRow({ status: 'SUBMITTED', ...PACKAGE_FIELDS }));
-    evidence.packageEvidenceFor.mockResolvedValue({ results: [], ranContainer: true });
+    evidence.packageEvidenceFor.mockResolvedValue({
+      results: [],
+      ranContainer: true,
+      containerImageDigests: [],
+    });
 
     await expect(publish()).rejects.toMatchObject({
       response: { missingPackageFields: ['imageDigest'] },
     });
+  });
+
+  it('refuses an image digest that none of the linked container runs recorded', async () => {
+    const ran = `sha256:${'a'.repeat(64)}`;
+    repo.findBySlug.mockResolvedValue(
+      dbRow({ status: 'SUBMITTED', ...PACKAGE_FIELDS, imageDigest: `sha256:${'b'.repeat(64)}` }),
+    );
+    evidence.packageEvidenceFor.mockResolvedValue({
+      results: [],
+      ranContainer: true,
+      containerImageDigests: [ran],
+    });
+
+    await expect(publish()).rejects.toMatchObject({
+      response: { missingPackageFields: ['imageDigestUnmatched'] },
+    });
+    expect(repo.moveStatus).not.toHaveBeenCalled();
+
+    repo.findBySlug.mockResolvedValue(
+      dbRow({ status: 'SUBMITTED', ...PACKAGE_FIELDS, imageDigest: ran }),
+    );
+    await publish();
+    expect(repo.moveStatus).toHaveBeenCalledTimes(1);
   });
 
   it('renders and signs the package before the move, then stores it with the move and its events', async () => {
@@ -993,6 +1042,45 @@ describe('PredictionService: withdrawing issues a signed WITHDRAWN package (#586
     expect(repo.moveStatus.mock.calls[0]?.[0].issue).toBeNull();
     expect(audit.emitSync).toHaveBeenCalledTimes(1);
   });
+
+  it('withdraws even with no key to sign with, the package left pending', async () => {
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'SUBMITTED', ...PACKAGE_FIELDS }));
+    await service.changeStatus(
+      'acme-triage-v1',
+      { status: 'PUBLISHED' },
+      reviewer('evaluation-reviewer'),
+    );
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'PUBLISHED', ...PACKAGE_FIELDS }));
+    audit.emitSync.mockClear();
+    vi.spyOn(signingKey, 'signJws').mockRejectedValue(
+      new ArtefactSigningUnavailableError('no key'),
+    );
+
+    const out = await withdraw();
+
+    expect(out.status).toBe('WITHDRAWN');
+    expect(repo.moveStatus.mock.calls[1]?.[0].issue).toBeNull();
+    expect(issuedPackages).toHaveLength(1);
+    expect(audit.emitSync.mock.calls.map((c) => c[0].action)).toEqual(['modelcard.status.changed']);
+    expect(audit.emitSync.mock.calls[0]?.[0].payload).toMatchObject({
+      to: 'WITHDRAWN',
+      packagePending: true,
+    });
+  });
+
+  it('still refuses a withdrawal on an error that is not the key', async () => {
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'SUBMITTED', ...PACKAGE_FIELDS }));
+    await service.changeStatus(
+      'acme-triage-v1',
+      { status: 'PUBLISHED' },
+      reviewer('evaluation-reviewer'),
+    );
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'PUBLISHED', ...PACKAGE_FIELDS }));
+    vi.spyOn(signingKey, 'signJws').mockRejectedValue(new Error('bug'));
+
+    await expect(withdraw()).rejects.toThrow('bug');
+    expect(repo.moveStatus).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('PredictionService.sandboxModelPackage (#586)', () => {
@@ -1068,6 +1156,61 @@ describe('PredictionService.sandboxModelPackage (#586)', () => {
     expect(out.document).toBe(issuedPackages[1]!.document);
   });
 
+  it('signs a pending WITHDRAWN package on the first read that can, with no actor', async () => {
+    await publishedCard();
+    const sign = vi
+      .spyOn(signingKey, 'signJws')
+      .mockRejectedValueOnce(new ArtefactSigningUnavailableError('no key'));
+    await service.changeStatus(
+      'acme-triage-v1',
+      { status: 'WITHDRAWN' },
+      reviewer('evaluation-reviewer'),
+    );
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'WITHDRAWN', ...PACKAGE_FIELDS }));
+    audit.emitSync.mockClear();
+
+    const out = await service.sandboxModelPackage('acme-triage-v1');
+
+    expect(sign).toHaveBeenCalledTimes(2);
+    expect(out.status).toBe('withdrawn');
+    expect(issuedPackages).toHaveLength(2);
+    expect(out.document).toBe(issuedPackages[1]!.document);
+    const pkg = JSON.parse(out.document) as Record<string, unknown>;
+    expect(
+      await verifySignedArtefact(pkg, { keys: await signingKey.publishedKeys() }),
+    ).toMatchObject({ valid: true, revoked: true });
+    expect(audit.emitSync.mock.calls.map((c) => [c[0].action, c[0].actorUserId, c[1]])).toEqual([
+      ['modelcard.package.issued', null, 'tx'],
+    ]);
+
+    // Issued once: later reads only serve it.
+    await service.sandboxModelPackage('acme-triage-v1');
+    expect(sign).toHaveBeenCalledTimes(2);
+  });
+
+  it('serves the last package with 410 while the WITHDRAWN one cannot be signed, and backs off', async () => {
+    await publishedCard();
+    const sign = vi
+      .spyOn(signingKey, 'signJws')
+      .mockRejectedValue(new ArtefactSigningUnavailableError('no key'));
+    await service.changeStatus(
+      'acme-triage-v1',
+      { status: 'WITHDRAWN' },
+      reviewer('evaluation-reviewer'),
+    );
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'WITHDRAWN', ...PACKAGE_FIELDS }));
+    sign.mockClear();
+
+    const first = await service.sandboxModelPackage('acme-triage-v1');
+    const second = await service.sandboxModelPackage('acme-triage-v1');
+
+    expect(first).toEqual({ status: 'withdrawn', document: issuedPackages[0]!.document });
+    expect(second.status).toBe('withdrawn');
+    // One attempt, then none for a minute: no KMS call per public read.
+    expect(sign).toHaveBeenCalledTimes(1);
+    expect(repo.issueWithdrawnPackage).not.toHaveBeenCalled();
+  });
+
   it('404s for a card published before packages were issued, saying none was', async () => {
     repo.findBySlug.mockResolvedValue(
       dbRow({ status: 'PUBLISHED', publishedAt: new Date(), ...PACKAGE_FIELDS }),
@@ -1113,7 +1256,12 @@ describe('PredictionService.sandboxModelPackage (#586)', () => {
     );
 
     // No user passed: the catalogue's anonymous rule, whoever publishes.
-    expect(catalog.referenceFacts).toHaveBeenCalledWith(['idrid-grading']);
+    // Training datasets' terms come from the version the card pins.
+    expect(catalog.referenceFacts).toHaveBeenCalledWith(
+      ['idrid-grading'],
+      undefined,
+      new Map([['idrid-grading', '1.0.0']]),
+    );
   });
 });
 

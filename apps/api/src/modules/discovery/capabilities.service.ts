@@ -217,10 +217,10 @@ export const CAPABILITY_GROUPS: OciCapabilitiesDocument['capabilities'] = {
       {
         id: 'model.package',
         method: 'GET',
-        path: '/v2/prediction/model-cards/{slug}/package',
+        path: '/v2/prediction/model-cards/{slug}/package.json',
         auth: 'none',
         description:
-          'The signed AI for Good Sandbox model package (aiforgood-sandbox-model-package/0.1) of a published model card, as issued; 410 with the signed withdrawn package once the card is withdrawn.',
+          'The signed Sandbox model package (aiforgood-sandbox-model-package/0.1) of a published model card, as issued, at <id>package.json; 410 with the signed withdrawn package once withdrawn.',
       },
       {
         id: 'artefact.verify',

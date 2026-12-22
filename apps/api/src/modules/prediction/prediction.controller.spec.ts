@@ -107,7 +107,11 @@ const audit = { emitSync: vi.fn() };
 // No linked results (#587): this spec is about who may read what.
 const evidence = {
   performanceFor: vi.fn(async () => ({ entries: [], retracted: 0, notEstimable: 0 })),
-  packageEvidenceFor: vi.fn(async () => ({ results: [], ranContainer: false })),
+  packageEvidenceFor: vi.fn(async () => ({
+    results: [],
+    ranContainer: false,
+    containerImageDigests: [],
+  })),
   taskExists: vi.fn(async () => true),
 };
 const intendedUse = { validate: vi.fn((ius: unknown) => ius) };
@@ -302,10 +306,11 @@ describe('/v2/prediction/model-cards authorization', () => {
     });
   });
   describe('Sandbox model package (#586)', () => {
-    const getPackage = (headers: Record<string, string> = {}) =>
+    // `package.json` under the package's id; `package` is the alias.
+    const getPackage = (headers: Record<string, string> = {}, file = 'package.json') =>
       app.inject({
         method: 'GET',
-        url: '/v2/prediction/model-cards/acme-triage-v1/package',
+        url: `/v2/prediction/model-cards/acme-triage-v1/${file}`,
         headers,
       });
 
@@ -330,6 +335,16 @@ describe('/v2/prediction/model-cards authorization', () => {
       expect(res.statusCode, res.body).toBe(200);
       expect(res.headers['x-package-status']).toBe('published');
       expect(res.headers['content-type']).toMatch(/^application\/json/);
+      expect(res.body).toBe(stored('PUBLISHED').document);
+    });
+
+    it('serves the same package at the `package` alias', async () => {
+      repo.findBySlug.mockResolvedValue(cardRow('PUBLISHED'));
+      repo.latestPackage.mockResolvedValue(stored('PUBLISHED'));
+
+      const res = await getPackage({}, 'package');
+
+      expect(res.statusCode, res.body).toBe(200);
       expect(res.body).toBe(stored('PUBLISHED').document);
     });
 

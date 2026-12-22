@@ -272,4 +272,21 @@ describe('modelCardPackageEvidence (#586)', () => {
     expect(out.ranContainer).toBe(true);
     expect(modelCardPackageEvidence([row()], VERSIONS).ranContainer).toBe(false);
   });
+
+  it('lists the digests the container runs recorded, each once, listed or not', () => {
+    const a = `sha256:${'a'.repeat(64)}`;
+    const b = `sha256:${'b'.repeat(64)}`;
+    const out = modelCardPackageEvidence(
+      [
+        row({ mode: 'CONTAINER', imageDigest: a }),
+        row({ mode: 'CONTAINER', imageDigest: b }),
+        row({ mode: 'CONTAINER', imageDigest: a }),
+        row({ mode: 'CONTAINER', imageDigest: null }),
+        row({ mode: 'PREDICTIONS', imageDigest: `sha256:${'c'.repeat(64)}` }),
+      ],
+      VERSIONS,
+    );
+    expect(out.containerImageDigests).toEqual([a, b]);
+    expect(modelCardPackageEvidence([row()], VERSIONS).containerImageDigests).toEqual([]);
+  });
 });

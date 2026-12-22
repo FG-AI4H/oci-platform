@@ -9,6 +9,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import type { AuditEmitter } from '@oci/audit';
+import type { ModelCardPackage } from '@oci/database';
 import { SANDBOX_MODEL_PACKAGE_PROFILE, type ModelFactsLabel } from '@oci/shared-types';
 import {
   allowedTransitionsFrom,
@@ -83,9 +84,18 @@ export interface ModelCardPackageResult {
  * check the slug is free + any semver parent exists, persist, and emit
  * the `prediction.modelcard.created` audit event (ADR-0014).
  */
+/**
+ * After a failed attempt, how long a read waits before it tries again to
+ * sign a withdrawn card's pending WITHDRAWN package (#586). Keeps a public
+ * endpoint from calling KMS on every request while the key is unavailable.
+ */
+const PENDING_WITHDRAWAL_RETRY_MS = 60_000;
+
 @Injectable()
 export class PredictionService {
   private readonly logger = new Logger(PredictionService.name);
+  /** Epoch ms before which no read tries to sign a pending WITHDRAWN package. */
+  private pendingWithdrawalRetryAt = 0;
 
   constructor(
     @Inject(PredictionRepository) private readonly repo: PredictionRepository,
@@ -284,10 +294,11 @@ export class PredictionService {
     // Publishing issues the card's Sandbox model package, and withdrawing it
     // issues a WITHDRAWN one (#586, ADR-0023 D6-D8). The package is rendered
     // and signed first, so a card the package cannot be rendered or signed
-    // for is not moved at all. Then the move, the package and the audit
-    // events commit together.
+    // for is not published. Then the move, the package and the audit events
+    // commit together. A withdrawal goes through even when the package cannot
+    // be signed: see `packageToIssue`.
     const at = new Date();
-    const issue = await this.packageToIssue(existing, to, at);
+    const { issue, pending } = await this.packageToIssue(existing, to, at);
     const updated = await this.repo.moveStatus({
       id: existing.id,
       from,
@@ -316,6 +327,8 @@ export class PredictionService {
                     packageJcsSha256: issued.jcsSha256,
                   }
                 : {}),
+              // Withdrawn without its signed package: issued later.
+              ...(pending ? { packagePending: true } : {}),
             },
           },
           tx,
@@ -328,15 +341,7 @@ export class PredictionService {
             subjectType: 'model-card',
             subjectId: card.id,
             actorUserId,
-            payload: {
-              slug: card.slug,
-              packageId: issued.id,
-              status: issued.status,
-              packageProfile: SANDBOX_MODEL_PACKAGE_PROFILE,
-              jcsSha256: issued.jcsSha256,
-              kid: issued.kid,
-              issuedAt: issued.issuedAt.toISOString(),
-            },
+            payload: packageIssuedPayload(card.slug, issued),
           },
           tx,
         );
@@ -394,7 +399,10 @@ export class PredictionService {
    *   - WITHDRAWN: the signed WITHDRAWN package, to anyone, answered with 410
    *     by the controller. The package was public once, and a verifier that
    *     fetched it must be able to learn it was withdrawn without signing in
-   *     (#631), as on the challenge platform.
+   *     (#631), as on the challenge platform. A card withdrawn while the key
+   *     was unavailable has none yet: this read signs and stores it, and
+   *     while it cannot, the package issued last is served, still with 410.
+   *     The card's status says it is withdrawn, whatever the package says.
    *   - DRAFT or SUBMITTED: the card's own read rules, so a 404 for anyone
    *     who may not see the card, and a 409 for those who may: nothing has
    *     been issued yet.
@@ -419,17 +427,63 @@ export class PredictionService {
       );
     }
 
-    const latest = await this.repo.latestPackage(row.id);
+    let latest = await this.repo.latestPackage(row.id);
     if (latest === null) {
       throw new NotFoundException({
         message: `No Sandbox model package was issued for model card '${slug}': it was published before packages were. Publishing a new version of the card issues one.`,
         reason: 'no-package-issued',
       });
     }
+    if (row.status === 'WITHDRAWN' && latest.status !== 'WITHDRAWN') {
+      latest = (await this.issuePendingWithdrawal(row, latest)) ?? latest;
+    }
     return {
-      status: latest.status === 'WITHDRAWN' ? 'withdrawn' : 'published',
+      status: row.status === 'WITHDRAWN' ? 'withdrawn' : 'published',
       document: latest.document,
     };
+  }
+
+  /**
+   * Sign and store the WITHDRAWN package of a card withdrawn while the key
+   * was unavailable (#586). The package issued last, `null` when it still
+   * cannot be signed: then no read tries again for a minute. The audit event
+   * has no actor: the platform issues it, not whoever happened to read.
+   */
+  private async issuePendingWithdrawal(
+    card: ModelCardWithRefs,
+    latest: ModelCardPackage,
+  ): Promise<ModelCardPackage | null> {
+    if (Date.now() < this.pendingWithdrawalRetryAt) return null;
+    let issue: IssuePackageArgs;
+    try {
+      issue = await this.signWithdrawal(latest, new Date());
+    } catch (err) {
+      if (!(err instanceof ArtefactSigningUnavailableError)) throw err;
+      this.pendingWithdrawalRetryAt = Date.now() + PENDING_WITHDRAWAL_RETRY_MS;
+      this.logger.warn(
+        `prediction.modelcard.package.withdrawal-pending slug=${card.slug}: ${err.message}`,
+      );
+      return null;
+    }
+    await this.repo.issueWithdrawnPackage({
+      modelCardId: card.id,
+      issue,
+      record: async (tx, issued) => {
+        await this.audit.emitSync(
+          {
+            module: 'prediction',
+            action: 'modelcard.package.issued',
+            subjectType: 'model-card',
+            subjectId: card.id,
+            actorUserId: null,
+            payload: packageIssuedPayload(card.slug, issued),
+          },
+          tx,
+        );
+      },
+    });
+    // Whether this read stored it or a concurrent one did.
+    return this.repo.latestPackage(card.id);
   }
 
   /**
@@ -438,63 +492,84 @@ export class PredictionService {
    *
    *   - To PUBLISHED: rendered from the card, its linked results and the
    *     datasets an anonymous reader may see; refused (409) when the card
-   *     lacks a field the package needs.
+   *     lacks a field the package needs. With no key to sign with, 503 and
+   *     the card is not published: the profile has no unsigned package, and
+   *     a card published without one would serve none.
    *   - To WITHDRAWN: the package issued last, marked `withdrawn` and dated
    *     now, signed again. Not rendered afresh: a withdrawal must not depend
    *     on the card still being renderable, and it withdraws what was issued.
    *     A card published before packages were issued has none to withdraw.
-   *
-   * With no key to sign with, 503 and the card is not moved: the profile has
-   * no unsigned package, and a card published without one would serve none.
+   *     Withdrawing is a safety action, so the key never blocks it: with no
+   *     key, the card is withdrawn with its package `pending`, signed by the
+   *     first read that can (`sandboxModelPackage`).
    */
   private async packageToIssue(
     card: ModelCardWithRefs,
     to: ChangeModelCardStatusRequest['status'],
     at: Date,
-  ): Promise<IssuePackageArgs | null> {
-    let unsigned: Record<string, unknown>;
-    if (to === 'PUBLISHED') {
-      const evidence = await this.evidence.packageEvidenceFor(card.id);
-      const gaps = modelCardPackageGaps(card, evidence);
-      if (gaps.length > 0) throw packageGapsConflict(card.slug, gaps);
-      unsigned = renderSandboxModelPackage({
-        card,
-        evidence,
-        datasets: await this.anonymousDatasetFacts(card),
-        origin: packageOrigin(),
-        status: 'published',
-        issuedAt: at,
-      });
-    } else if (to === 'WITHDRAWN') {
+  ): Promise<{ issue: IssuePackageArgs | null; pending: boolean }> {
+    if (to === 'WITHDRAWN') {
       const latest = await this.repo.latestPackage(card.id);
-      if (latest === null) return null;
-      unsigned = {
-        ...(JSON.parse(latest.document) as Record<string, unknown>),
-        status: 'withdrawn',
-        issuedAt: at.toISOString(),
-      };
-    } else {
-      return null;
+      if (latest === null) return { issue: null, pending: false };
+      try {
+        return { issue: await this.signWithdrawal(latest, at), pending: false };
+      } catch (err) {
+        if (!(err instanceof ArtefactSigningUnavailableError)) throw err;
+        this.logger.warn(
+          `prediction.modelcard.package.withdrawal-pending slug=${card.slug}: ${err.message}`,
+        );
+        return { issue: null, pending: true };
+      }
     }
+    if (to !== 'PUBLISHED') return { issue: null, pending: false };
 
+    const evidence = await this.evidence.packageEvidenceFor(card.id);
+    const gaps = modelCardPackageGaps(card, evidence);
+    if (gaps.length > 0) throw packageGapsConflict(card.slug, gaps);
+    const unsigned = renderSandboxModelPackage({
+      card,
+      evidence,
+      datasets: await this.anonymousDatasetFacts(card),
+      origin: packageOrigin(),
+      status: 'published',
+      issuedAt: at,
+    });
     try {
-      const signed = await signSandboxModelPackage(unsigned, (payload) =>
-        this.signingKey.signJws(payload),
-      );
-      return {
-        status: to,
-        document: JSON.stringify(signed),
-        jcsSha256: signed.signature.jcs_sha256,
-        kid: signed.signature.kid,
-        issuedAt: at,
-      };
+      return { issue: await this.signPackage(unsigned, 'PUBLISHED', at), pending: false };
     } catch (err) {
       if (!(err instanceof ArtefactSigningUnavailableError)) throw err;
       this.logger.error(`prediction.modelcard.package.unsigned slug=${card.slug}: ${err.message}`);
       throw new ServiceUnavailableException(
-        `The Sandbox model package of '${card.slug}' cannot be signed right now, so the card was not ${to === 'PUBLISHED' ? 'published' : 'withdrawn'}. Try again later.`,
+        `The Sandbox model package of '${card.slug}' cannot be signed right now, so the card was not published. Try again later.`,
       );
     }
+  }
+
+  /** The WITHDRAWN package of `latest`, dated `at` and signed. Throws `ArtefactSigningUnavailableError`. */
+  private signWithdrawal(latest: ModelCardPackage, at: Date): Promise<IssuePackageArgs> {
+    const unsigned = {
+      ...(JSON.parse(latest.document) as Record<string, unknown>),
+      status: 'withdrawn',
+      issuedAt: at.toISOString(),
+    };
+    return this.signPackage(unsigned, 'WITHDRAWN', at);
+  }
+
+  private async signPackage(
+    unsigned: Record<string, unknown>,
+    status: IssuePackageArgs['status'],
+    at: Date,
+  ): Promise<IssuePackageArgs> {
+    const signed = await signSandboxModelPackage(unsigned, (payload) =>
+      this.signingKey.signJws(payload),
+    );
+    return {
+      status,
+      document: JSON.stringify(signed),
+      jcsSha256: signed.signature.jcs_sha256,
+      kid: signed.signature.kid,
+      issuedAt: at,
+    };
   }
 
   /**
@@ -714,7 +789,15 @@ export class PredictionService {
     row: ModelCardWithRefs,
   ): Promise<Map<string, DatasetReferenceFacts>> {
     const slugs = row.datasetRefs.flatMap((r) => (r.datasetSlug ? [r.datasetSlug] : []));
-    return slugs.length > 0 ? this.catalog.referenceFacts(slugs) : new Map();
+    // Sovereignty is derived from the training datasets' terms, read from
+    // the manifest version the card pins, as the package does (#586).
+    const pinned = new Map<string, string | null>();
+    for (const r of row.datasetRefs) {
+      if (r.role === 'TRAINING' && r.datasetSlug && !pinned.has(r.datasetSlug)) {
+        pinned.set(r.datasetSlug, r.manifestVersion);
+      }
+    }
+    return slugs.length > 0 ? this.catalog.referenceFacts(slugs, undefined, pinned) : new Map();
   }
 
   /**
@@ -803,6 +886,19 @@ function packageOrigin(): string {
   return origin.replace(/\/+$/, '');
 }
 
+/** The payload of `modelcard.package.issued`. */
+function packageIssuedPayload(slug: string, issued: ModelCardPackage): Record<string, unknown> {
+  return {
+    slug,
+    packageId: issued.id,
+    status: issued.status,
+    packageProfile: SANDBOX_MODEL_PACKAGE_PROFILE,
+    jcsSha256: issued.jcsSha256,
+    kid: issued.kid,
+    issuedAt: issued.issuedAt.toISOString(),
+  };
+}
+
 function packageGapLabel(gap: ModelCardPackageGap): string {
   switch (gap) {
     case 'artefactRef':
@@ -811,6 +907,8 @@ function packageGapLabel(gap: ModelCardPackageGap): string {
       return 'a licence';
     case 'imageDigest':
       return 'an image digest (a linked result ran a container)';
+    case 'imageDigestUnmatched':
+      return 'the image digest of a linked result that ran a container (the card names another image)';
   }
 }
 

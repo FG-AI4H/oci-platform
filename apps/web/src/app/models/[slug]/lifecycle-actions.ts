@@ -62,8 +62,8 @@ export async function changeModelCardStatusAction(
   if (res.status === 400 || res.status === 409) {
     return { status: 'error', message: t('lifecycle.stale') };
   }
-  // Publishing and withdrawing sign a Sandbox model package (#586); with no
-  // key to sign with right now the card is not moved.
+  // Publishing signs a Sandbox model package (#586); with no key to sign
+  // with right now the card is not published. Withdrawing never waits on it.
   if (res.status === 503) {
     return { status: 'error', message: t('lifecycle.signingUnavailable') };
   }
@@ -81,7 +81,7 @@ export async function changeModelCardStatusAction(
   redirect(page);
 }
 
-const PACKAGE_FIELDS = ['artefactRef', 'licence', 'imageDigest'] as const;
+const PACKAGE_FIELDS = ['artefactRef', 'licence', 'imageDigest', 'imageDigestUnmatched'] as const;
 type PackageField = (typeof PACKAGE_FIELDS)[number];
 
 /** The card fields the API's 409 names as missing for the package (#586); known names only. */

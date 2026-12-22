@@ -333,7 +333,8 @@
     "packageField": {
       "artefactRef": "the model artefact or API",
       "licence": "the licence",
-      "imageDigest": "the container image digest"
+      "imageDigest": "the container image digest",
+      "imageDigestUnmatched": "a container image digest that matches one of its container runs"
     }
   },
   "errors": {
