@@ -130,7 +130,14 @@ test('model-card pages across the matrix', async ({ browser, request }) => {
         await nextStep(page);
         rows.push(await scan(page, 'new-4-evidence', meta));
         await nextStep(page);
-        rows.push(await scan(page, 'new-5-review', meta));
+        // The Sandbox package step (#586), with the JSON Schema box open.
+        await page.locator('#mc-artefactRef').fill('https://models.example.org/ux/1.0.0');
+        await page.locator('#mc-licence').fill('Apache-2.0');
+        await page.locator('input[name="ioSchemaKind"][value="json-schema"]').check();
+        await page.locator('#mc-ioSchemaJson').fill('{"type": "object"}');
+        rows.push(await scan(page, 'new-5-package', meta));
+        await nextStep(page);
+        rows.push(await scan(page, 'new-6-review', meta));
 
         // Error state: the existing slug, refused by the API.
         await page.locator('main nav ol button').first().click();

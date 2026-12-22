@@ -122,6 +122,8 @@ test('datasets of a model card across the matrix', async ({ browser }) => {
           await page.locator('#mc-datasetRef-2-target').fill('ux-no-such-dataset');
           rows.push(await scan(page, 'form-rows', meta));
 
+          // Through the Sandbox package step (#586) to the review.
+          await next();
           await next();
           rows.push(await scan(page, 'form-review', meta));
           // The model card form's own submit button; the header has other forms.

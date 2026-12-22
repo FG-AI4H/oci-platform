@@ -12,6 +12,8 @@ import {
   formValuesFromCard,
   modelCardRequestFromValues,
   readModelCardForm,
+  invalidIoSchemaJson,
+  refusedIoSchemaTask,
   riskTierFromValues,
   unknownDatasetRows,
   type ModelCardFormValues,
@@ -231,12 +233,13 @@ describe('dataset rows (#820)', () => {
     );
 
     expect(values.datasetRefs).toEqual([
-      { role: 'TRAINING', target: 'idrid-grading', name: '', note: 'Training split' },
+      { role: 'TRAINING', target: 'idrid-grading', name: '', note: 'Training split', manifest: '' },
       {
         role: 'EVALUATION',
         target: 'https://doi.org/10.5555/example',
         name: 'Messidor-2',
         note: '',
+        manifest: '',
       },
     ]);
   });
@@ -250,12 +253,14 @@ describe('dataset rows (#820)', () => {
             target: ' idrid-grading ',
             name: 'ignored',
             note: ' Training split ',
+            manifest: '',
           },
           {
             role: 'EVALUATION',
             target: 'HTTPS://doi.org/10.5555/x',
             name: ' Messidor-2 ',
             note: '',
+            manifest: '',
           },
         ],
       }),
@@ -273,9 +278,15 @@ describe('dataset rows (#820)', () => {
       modelCardRequestFromValues(
         filled({
           datasetRefs: [
-            { role: 'TRAINING', target: 'idrid-grading', name: '', note: '' },
-            { role: 'EVALUATION', target: 'https://example.org/set', name: '', note: '' },
-            { role: 'TUNING', target: '', name: '', note: 'a note with no dataset' },
+            { role: 'TRAINING', target: 'idrid-grading', name: '', note: '', manifest: '' },
+            {
+              role: 'EVALUATION',
+              target: 'https://example.org/set',
+              name: '',
+              note: '',
+              manifest: '',
+            },
+            { role: 'TUNING', target: '', name: '', note: 'a note with no dataset', manifest: '' },
           ],
         }),
       ),
@@ -292,9 +303,9 @@ describe('dataset rows (#820)', () => {
   it('finds the rows the API refused as unknown datasets', () => {
     const values = filled({
       datasetRefs: [
-        { role: 'TRAINING', target: 'idrid-grading', name: '', note: '' },
-        { role: 'TUNING', target: 'hospital-private-ct', name: '', note: '' },
-        { role: 'EVALUATION', target: 'hospital-private-ct', name: '', note: '' },
+        { role: 'TRAINING', target: 'idrid-grading', name: '', note: '', manifest: '' },
+        { role: 'TUNING', target: 'hospital-private-ct', name: '', note: '', manifest: '' },
+        { role: 'EVALUATION', target: 'hospital-private-ct', name: '', note: '', manifest: '' },
       ],
     });
 
@@ -338,12 +349,13 @@ describe('dataset rows (#820)', () => {
 
     const values = formValuesFromCard(card);
     expect(values.datasetRefs).toEqual([
-      { role: 'TRAINING', target: 'idrid-grading', name: '', note: 'Training split' },
+      { role: 'TRAINING', target: 'idrid-grading', name: '', note: 'Training split', manifest: '' },
       {
         role: 'EVALUATION',
         target: 'https://doi.org/10.5555/example',
         name: 'Messidor-2',
         note: '',
+        manifest: '',
       },
     ]);
 
@@ -358,5 +370,162 @@ describe('dataset rows (#820)', () => {
         externalName: 'Messidor-2',
       },
     ]);
+  });
+});
+
+describe('the Sandbox package step (#586)', () => {
+  const DIGEST = `sha256:${'a'.repeat(64)}`;
+
+  it('sends the package fields, a digest in lower case, and nothing for empty boxes', () => {
+    const request = modelCardRequestFromValues(
+      filled({
+        artefactRef: ' https://models.example.org/chest/1.2.0 ',
+        licence: 'Apache-2.0',
+        imageDigest: DIGEST.toUpperCase().replace('SHA256', 'sha256'),
+        ioSchemaKind: 'task',
+        ioSchemaTask: ' idrid-dr-grading ',
+        runtimeCpu: '2',
+        runtimeMemoryMb: '4096',
+        runtimeGpu: '1x A100 40 GB',
+      }),
+    );
+
+    expect(request).toMatchObject({
+      artefactRef: 'https://models.example.org/chest/1.2.0',
+      licence: 'Apache-2.0',
+      imageDigest: DIGEST,
+      sbomRef: null,
+      ioSchema: { kind: 'task', taskSlug: 'idrid-dr-grading' },
+      runtime: { cpu: 2, memoryMb: 4096, gpu: '1x A100 40 GB' },
+    });
+    expect(CreateModelCardRequestSchema.safeParse(request).success).toBe(true);
+
+    const empty = modelCardRequestFromValues(filled());
+    expect(empty).toMatchObject({
+      artefactRef: null,
+      licence: null,
+      ioSchema: null,
+      runtime: null,
+    });
+    expect(CreateModelCardRequestSchema.safeParse(empty).success).toBe(true);
+  });
+
+  it('reads a whole-number GPU as a count', () => {
+    const request = modelCardRequestFromValues(filled({ runtimeGpu: '2' }));
+    expect(request.runtime).toEqual({ cpu: null, memoryMb: null, gpu: 2 });
+  });
+
+  it('parses an inline JSON Schema, and flags one that is not a JSON object', () => {
+    const ok = filled({ ioSchemaKind: 'json-schema', ioSchemaJson: '{"type":"object"}' });
+    expect(invalidIoSchemaJson(ok)).toBe(false);
+    expect(modelCardRequestFromValues(ok).ioSchema).toEqual({
+      kind: 'json-schema',
+      schema: { type: 'object' },
+    });
+    for (const text of ['{not json', '[1, 2]', 'null', '"text"']) {
+      expect(invalidIoSchemaJson(filled({ ioSchemaKind: 'json-schema', ioSchemaJson: text }))).toBe(
+        true,
+      );
+    }
+    // The other kinds never read the JSON box.
+    expect(invalidIoSchemaJson(filled({ ioSchemaKind: 'url', ioSchemaJson: '{not json' }))).toBe(
+      false,
+    );
+  });
+
+  it('puts a refused package field on its own input and opens the package step', () => {
+    const result = CreateModelCardRequestSchema.safeParse(
+      modelCardRequestFromValues(
+        filled({
+          licence: 'not a licence!',
+          imageDigest: 'latest',
+          ioSchemaKind: 'url',
+          ioSchemaUrl: 'javascript:alert(1)',
+          runtimeCpu: '-1',
+        }),
+      ),
+    );
+    if (result.success) throw new Error('expected the package fields to be refused');
+
+    const { fieldErrors } = fieldErrorsFromIssues(result.error.issues);
+    expect([...fieldErrors.keys()].sort()).toEqual([
+      'imageDigest',
+      'ioSchemaUrl',
+      'licence',
+      'runtimeCpu',
+    ]);
+    expect(firstStepWithError(fieldErrors.keys())).toBe('package');
+  });
+
+  it('sends the manifest hash of an external dataset, never of a catalogue one', () => {
+    const hash = 'B'.repeat(64);
+    const request = modelCardRequestFromValues(
+      filled({
+        datasetRefs: [
+          {
+            role: 'TRAINING',
+            target: 'https://data.example.org/c.json',
+            name: 'Set',
+            note: '',
+            manifest: hash,
+          },
+          { role: 'TRAINING', target: 'idrid-grading', name: '', note: '', manifest: '' },
+        ],
+      }),
+    );
+    expect(request.datasetRefs).toEqual([
+      {
+        role: 'TRAINING',
+        externalUrl: 'https://data.example.org/c.json',
+        externalName: 'Set',
+        manifestSha256: hash.toLowerCase(),
+      },
+      { role: 'TRAINING', datasetSlug: 'idrid-grading' },
+    ]);
+    expect(CreateModelCardRequestSchema.safeParse(request).success).toBe(true);
+  });
+
+  it('shows a saved card’s package fields and sends them back on an edit', () => {
+    const card = {
+      ...CreateModelCardRequestSchema.parse(modelCardRequestFromValues(filled())),
+      trainingDataLineage: {},
+      datasetRefs: [],
+      evaluatedOn: [],
+      artefactRef: 'https://models.example.org/chest/1.2.0',
+      licence: 'MIT',
+      imageDigest: DIGEST,
+      sbomRef: null,
+      ioSchema: { kind: 'json-schema', schema: { type: 'object' } },
+      runtime: { cpu: 4, memoryMb: null, gpu: 1 },
+    } as unknown as ModelCardResponse;
+
+    const values = formValuesFromCard(card);
+    expect(values).toMatchObject({
+      artefactRef: 'https://models.example.org/chest/1.2.0',
+      licence: 'MIT',
+      imageDigest: DIGEST,
+      ioSchemaKind: 'json-schema',
+      ioSchemaJson: '{\n  "type": "object"\n}',
+      runtimeCpu: '4',
+      runtimeMemoryMb: '',
+      runtimeGpu: '1',
+    });
+
+    const body = UpdateModelCardRequestSchema.parse(
+      editBodyFrom(CreateModelCardRequestSchema.parse(modelCardRequestFromValues(values))),
+    );
+    expect(body).toMatchObject({
+      artefactRef: 'https://models.example.org/chest/1.2.0',
+      licence: 'MIT',
+      imageDigest: DIGEST,
+      ioSchema: { kind: 'json-schema', schema: { type: 'object' } },
+      runtime: { cpu: 4, memoryMb: null, gpu: 1 },
+    });
+  });
+
+  it('recognises the API refusing the I/O contract task', () => {
+    expect(refusedIoSchemaTask({ message: 'x', unknownEvaluationTask: 'nope' })).toBe(true);
+    expect(refusedIoSchemaTask({ unknownDatasets: ['x'] })).toBe(false);
+    expect(refusedIoSchemaTask(null)).toBe(false);
   });
 });
