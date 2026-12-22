@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, NotFoundException } from '@nest
 import type { AuditEmitter } from '@oci/audit';
 import {
   PublicModelCardSchema,
+  UnsignedSandboxModelPackageSchema,
   type CreateModelCardRequest,
   type IntendedUseStatement,
 } from '@oci/shared-types';
@@ -14,6 +15,7 @@ import type { ModelCardPerformance } from '../evaluation/model-card-evidence.js'
 import { IntendedUseService } from '../intended-use/intended-use.service.js';
 import { PredictionRepository } from './prediction.repository.js';
 import { PredictionService } from './prediction.service.js';
+import { sandboxModelPackageJcsSha256 } from './renderers/sandbox-model-package.js';
 
 const IUS = {
   v: 1,
@@ -80,6 +82,13 @@ function dbRow(over: Record<string, unknown> = {}) {
     biasMitigationApproaches: null,
     ongoingMaintenance: null,
     securityPosture: null,
+    artefactRef: null,
+    imageDigest: null,
+    licence: null,
+    ioSchema: null,
+    runtime: null,
+    sbomRef: null,
+    publishedAt: null,
     createdAt: new Date('2026-07-26T00:00:00.000Z'),
     updatedAt: new Date('2026-07-26T00:00:00.000Z'),
     ...over,
@@ -99,7 +108,11 @@ interface RepoMock {
 let repo: RepoMock;
 let intendedUse: { validate: ReturnType<typeof vi.fn> };
 let audit: { emit: ReturnType<typeof vi.fn>; emitSync: ReturnType<typeof vi.fn> };
-let evidence: { performanceFor: ReturnType<typeof vi.fn> };
+let evidence: {
+  performanceFor: ReturnType<typeof vi.fn>;
+  packageEvidenceFor: ReturnType<typeof vi.fn>;
+  taskExists: ReturnType<typeof vi.fn>;
+};
 let catalog: { referenceFacts: ReturnType<typeof vi.fn> };
 let service: PredictionService;
 
@@ -117,7 +130,11 @@ beforeEach(() => {
   };
   intendedUse = { validate: vi.fn().mockReturnValue(IUS) };
   audit = { emit: vi.fn().mockResolvedValue(undefined), emitSync: vi.fn().mockResolvedValue({}) };
-  evidence = { performanceFor: vi.fn().mockResolvedValue(NO_EVIDENCE) };
+  evidence = {
+    performanceFor: vi.fn().mockResolvedValue(NO_EVIDENCE),
+    packageEvidenceFor: vi.fn().mockResolvedValue({ results: [], ranContainer: false }),
+    taskExists: vi.fn().mockResolvedValue(true),
+  };
   // By default the caller sees no dataset at all.
   catalog = { referenceFacts: vi.fn().mockResolvedValue(new Map()) };
   service = new PredictionService(
@@ -454,6 +471,8 @@ const IDRID: DatasetReferenceFacts = {
   licence: 'CC-BY-4.0',
   latestVersion: '1.2.0',
   latestManifestSha256: 'a'.repeat(64),
+  crossBorderSharingPermitted: null,
+  jurisdictionsEligible: [],
 };
 
 function seenBy(...facts: DatasetReferenceFacts[]) {
@@ -754,5 +773,190 @@ describe('PredictionService.modelIndex (#860)', () => {
     expect(catalog.referenceFacts).toHaveBeenCalledWith(['idrid-grading', 'hospital-private-ct']);
     expect(index.itemListElement[0]?.isBasedOn.map((d) => d.identifier)).toEqual(['idrid-grading']);
     expect(JSON.stringify(index)).not.toContain('hospital-private-ct');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// AI for Good Sandbox model package (#586)
+// ---------------------------------------------------------------------------
+
+const PACKAGE_FIELDS = {
+  artefactRef: 'https://models.example/acme-triage/1.0.0',
+  licence: 'Apache-2.0',
+};
+
+describe('PredictionService: publishing issues the Sandbox model package (#586)', () => {
+  it('refuses to publish a card the package cannot be rendered from, naming what is missing', async () => {
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'SUBMITTED' }));
+
+    const err = await service
+      .changeStatus('acme-triage-v1', { status: 'PUBLISHED' }, reviewer('evaluation-reviewer'))
+      .catch((e: unknown) => e);
+
+    expect(err).toBeInstanceOf(ConflictException);
+    expect((err as ConflictException).getResponse()).toMatchObject({
+      missingPackageFields: ['artefactRef', 'licence'],
+    });
+    expect(repo.updateStatus).not.toHaveBeenCalled();
+    expect(audit.emitSync).not.toHaveBeenCalled();
+  });
+
+  it('needs the image digest when a linked result ran a container', async () => {
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'SUBMITTED', ...PACKAGE_FIELDS }));
+    evidence.packageEvidenceFor.mockResolvedValue({ results: [], ranContainer: true });
+
+    await expect(
+      service.changeStatus(
+        'acme-triage-v1',
+        { status: 'PUBLISHED' },
+        reviewer('evaluation-reviewer'),
+      ),
+    ).rejects.toMatchObject({ response: { missingPackageFields: ['imageDigest'] } });
+  });
+
+  it('stamps publishedAt and writes the package hash into the publish audit event', async () => {
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'SUBMITTED', ...PACKAGE_FIELDS }));
+    repo.updateStatus.mockImplementation((_id: string, status: string, at: Date) =>
+      Promise.resolve(dbRow({ status, publishedAt: at, ...PACKAGE_FIELDS })),
+    );
+
+    await service.changeStatus(
+      'acme-triage-v1',
+      { status: 'PUBLISHED' },
+      reviewer('evaluation-reviewer'),
+    );
+
+    const at = repo.updateStatus.mock.calls[0]?.[2] as Date;
+    expect(at).toBeInstanceOf(Date);
+    const payload = audit.emitSync.mock.calls[0]?.[0].payload;
+    expect(payload).toMatchObject({
+      to: 'PUBLISHED',
+      packageProfile: 'aiforgood-sandbox-model-package/0.1',
+      packageJcsSha256: expect.stringMatching(/^[0-9a-f]{64}$/),
+    });
+
+    // The package served afterwards is the one whose hash was recorded.
+    repo.findBySlug.mockResolvedValue(
+      dbRow({ status: 'PUBLISHED', publishedAt: at, ...PACKAGE_FIELDS }),
+    );
+    const served = await service.sandboxModelPackage('acme-triage-v1');
+    expect(sandboxModelPackageJcsSha256(served.body)).toBe(payload.packageJcsSha256);
+  });
+
+  it('writes no package hash for any other move', async () => {
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'DRAFT' }));
+    repo.updateStatus.mockResolvedValue(dbRow({ status: 'SUBMITTED' }));
+
+    await service.changeStatus('acme-triage-v1', { status: 'SUBMITTED' }, actor());
+
+    expect(audit.emitSync.mock.calls[0]?.[0].payload).not.toHaveProperty('packageJcsSha256');
+    expect(evidence.packageEvidenceFor).not.toHaveBeenCalled();
+  });
+});
+
+describe('PredictionService.sandboxModelPackage (#586)', () => {
+  const PUBLISHED_AT = new Date('2026-12-01T09:00:00.000Z');
+
+  it('serves a published card’s package to anyone', async () => {
+    repo.findBySlug.mockResolvedValue(
+      dbRow({ status: 'PUBLISHED', publishedAt: PUBLISHED_AT, ...PACKAGE_FIELDS }),
+    );
+
+    const out = await service.sandboxModelPackage('acme-triage-v1');
+
+    expect(out.status).toBe('published');
+    expect(UnsignedSandboxModelPackageSchema.safeParse(out.body).success).toBe(true);
+    expect(out.body).toMatchObject({ status: 'published', issuedAt: '2026-12-01T09:00:00.000Z' });
+  });
+
+  it('serves a withdrawn card’s package to anyone, marked withdrawn', async () => {
+    repo.findBySlug.mockResolvedValue(
+      dbRow({ status: 'WITHDRAWN', publishedAt: PUBLISHED_AT, ...PACKAGE_FIELDS }),
+    );
+
+    const out = await service.sandboxModelPackage('acme-triage-v1');
+
+    expect(out.status).toBe('withdrawn');
+    expect(out.body).toMatchObject({ status: 'withdrawn', issuedAt: '2026-12-01T09:00:00.000Z' });
+  });
+
+  it('404s anonymously for a DRAFT card, as for a missing one, without reading evidence', async () => {
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'DRAFT', ...PACKAGE_FIELDS }));
+
+    await expect(service.sandboxModelPackage('acme-triage-v1')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    repo.findBySlug.mockResolvedValue(null);
+    await expect(service.sandboxModelPackage('nope')).rejects.toBeInstanceOf(NotFoundException);
+    expect(evidence.packageEvidenceFor).not.toHaveBeenCalled();
+  });
+
+  it('409s for the submitter of a card not yet published: nothing has been issued', async () => {
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'SUBMITTED', ...PACKAGE_FIELDS }));
+
+    await expect(service.sandboxModelPackage('acme-triage-v1', actor())).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+  });
+
+  it('409s for a card published without the package fields, naming them', async () => {
+    repo.findBySlug.mockResolvedValue(dbRow({ status: 'PUBLISHED', publishedAt: PUBLISHED_AT }));
+
+    await expect(service.sandboxModelPackage('acme-triage-v1')).rejects.toMatchObject({
+      response: { missingPackageFields: ['artefactRef', 'licence'] },
+    });
+  });
+
+  it('names only the training datasets an anonymous reader may see', async () => {
+    repo.findBySlug.mockResolvedValue(
+      dbRow({
+        status: 'PUBLISHED',
+        publishedAt: PUBLISHED_AT,
+        ...PACKAGE_FIELDS,
+        datasetRefs: [refRow()],
+      }),
+    );
+
+    await service.sandboxModelPackage('acme-triage-v1', reviewer('evaluation-reviewer'));
+
+    // No user passed: the catalogue's anonymous rule, whoever asks.
+    expect(catalog.referenceFacts).toHaveBeenCalledWith(['idrid-grading']);
+  });
+});
+
+describe('PredictionService: the I/O contract of a task (#586)', () => {
+  it('refuses an ioSchema that names an evaluation task that does not exist', async () => {
+    repo.findBySlug.mockResolvedValue(null);
+    evidence.taskExists.mockResolvedValue(false);
+
+    await expect(
+      service.submit(body({ ioSchema: { kind: 'task', taskSlug: 'no-such-task' } }), actor()),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(repo.create).not.toHaveBeenCalled();
+  });
+
+  it('stores the package fields as sent', async () => {
+    repo.findBySlug.mockResolvedValue(null);
+    repo.create.mockResolvedValue(dbRow());
+
+    await service.submit(
+      body({
+        ...PACKAGE_FIELDS,
+        ioSchema: { kind: 'task', taskSlug: 'idrid-dr-grading' },
+        runtime: { cpu: 2, memoryMb: 2048, gpu: null },
+      }),
+      actor(),
+    );
+
+    expect(evidence.taskExists).toHaveBeenCalledWith('idrid-dr-grading');
+    expect(repo.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ...PACKAGE_FIELDS,
+        imageDigest: null,
+        ioSchema: { kind: 'task', taskSlug: 'idrid-dr-grading' },
+        runtime: { cpu: 2, memoryMb: 2048, gpu: null },
+        sbomRef: null,
+      }),
+    );
   });
 });

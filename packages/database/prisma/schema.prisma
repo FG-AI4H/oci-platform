@@ -2110,6 +2110,29 @@ model ModelCard {
   ongoingMaintenance                 String? @map("ongoing_maintenance")
   securityPosture                    String? @map("security_posture")
 
+  // ---- AI for Good Sandbox model package (#586, ADR-0023 D1) -------------
+  // Declared by the provider and validated by the shared Zod schemas. The
+  // platform holds references only: it neither hosts nor runs the model.
+
+  /// URL of the model artefact or API endpoint, held by the provider.
+  artefactRef String?   @map("artefact_ref")
+  /// `sha256:…` of the container that was evaluated. Required to publish a
+  /// card with a linked result that ran in container mode.
+  imageDigest String?   @map("image_digest")
+  /// SPDX licence identifier.
+  licence     String?   @db.VarChar(100)
+  /// ModelCardIoSchemaSchema: an evaluation task's I/O contract, a URL, or an
+  /// inline JSON Schema.
+  ioSchema    Json?     @map("io_schema")
+  /// ModelCardRuntimeSchema: `cpu`, `memoryMb`, `gpu`, as the provider declares.
+  runtime     Json?
+  /// URL of a CycloneDX or SPDX SBOM.
+  sbomRef     String?   @map("sbom_ref")
+  /// When the card moved to PUBLISHED. The package's `issuedAt`, so that the
+  /// package hash in the publish audit event (ADR-0023 D7) is reproducible.
+  /// Kept when the card is withdrawn.
+  publishedAt DateTime? @map("published_at")
+
   /// Evaluation submissions linked to this card as validation evidence (#587).
   submissions Submission[]
 
