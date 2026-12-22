@@ -27,6 +27,7 @@ import { IntendedUseService } from '../intended-use/intended-use.service.js';
 import { PredictionController, PredictionDatasetsController } from './prediction.controller.js';
 import { PredictionRepository } from './prediction.repository.js';
 import { PredictionService } from './prediction.service.js';
+import { ArtefactSigningKeyService } from '../artefact-signing/artefact-signing-key.service.js';
 import { sandboxModelPackageJcsSha256 } from './renderers/sandbox-model-package.js';
 
 /**
@@ -89,6 +90,7 @@ describe.skipIf(!dockerAvailable)('Model card dataset references against Postgre
       controllers: [PredictionController, PredictionDatasetsController],
       providers: [
         PredictionService,
+        ArtefactSigningKeyService,
         PredictionRepository,
         CatalogService,
         CatalogRepository,

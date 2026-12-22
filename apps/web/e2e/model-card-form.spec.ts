@@ -272,7 +272,15 @@ test('a reviewer publishes a card someone else submitted, which issues its packa
     status: 'published',
     model: { name: slug, artefactRef: 'https://models.example.org/e2e/1.0.0' },
     rightsAndTrust: { licence: 'Apache-2.0' },
+    signature: { alg: 'ES256' },
   });
+  // Signed with a key in the platform's JWKS, so the platform's own verifier accepts it.
+  const pkg = await res.json();
+  const jwks = await (await api.get(`${API}/.well-known/jwks.json`)).json();
+  expect(jwks.keys.map((k: { kid: string }) => k.kid)).toContain(pkg.signature.kid);
+  const verdict = await api.post(`${API}/v2/verify`, { data: { document: pkg } });
+  expect(verdict.status()).toBe(200);
+  expect(await verdict.json()).toMatchObject({ valid: true, kind: 'model-package', reasons: [] });
   await api.dispose();
 });
 

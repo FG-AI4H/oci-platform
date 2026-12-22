@@ -1,14 +1,24 @@
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import type { AuditEmitter } from '@oci/audit';
 import {
   PublicModelCardSchema,
-  UnsignedSandboxModelPackageSchema,
+  SandboxModelPackageSchema,
   type CreateModelCardRequest,
   type IntendedUseStatement,
 } from '@oci/shared-types';
+import { verifySignedArtefact } from '@oci/auth';
 import type { CognitoAccessTokenPayload } from 'aws-jwt-verify/jwt-model';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cognitoSubAsUuid } from '../../auth/cognito-sub.js';
+import {
+  ArtefactSigningKeyService,
+  ArtefactSigningUnavailableError,
+} from '../artefact-signing/artefact-signing-key.service.js';
 import type { CatalogService, DatasetReferenceFacts } from '../catalog/catalog.service.js';
 import type { ModelCardEvidenceService } from '../evaluation/model-card-evidence.service.js';
 import type { ModelCardPerformance } from '../evaluation/model-card-evidence.js';
@@ -115,6 +125,8 @@ let evidence: {
 };
 let catalog: { referenceFacts: ReturnType<typeof vi.fn> };
 let service: PredictionService;
+// A local ES256 key (NODE_ENV=test): the package is signed as on dev, minus KMS.
+let signingKey: ArtefactSigningKeyService;
 
 const NO_EVIDENCE: ModelCardPerformance = { entries: [], retracted: 0, notEstimable: 0 };
 
@@ -137,12 +149,14 @@ beforeEach(() => {
   };
   // By default the caller sees no dataset at all.
   catalog = { referenceFacts: vi.fn().mockResolvedValue(new Map()) };
+  signingKey = new ArtefactSigningKeyService();
   service = new PredictionService(
     repo as unknown as PredictionRepository,
     intendedUse as unknown as IntendedUseService,
     audit as unknown as AuditEmitter,
     evidence as unknown as ModelCardEvidenceService,
     catalog as unknown as CatalogService,
+    signingKey,
   );
 });
 
@@ -865,8 +879,42 @@ describe('PredictionService.sandboxModelPackage (#586)', () => {
     const out = await service.sandboxModelPackage('acme-triage-v1');
 
     expect(out.status).toBe('published');
-    expect(UnsignedSandboxModelPackageSchema.safeParse(out.body).success).toBe(true);
+    expect(SandboxModelPackageSchema.safeParse(out.body).success).toBe(true);
     expect(out.body).toMatchObject({ status: 'published', issuedAt: '2026-12-01T09:00:00.000Z' });
+  });
+
+  it('signs the package: it verifies with the #630 verifier against the platform JWKS', async () => {
+    repo.findBySlug.mockResolvedValue(
+      dbRow({ status: 'PUBLISHED', publishedAt: PUBLISHED_AT, ...PACKAGE_FIELDS }),
+    );
+
+    const out = await service.sandboxModelPackage('acme-triage-v1');
+    const jwks = { keys: await signingKey.publishedKeys() };
+    const verdict = await verifySignedArtefact(out.body, jwks);
+
+    expect(verdict).toMatchObject({ valid: true, revoked: false, reasons: [] });
+    expect(out.body.signature).toMatchObject({
+      alg: 'ES256',
+      kid: jwks.keys[0]!.kid,
+      jcs_sha256: sandboxModelPackageJcsSha256(out.body),
+    });
+
+    // A changed member breaks it.
+    const tampered = { ...out.body, status: 'withdrawn' };
+    expect((await verifySignedArtefact(tampered, jwks)).valid).toBe(false);
+  });
+
+  it('503s rather than serve an unsigned package when there is no key', async () => {
+    repo.findBySlug.mockResolvedValue(
+      dbRow({ status: 'PUBLISHED', publishedAt: PUBLISHED_AT, ...PACKAGE_FIELDS }),
+    );
+    vi.spyOn(signingKey, 'signJws').mockRejectedValue(
+      new ArtefactSigningUnavailableError('no key'),
+    );
+
+    await expect(service.sandboxModelPackage('acme-triage-v1')).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
   });
 
   it('serves a withdrawn card’s package to anyone, marked withdrawn', async () => {
@@ -878,6 +926,11 @@ describe('PredictionService.sandboxModelPackage (#586)', () => {
 
     expect(out.status).toBe('withdrawn');
     expect(out.body).toMatchObject({ status: 'withdrawn', issuedAt: '2026-12-01T09:00:00.000Z' });
+    // Signed too: a verifier learns it was withdrawn from a document it can trust.
+    const verdict = await verifySignedArtefact(out.body, {
+      keys: await signingKey.publishedKeys(),
+    });
+    expect(verdict).toMatchObject({ valid: true, revoked: true });
   });
 
   it('404s anonymously for a DRAFT card, as for a missing one, without reading evidence', async () => {

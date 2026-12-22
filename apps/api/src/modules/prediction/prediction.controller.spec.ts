@@ -11,6 +11,7 @@ import { IntendedUseService } from '../intended-use/intended-use.service.js';
 import { PredictionController, PredictionDatasetsController } from './prediction.controller.js';
 import { PredictionRepository } from './prediction.repository.js';
 import { PredictionService } from './prediction.service.js';
+import { ArtefactSigningKeyService } from '../artefact-signing/artefact-signing-key.service.js';
 import { ModelCardEvidenceService } from '../evaluation/model-card-evidence.service.js';
 
 /**
@@ -120,6 +121,7 @@ describe('/v2/prediction/model-cards authorization', () => {
       controllers: [PredictionController, PredictionDatasetsController],
       providers: [
         PredictionService,
+        ArtefactSigningKeyService,
         { provide: PredictionRepository, useValue: repo },
         { provide: IntendedUseService, useValue: intendedUse },
         { provide: AUDIT_EMITTER, useValue: audit },
